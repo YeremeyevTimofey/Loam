@@ -157,10 +157,17 @@ describe('demo mode works everywhere (acceptance 35, 36, 37)', () => {
         page.on('pageerror', (e) => errors.push(e.message));
         await page.goto(`${site.origin}/app?demo=1`, { waitUntil: 'networkidle' });
         await page.getByRole('heading', { name: 'How you work' }).waitFor();
-        expect(await page.getByText('Demo mode — changes are not saved').isVisible()).toBe(true);
+        // what this is, and the way to begin: on every screen, in the header, not in a warning strip
+        const header = page.getByRole('banner');
+        expect(await header.getByText(/^Example(: Sarah)?$/).filter({ visible: true }).count()).toBe(1); // one text per screen size
+        expect(await page.getByText('Example data: changes you try here are not saved.').isVisible()).toBe(true);
+        expect(await header.getByRole('link', { name: 'Start with my folder' }).getAttribute('href')).toBe('/app');
+        expect(await page.getByText('Demo mode').count()).toBe(0);
+        expect(await header.getByRole('button', { name: 'Refresh from the folder' }).count()).toBe(0); // nothing to refresh in an example
         expect(await page.locator('main a[href*="process="]').count()).toBe(5);
         await page.getByRole('button', { name: 'Skills' }).first().click();
         await page.getByRole('heading', { name: 'Your skills' }).waitFor();
+        expect(await page.getByRole('banner').getByRole('link', { name: 'Start with my folder' }).count()).toBe(1);
         // her three skills sit in one list: two made on request out of her weekly report, one that came from outside
         for (const skill of ['competitor-snapshot', 'numbers-checker', 'weekly-client-report']) {
           expect(await page.getByRole('heading', { name: skill, exact: true }).count(), skill).toBe(1);
@@ -174,6 +181,27 @@ describe('demo mode works everywhere (acceptance 35, 36, 37)', () => {
       }
     });
   }
+
+  it('the way to begin is in the header of every demo screen and opens the folder choice', async () => {
+    const browser = await launch.chromium();
+    try {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      for (const query of ['', '&process=weekly-client-report', '&screen=skills']) {
+        await page.goto(`${site.origin}/app?demo=1${query}`, { waitUntil: 'networkidle' });
+        const start = page.getByRole('banner').getByRole('link', { name: 'Start with my folder' });
+        await start.waitFor();
+        expect(await start.getAttribute('href'), query).toBe('/app');
+        const box = (await start.boundingBox())!;
+        expect(box.height, query).toBeGreaterThanOrEqual(44);
+      }
+      await page.getByRole('banner').getByRole('link', { name: 'Start with my folder' }).click();
+      await page.waitForURL(/\/app\/?$/);
+      expect(await page.getByRole('heading', { name: 'Choose a folder for your knowledge base' }).count()).toBe(1);
+    } finally {
+      await browser.close();
+    }
+  });
 
   it('deep link opens the process directly (37)', async () => {
     const browser = await launch.chromium();

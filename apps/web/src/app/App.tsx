@@ -1,6 +1,5 @@
 import type { KbStore } from '@loam/core';
 import { useState } from 'react';
-import { DemoBanner } from './components/DemoBanner';
 import { Header } from './components/Header';
 import { SiteFooter } from './components/SiteFooter';
 import { AppProvider, useApp } from './context';
@@ -20,9 +19,9 @@ function Shell({ route }: { route: Route }) {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3">
         Skip to content
       </a>
-      {store.mode === 'demo' ? <DemoBanner /> : null}
       <Header route={route} />
       <main id="main" className="wide gutter py-8 md:py-12" aria-busy={loading}>
+        {store.mode === 'demo' ? <p className="t-secondary mb-4">Example data: changes you try here are not saved.</p> : null}
         {loadError ? (
           <div role="alert" className="measure rounded-md bg-danger-soft p-4 text-danger">
             <p>Loam could not read the folder: {loadError}</p>

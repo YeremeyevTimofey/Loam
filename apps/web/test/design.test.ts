@@ -26,7 +26,7 @@ describe('the design system (DESIGN.md)', () => {
   });
 
   it('has one bright accent with ink on it, and a text shade of the same hue', () => {
-    expect(token('accent')).toBe('#c6f432');
+    expect(token('accent')).toBe('#b4e41c');
     expect(token('on-accent')).toBe(token('text'));
     expect(token('accent-ink')).toMatch(/^#[0-9a-f]{6}$/);
   });

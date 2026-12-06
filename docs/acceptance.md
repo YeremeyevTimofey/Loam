@@ -44,7 +44,7 @@ How to reproduce everything below: `npm run verify`.
 | 32 | `/` opens in Chrome, Firefox and Safari, phone included; < 100 KB without images, font included | ✅ | `e2e/site`: measured response bytes of the non-image files (≈ 70 KB with the 35 KB font), no sideways scroll at 375 px in three engines. Real Safari on a real iPhone: 🟡 (WebKit engine and iPhone profile only) |
 | 33 | `/` makes no external request except the analytics script; the font is served from our domain | ✅ | `e2e/site` records every request: only `plausible.io` |
 | 34 | In Firefox “Start with my folder” is disabled with the reason; the demo button works | ✅ | `e2e/site` in real Firefox |
-| 35 | `/app?demo=1` opens in Safari and on a phone with four skills and the banner | ✅ / 🟡 | `e2e/site` in WebKit, an iPhone profile, Firefox, Chromium. Real devices not used |
+| 35 | `/app?demo=1` opens in Safari and on a phone with three skills, the “Example” label and the Start button | ✅ / 🟡 | `e2e/site` in WebKit, an iPhone profile, Firefox, Chromium. Real devices not used |
 | 36 | In demo mode an edit lives in the session and is gone after a reload | ✅ | `e2e/site` “edits live for the session and vanish on reload” |
 | 37 | `/app?demo=1&process=weekly-client-report` opens the process | ✅ | `e2e/site` “deep link opens the process directly” |
 | 38 | No analytics script in `/app`; present on `/` | ✅ | `check:rules` + `e2e` (served `/app/` page contains none) |

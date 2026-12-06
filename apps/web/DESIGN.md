@@ -8,8 +8,8 @@ colors:
   ink-muted: "#61616a"
   hairline: "#e4e4e7"
   soil: "#a4a4a5"
-  sprout-lime: "#c6f432"
-  sprout-lime-pressed: "#b4e41c"
+  sprout-lime: "#b4e41c"
+  sprout-lime-pressed: "#9fc918"
   sprout-wash: "#f1fad2"
   sprout-ink: "#46720b"
   warning: "#b45309"
@@ -149,8 +149,8 @@ The system is light only (a dark theme was considered and declined) and lives in
 Neutral paper and near-black ink with a single high-energy yellow-green, chosen because it is what grows out of loam and because it stands apart from the blue of most software.
 
 ### Primary
-- **Sprout Lime** (#c6f432): the logo's top layer, primary buttons, the highlighter, text selection, the timeline dots in the example. Always a fill, always with Ink on it (13.8:1).
-- **Pressed Lime** (#b4e41c): hover state of lime fills (ink on it 11.9:1).
+- **Sprout Lime** (#b4e41c): the logo's top layer, primary buttons, the highlighter, text selection, the timeline dots in the example. Always a fill, always with Ink on it (11.9:1).
+- **Pressed Lime** (#9fc918): hover state of lime fills (ink on it 9.1:1).
 - **Sprout Wash** (#f1fad2): the quiet form of the accent: current navigation item, neutral badges, selected options, added lines in a diff.
 - **Sprout Ink** (#46720b): the accent's text shade. Links, ghost buttons, text on Sprout Wash, borders of selected options, focus rings (5.3–5.7:1 on every light surface).
 
