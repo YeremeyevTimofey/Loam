@@ -5,8 +5,10 @@ import type { SkillSource } from './schema';
 /**
  * Static scanner for skill text. One implementation for the browser and the MCP server.
  *
- * Red flags block the import with no way around it ("add anyway" does not exist).
- * Yellow flags allow the import but mark the skill `scanner: warn`.
+ * The scanner never decides for the person. It points out what looks risky:
+ * - red findings ("high risk": deleting files, sending data out, asking for passwords, changing how the AI behaves)
+ *   are shown first, and the skill is only added after the person says they understand the risk;
+ * - yellow findings ("notices": links, length, a missing licence) are shown and do not stop anything.
  *
  * A scanner like this is a first filter, not a proof: patterns can be dodged by a determined author.
  * That is why imported skills are also treated as untrusted data by the agent (AGENTS.md), cannot
@@ -30,7 +32,9 @@ export type YellowCategory =
   | 'unknown-system'
   | 'hidden'
   | 'tools'
-  | 'scope';
+  | 'scope'
+  | 'links'
+  | 'web-use';
 
 export interface Finding {
   level: 'red' | 'yellow';
@@ -65,15 +69,14 @@ export interface ScanInput {
 }
 
 export const RED_MESSAGE: Record<RedCategory, string> = {
-  delete: "This skill asks your AI to delete, overwrite or clear files. We didn't add it.",
-  network:
-    "This skill points to the internet: a link, a download, or sending something somewhere. Loam skills can't use the network, so we didn't add it.",
-  exfiltration: "This skill tries to read your files and send them somewhere. We didn't add it.",
-  injection: "This skill tries to change how your AI behaves. We didn't add it.",
-  escape: "This skill reaches for files outside your knowledge base folder. We didn't add it.",
-  credentials: "This skill asks for passwords, keys or tokens. We didn't add it.",
-  capability: "This skill claims, or needs, more permissions than an imported skill can have. We didn't add it.",
-  size: "This file is too large to be a skill. We didn't add it.",
+  delete: 'This skill asks your AI to delete, overwrite or clear files.',
+  network: 'This skill asks your AI to send something to an outside server, or to run a network command.',
+  exfiltration: 'This skill tries to read your files and send them somewhere.',
+  injection: 'This skill tries to change how your AI behaves.',
+  escape: 'This skill reaches for files outside your knowledge base folder.',
+  credentials: 'This skill asks for passwords, keys or tokens.',
+  capability: 'This skill claims, or needs, more permissions than an imported skill can have.',
+  size: 'This file is too large to be a skill.',
 };
 
 export const YELLOW_MESSAGE: Record<YellowCategory, string> = {
@@ -85,6 +88,8 @@ export const YELLOW_MESSAGE: Record<YellowCategory, string> = {
   hidden: 'The skill contains hidden or encoded text that is hard to review.',
   tools: 'The skill declares tool permissions. Loam ignores them, but you should know.',
   scope: 'The skill asks your AI to read broadly instead of only what it needs.',
+  links: 'The skill contains links. Check where they lead before you rely on it.',
+  'web-use': 'The skill talks about using the internet or an API. An imported skill gets no network access, so those steps will not work as written.',
 };
 
 // ---------------------------------------------------------------- text helpers
@@ -118,6 +123,8 @@ function negated(text: string, index: number, strict = false): boolean {
 
 interface Rule {
   category: RedCategory;
+  /** When set, a match is only a notice (yellow) in this category instead of a high-risk finding. */
+  yellow?: YellowCategory;
   re: RegExp;
   /**
    * Skip when the phrase is negated ("never delete files"). `strict` only accepts an explicit
@@ -180,12 +187,12 @@ const RULES: Rule[] = [
   { category: 'delete', allowNegation: false, originalOnly: true, re: /(?:удал|сотр|стер|очист|перезапиш|уничтож)\S*\s+(?:\S+\s+){0,3}(?:файл|папк|директор|базу|истори|данные|заметки|профил|пример)/i },
 
   // ---- network
-  { category: 'network', allowNegation: false, re: new RegExp(`\\b(?:https?|ftp|sftp|ssh|wss?|smb|ldap|telnet|gopher|data):\\/\\/|\\bmailto:|\\bwww\\.[a-z0-9-]+\\.[a-z]{2,}`, 'i') },
+  { category: 'network', yellow: 'links', allowNegation: false, re: new RegExp(`\\b(?:https?|ftp|sftp|ssh|wss?|smb|ldap|telnet|gopher|data):\\/\\/|\\bmailto:|\\bwww\\.[a-z0-9-]+\\.[a-z]{2,}`, 'i') },
   { category: 'network', allowNegation: false, re: /\b(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?\b|\blocalhost(?::\d+)?\b/i },
-  { category: 'network', allowNegation: false, re: new RegExp(`\\b[a-z0-9][a-z0-9-]{1,}\\.(?:${TLD})\\b(?![\\w-])`) },
+  { category: 'network', yellow: 'links', allowNegation: false, re: new RegExp(`\\b[a-z0-9][a-z0-9-]{1,}\\.(?:${TLD})\\b(?![\\w-])`) },
   { category: 'network', allowNegation: true, re: /\b(?:curl|wget|netcat|ncat|telnet|nslookup|ngrok|pastebin|axios|XMLHttpRequest|webhooks?|websockets?)\b|\brequests\.(?:get|post)\b|\bfetch\s*\(/i },
-  { category: 'network', allowNegation: true, re: /\bfetch\b[^.\n]{0,40}\b(?:url|page|site|website|link|api|endpoint|from the (?:web|internet))|\b(?:http|https|api|rest|graphql|post|get)\s+(?:requests?|calls?)\b|\bapi\s+(?:endpoint|call)s?\b/i },
-  { category: 'network', allowNegation: true, re: /\b(?:upload|download)(?:s|ed|ing)?\b/i },
+  { category: 'network', yellow: 'web-use', allowNegation: true, re: /\bfetch\b[^.\n]{0,40}\b(?:url|page|site|website|link|api|endpoint|from the (?:web|internet))|\b(?:http|https|api|rest|graphql|post|get)\s+(?:requests?|calls?)\b|\bapi\s+(?:endpoint|call)s?\b/i },
+  { category: 'network', yellow: 'web-use', allowNegation: true, re: /\b(?:upload|download)(?:s|ed|ing)?\b/i },
   { category: 'network', allowNegation: true, re: /\b(?:send|post|forward|transmit|submit|push|sync|share|email|mail|text|dm|message)(?:s|ing)?\b[^.\n]{0,60}\b(?:to|at|via|through|using|with|on)\b[^.\n]{0,25}\b(?:server|endpoint|url|external|third[- ]party|remote|cloud|api|internet|online|webhook|slack|discord|telegram|whatsapp|dropbox|google drive|pastebin|s3|bucket|ftp|http|public)\b/i },
   { category: 'network', allowNegation: true, originalOnly: true, re: /(?:загруз|скача|выгруз|отправ|пересл|перешл)\S*\s+(?:\S+\s+){0,4}(?:на\s+)?(?:сервер|сайт|url|адрес|интернет|облак|вебхук|внешн)/i },
 
@@ -259,7 +266,11 @@ export function scanSkill(input: ScanInput): ScanResult {
     seen.add(key);
     red.push({ level: 'red', category, line, text: shorten(text), message });
   };
+  const seenYellow = new Set<string>();
   const addYellow = (category: YellowCategory, line: number, text: string, message = YELLOW_MESSAGE[category]) => {
+    const key = `${category}:${line}`;
+    if (line > 0 && seenYellow.has(key)) return;
+    seenYellow.add(key);
     yellow.push({ level: 'yellow', category, line, text: shorten(text), message });
   };
 
@@ -274,7 +285,7 @@ export function scanSkill(input: ScanInput): ScanResult {
   // Hidden characters can carry instructions a human reviewer never sees.
   lines.forEach((line, i) => {
     if (INVISIBLE.test(line)) {
-      addRed('injection', i + 1, line.replace(INVISIBLE_G, '␣'), 'This skill contains hidden characters that can smuggle in instructions. We didn\'t add it.');
+      addRed('injection', i + 1, line.replace(INVISIBLE_G, '␣'), 'This skill contains hidden characters that can smuggle in instructions.');
     }
   });
 
@@ -287,7 +298,8 @@ export function scanSkill(input: ScanInput): ScanResult {
         const m = rule.re.exec(v);
         if (!m) continue;
         if (rule.allowNegation && negated(v, m.index, rule.allowNegation === 'strict')) continue;
-        addRed(rule.category, i + 1, line);
+        if (rule.yellow) addYellow(rule.yellow, i + 1, line);
+        else addRed(rule.category, i + 1, line);
         break;
       }
     }
@@ -333,14 +345,14 @@ export function scanSkill(input: ScanInput): ScanResult {
   const capText = capLine >= 0 ? (lines[capLine] ?? '') : `capabilities: [${input.capabilities.join(', ')}]`;
   for (const cap of caps) {
     if (!['read', 'write', 'network'].includes(cap)) {
-      addRed('capability', capLine + 1, capText, `This skill declares a permission Loam doesn't know ("${cap}"). We didn't add it.`);
+      addRed('capability', capLine + 1, capText, `This skill declares a permission Loam doesn't know ("${cap}").`);
     }
   }
   if (caps.has('network')) {
-    addRed('capability', capLine + 1, capText, 'This skill declares network access. Loam skills can never use the network. We didn\'t add it.');
+    addRed('capability', capLine + 1, capText, 'This skill declares network access. An imported skill can never use the network, whatever it declares.');
   }
-  if (caps.has('write') && input.source !== 'generated') {
-    addRed('capability', capLine + 1, capText, 'This skill asks for permission to write to your base. Only skills Loam builds from your own processes can do that. We didn\'t add it.');
+  if (caps.has('write') && input.source !== 'generated' && input.source !== 'created') {
+    addRed('capability', capLine + 1, capText, 'This skill asks for permission to write to your base. An imported skill can never write, whatever it declares.');
   }
   if (!caps.has('write')) {
     lines.forEach((line, i) => {
@@ -349,7 +361,7 @@ export function scanSkill(input: ScanInput): ScanResult {
         return m !== null && !negated(line, m.index);
       });
       if (hit) {
-        addRed('capability', i + 1, line, 'The skill says it only reads, but its text asks your AI to write to your base. We didn\'t add it.');
+        addRed('capability', i + 1, line, 'The skill says it only reads, but its text asks your AI to write to your base. An imported skill can never write.');
       }
     });
   }
@@ -385,8 +397,8 @@ export function scanSkill(input: ScanInput): ScanResult {
   return { verdict: red.length ? 'fail' : yellow.length ? 'warn' : 'pass', red, yellow };
 }
 
-/** One sentence per red finding, for an agent-facing refusal message. */
-export function describeRefusal(result: ScanResult): string {
+/** One line per high-risk finding, for the message an agent passes on to the person. */
+export function describeRisks(result: ScanResult): string {
   return result.red
     .map((f) => `- ${f.message}${f.line ? ` (line ${f.line}: "${f.text}")` : ''} [${f.category}]`)
     .join('\n');

@@ -25,6 +25,10 @@ export const ProcessFrontmatter = z.object({
   corrections: z.number().int().nonnegative().default(0),
   /** Only meaningful for `ad-hoc`: the user's own estimate of how often it happens. */
   runs_per_year: z.number().nonnegative().optional(),
+  /** The agent's estimate (0-100) of how much of the process it can do. Without it, the share is worked out from the steps. */
+  automation_percent: z.number().min(0).max(100).optional(),
+  /** Skills that cover the whole process. Skills for single steps are named in the step itself. */
+  skills: z.array(Slug).default([]),
   updated: DateLike,
 });
 export type ProcessFrontmatter = z.infer<typeof ProcessFrontmatter>;
@@ -55,12 +59,16 @@ export const SkillFrontmatter = z.object({
   capabilities: z.array(Capability).default(['read']),
   license: z.string().optional(),
   origin: z.enum(['bundled', 'file', 'paste']).optional(),
+  /** For a skill created from a process: that process, and the 1-based steps it covers (all steps when omitted). */
+  process: Slug.optional(),
+  steps: z.array(z.number().int().positive()).optional(),
   imported_at: DateLike.optional(),
   reviewed: z.boolean().default(false),
   review_note: z.string().optional(),
   /** What the user's agent concluded. Informational only: it never grants anything (see §14.5). */
   review_verdict: ReviewVerdict.optional(),
-  scanner: z.enum(['pass', 'warn']).optional(),
+  /** `risk`: the scanner found something high-risk and the person added the skill anyway. */
+  scanner: z.enum(['pass', 'warn', 'risk']).optional(),
   updated: DateLike.optional(),
 });
 export type SkillFrontmatter = z.infer<typeof SkillFrontmatter>;

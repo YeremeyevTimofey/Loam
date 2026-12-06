@@ -80,6 +80,23 @@ export function AppProvider({
     void refresh();
   }, [refresh]);
 
+  // Your agent writes to the folder while you are in another window: when you come back, the page shows what changed.
+  useEffect(() => {
+    if (store.mode === 'demo') return;
+    let last = Date.now();
+    const back = () => {
+      if (document.visibilityState === 'hidden' || Date.now() - last < 3000) return;
+      last = Date.now();
+      void refresh();
+    };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
+    return () => {
+      document.removeEventListener('visibilitychange', back);
+      window.removeEventListener('focus', back);
+    };
+  }, [store, refresh]);
+
   const propose = useCallback(
     (plan: Plan, options: ProposeOptions) =>
       new Promise<boolean>((resolve) => {

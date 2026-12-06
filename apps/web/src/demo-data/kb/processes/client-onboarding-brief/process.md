@@ -10,6 +10,7 @@ output: document
 runs: 2
 corrections: 0
 runs_per_year: 8
+automation_percent: 68
 updated: 2026-09-18
 ---
 
@@ -21,11 +22,11 @@ After the kick-off call with a new client I write a client brief and share it wi
 
 ## Steps
 
-1. Read the signed SOW and the kick-off call notes.
-2. Fill in the client questionnaire answers (below) into the brief.
-3. List what we promised, with dates, and what is explicitly out of scope.
-4. Write a short "handle with care" section: sensitivities, compliance rules, who decides.
-5. Share the brief in Notion and tell the team in Slack.
+1. Read the signed SOW and the kick-off call notes. [partial]
+2. Fill in the client questionnaire answers (below) into the brief. [auto]
+3. List what we promised, with dates, and what is explicitly out of scope. [partial]
+4. Write a short "handle with care" section: sensitivities, compliance rules, who decides. [manual]
+5. Share the brief in Notion and tell the team in Slack. [partial]
 
 ## What a good result looks like
 

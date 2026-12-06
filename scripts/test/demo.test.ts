@@ -25,13 +25,8 @@ describe('demo base (§13.3)', async () => {
   it('skills are exported for every agent: .claude/skills and .agents/skills carry the same files, GEMINI.md points to AGENTS.md', () => {
     const under = (root: string) => [...base.keys()].filter((k) => k.startsWith(`${root}/`)).map((k) => k.slice(root.length)).sort();
     expect(under('.agents/skills')).toEqual(under('.claude/skills'));
-    expect(under('.agents/skills')).toHaveLength(6); // five built from her processes and the imported one
+    expect(under('.agents/skills')).toHaveLength(3); // the two she asked for and the imported one
     expect(base.get('GEMINI.md')).toBe('@AGENTS.md\n');
-  });
-
-  it("the sample's audit log also shows a refusal", () => {
-    const audit = JSON.parse(base.get('.loam/skill-audit.json')!).entries as { action: string; skill: string }[];
-    expect(audit.filter((e) => e.action === 'reject').map((e) => e.skill)).toEqual(['inbox-cleaner']);
   });
 
   it('has the five processes from the spec with the right numbers', () => {
@@ -53,7 +48,16 @@ describe('demo base (§13.3)', async () => {
     expect(snap.processes.filter((p) => p.stable).map((p) => p.slug)).toEqual(['weekly-client-report']);
     // counters in the files agree with the files
     for (const p of snap.processes) expect(p.fm.corrections, p.slug).toBe(p.corrections.length);
-    for (const p of snap.processes) expect(p.skillStale, p.slug).toBe(false);
+    // each is a pipeline: every step says how much an agent can do, and the share is the agent's own estimate
+    for (const p of snap.processes) {
+      expect(p.steps.length, p.slug).toBeGreaterThanOrEqual(4);
+      expect(p.steps.every((st) => st.auto !== undefined), p.slug).toBe(true);
+      expect(p.percent, p.slug).not.toBeNull();
+    }
+    expect(by['weekly-client-report']).toMatchObject({ percent: 92, linkedSkills: expect.arrayContaining(['weekly-client-report', 'numbers-checker']) });
+    // only one process is ready for a suggestion: 90% automatable and no skill yet
+    expect(snap.processes.filter((p) => p.suggestions.some((x) => x.scope === 'process')).map((p) => p.slug)).toEqual(['meeting-follow-up']);
+    expect(by['contract-negotiation']!.percent).toBeLessThan(30);
   });
 
   it('"Copy for any chat" works for every process and every skill of the sample, stays small, and never points at a file', async () => {
@@ -92,11 +96,13 @@ describe('demo base (§13.3)', async () => {
     expect(lines.length).toBeLessThanOrEqual(4);
   });
 
-  it('has one skill in the library, imported and reviewed, and no starter skill', () => {
-    const library = snap.skills.filter((s) => s.kind === 'library');
-    expect(library.map((s) => `${s.name}:${s.fm.source}`)).toEqual(['competitor-snapshot:imported']);
-    expect(library.find((s) => s.name === 'competitor-snapshot')!.fm).toMatchObject({ reviewed: true, review_verdict: 'safe', scanner: 'warn' });
-    expect(snap.skills.filter((s) => s.kind === 'process')).toHaveLength(5);
+  it('has the two skills she asked for from one process, and one imported skill that was reviewed', () => {
+    expect(snap.skills.map((s) => `${s.name}:${s.fm.source}`)).toEqual(['competitor-snapshot:imported', 'numbers-checker:created', 'weekly-client-report:created']);
+    expect(snap.skills.find((s) => s.name === 'competitor-snapshot')!.fm).toMatchObject({ reviewed: true, review_verdict: 'safe', scanner: 'warn' });
+    expect(snap.skills.find((s) => s.name === 'numbers-checker')!.fm).toMatchObject({ process: 'weekly-client-report', steps: [1, 2] });
+    expect(snap.skills.find((s) => s.name === 'weekly-client-report')!.fm.steps).toBeUndefined(); // the whole process
+    // no skill was made for the other processes: a skill is made when she asks
+    expect(snap.skills.filter((s) => s.kind === 'process')).toHaveLength(0);
   });
 
   it('the imported skill really passes the scanner (with a warning, not a red flag)', () => {
@@ -112,14 +118,9 @@ describe('demo base (§13.3)', async () => {
     expect(base.get('context/entities.md')!.match(/\(client\)/g)).toHaveLength(3);
   });
 
-  it('ships a ready lint report: over budget, a duplicate, a process without examples, and a large reduction', () => {
-    const report = JSON.parse(base.get('.loam/lint-report.json')!);
-    const rules = new Set(report.findings.map((f: { rule: string }) => f.rule));
-    expect(rules).toContain('budget');
-    expect(rules).toContain('duplicates');
-    expect(rules).toContain('no-examples');
-    expect(report.checks).toHaveLength(10);
-    console.log(`demo lint: ${report.savings.beforeTokens} → ${report.savings.afterTokens} tokens (${report.savings.percent}%), typical ${report.savings.typicalBefore} → ${report.savings.typicalAfter}`);
+  it('has the map around her: people, clients and systems, goals and metrics, and terms', () => {
+    const count = (kind: string) => snap.context.entries.filter((e) => e.kind === kind).length;
+    expect({ people: count('people'), entities: count('entities'), goals: count('goals'), metrics: count('metrics'), glossary: count('glossary') }).toEqual({ people: 4, entities: 5, goals: 3, metrics: 2, glossary: 10 });
   });
 
   it('the audit log shows imports, a review and a sync', () => {

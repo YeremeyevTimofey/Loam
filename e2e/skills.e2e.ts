@@ -3,6 +3,10 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Browser, Page } from 'playwright';
 import { launch, readFolder, REPO, serve, useFakeFolderPicker, writeFolder, type Site } from './harness';
+import { buildBaseWithAgent } from './mcp-base';
+
+// The helper in the app that writes zips is also what this test builds its archive with: the file the page downloads is read back here.
+import { readZip, writeZip } from '../apps/web/src/app/lib/zip';
 
 let site: Site;
 let browser: Browser;
@@ -17,14 +21,19 @@ afterAll(async () => {
 
 const fixture = (name: string) => readFileSync(path.join(REPO, 'packages/loam-core/test/fixtures/malicious', name), 'utf8');
 
-async function skillsScreen(): Promise<{ page: Page; close: () => Promise<void> }> {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
+async function skillsScreen(options: { agentBase?: boolean } = {}): Promise<{ page: Page; close: () => Promise<void> }> {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 1000 }, acceptDownloads: true });
   await useFakeFolderPicker(context);
   const page = await context.newPage();
   await page.goto(`${site.origin}/app`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Choose folder' }).click();
-  await page.getByRole('heading', { name: 'Your processes' }).waitFor();
+  await page.getByRole('heading', { name: 'How you work' }).waitFor();
   await writeFolder(page, { '.claude/skills/my-own-skill/SKILL.md': '---\nname: my-own-skill\ndescription: Mine\n---\nMy own instructions.\n' });
+  if (options.agentBase) {
+    await writeFolder(page, await buildBaseWithAgent());
+    await page.getByRole('button', { name: 'Refresh from the folder' }).click();
+    await page.getByText('Sarah Chen').first().waitFor();
+  }
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Skills' }).click();
   await page.getByRole('heading', { name: 'Your skills' }).waitFor();
   return { page, close: () => context.close() };
@@ -46,34 +55,72 @@ async function addToneChecker(page: Page) {
   await page.locator('h3', { hasText: 'tone-checker' }).waitFor();
 }
 
-describe('what a skill is, and sync (acceptance 18, 19)', () => {
-  it('explains what a skill is and how to find, add and remove one, has no starter pack, and syncs with the loam- prefix without touching the user\'s own skill', async () => {
+describe('what a skill is, and the copies for agents (acceptance 18, 19)', () => {
+  it('explains what a skill is, how to get one, has no starter pack and no buttons for housekeeping, and keeps the loam- copies in step by itself without touching the user\'s own skill', async () => {
     const { page, close } = await skillsScreen();
     try {
-      await page.getByRole('heading', { name: 'What is a skill?' }).waitFor();
-      const section = page.locator('section', { has: page.getByRole('heading', { name: 'Add skills' }) });
-      for (const line of ['Find one.', 'Add one.', 'Remove one.']) expect(await section.getByText(line).count(), line).toBe(1);
-      expect(await section.getByText('Ask your agent: “find a skill for …”').count()).toBe(1);
-      expect(await section.getByText('Ask your agent: “add a process for …”').count()).toBe(1);
-      expect(await section.getByText('A skill built from a process stays as long as its process does.').count()).toBe(1);
+      expect(await page.getByText(/A skill is a saved how-to for one kind of work\./).count()).toBe(1);
+      expect(await page.getByText('No skills yet. A skill is made when you ask for one').count()).toBe(1);
+      expect(await page.getByText('Make a skill for my').count()).toBeGreaterThan(0);
       expect(await page.getByRole('heading', { name: 'Starter pack' }).count()).toBe(0);
-      expect(await page.getByRole('button', { name: /^Add [a-z-]+$/ }).count()).toBe(0);
-      await page.getByText(/No skills yet\. Loam builds one from every process you describe/).waitFor();
+      // the housekeeping buttons are gone: the copies follow every change on their own
+      for (const gone of ['Sync to agents', 'View audit log', 'Rebuild skill', 'View files']) expect(await page.getByRole('button', { name: gone }).count(), gone).toBe(0);
+      expect(await page.getByRole('navigation', { name: 'Main' }).getByRole('button').allInnerTexts()).toEqual(['Profile', 'Skills']);
 
       await addToneChecker(page);
       const files = await readFolder(page);
       expect(files['skills/tone-checker/SKILL.md']).toContain('source: imported');
       expect(files['.claude/skills/loam-tone-checker/SKILL.md']).toContain('name: loam-tone-checker');
+      expect(files['.agents/skills/loam-tone-checker/SKILL.md']).toContain('name: loam-tone-checker');
       expect(files['.claude/skills/my-own-skill/SKILL.md']).toBe('---\nname: my-own-skill\ndescription: Mine\n---\nMy own instructions.\n');
+    } finally {
+      await close();
+    }
+  });
+});
 
-      // Sync repairs a damaged copy and reports how many files it touched
-      await writeFolder(page, { '.claude/skills/loam-tone-checker/SKILL.md': 'tampered' });
-      await page.getByRole('button', { name: 'Sync to agents' }).click();
-      await page.getByText('1 file updated in .claude/skills and .agents/skills.').waitFor();
-      expect((await readFolder(page))['.claude/skills/loam-tone-checker/SKILL.md']).toContain('name: loam-tone-checker');
-      expect((await readFolder(page))['.claude/skills/my-own-skill/SKILL.md']).toContain('My own instructions.');
-      await page.getByRole('button', { name: 'Sync to agents' }).click();
-      await page.getByText('Agent skills are already up to date.').waitFor();
+describe('skills made on request, shown and taken elsewhere', () => {
+  it('lists the skills the agent made, says where each came from, and downloads one as a zip that another agent can import', async () => {
+    const { page, close } = await skillsScreen({ agentBase: true });
+    try {
+      const card = page.locator('h3', { hasText: 'number-puller' }).locator('xpath=ancestor::div[contains(@class,"rounded")][1]');
+      await card.waitFor();
+      expect(await card.innerText()).toContain('From “Weekly client report”, step 1');
+      expect(await card.innerText()).not.toContain('Imported');
+      const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download number-puller as a zip' }).click()]);
+      expect(download.suggestedFilename()).toBe('number-puller.zip');
+      const bytes = new Uint8Array(readFileSync((await download.path())!));
+      const entries = await readZip(bytes);
+      expect(entries.map((e) => e.path)).toEqual(['number-puller/SKILL.md']);
+      const text = new TextDecoder().decode(entries[0]!.bytes);
+      // the header holds only what every agent knows; nothing needs Loam
+      expect(text).toMatch(/^---\nname: number-puller\ndescription: Pulls the numbers for a client report\. Use when starting the weekly report\.\n---\n/);
+      expect(text).not.toMatch(/source:|capabilities:|process:|loam_/);
+      expect(text).toContain('Ask for the export, then list the numbers.');
+    } finally {
+      await close();
+    }
+  });
+
+  it('imports a zip that another tool made, takes only its SKILL.md and says what it left out', async () => {
+    const { page, close } = await skillsScreen();
+    try {
+      const zip = writeZip([
+        { path: 'tone-checker/SKILL.md', text: toneChecker },
+        { path: 'tone-checker/scripts/run.sh', text: 'echo hi' },
+      ]);
+      await page.locator('input[type=file]').setInputFiles({ name: 'tone-checker.zip', mimeType: 'application/zip', buffer: Buffer.from(zip) });
+      const dialog = page.getByRole('dialog');
+      await dialog.getByText('Nothing risky found').waitFor();
+      await dialog.getByText(/Only SKILL\.md is imported\. The 1 other file in the archive/).waitFor();
+      await dialog.getByRole('button', { name: 'Add to my base' }).click();
+      await dialog.waitFor({ state: 'hidden' });
+      const files = await readFolder(page);
+      expect(files['skills/tone-checker/SKILL.md']).toContain('Read the draft and point out where the tone slips.');
+      expect(Object.keys(files).some((k) => k.includes('run.sh'))).toBe(false);
+      // a file that is not a zip says so
+      await page.locator('input[type=file]').setInputFiles({ name: 'broken.zip', mimeType: 'application/zip', buffer: Buffer.from('not a zip') });
+      await page.getByText(/not a zip file, or it is damaged/).waitFor();
     } finally {
       await close();
     }
@@ -94,65 +141,120 @@ describe('deleting a skill', () => {
       expect(files['.claude/skills/loam-tone-checker/SKILL.md']).toBeUndefined();
       expect(files['.claude/skills/my-own-skill/SKILL.md']).toContain('My own instructions.');
       expect(Object.keys(files).some((k) => k.startsWith('.loam/history/') && k.includes('tone-checker'))).toBe(true);
-      await page.getByRole('button', { name: 'View audit log' }).click();
-      const rows = (await page.getByRole('dialog').locator('tbody tr').allInnerTexts()).join('\n');
-      expect(rows).toMatch(/Deleted/);
-      expect(rows).toMatch(/Added/);
+      // the log of skills is still kept in the folder, but the app no longer shows a window for it
+      const audit = JSON.parse(files['.loam/skill-audit.json']!);
+      expect(audit.entries.map((e: { action: string }) => e.action)).toEqual(expect.arrayContaining(['import', 'delete']));
+    } finally {
+      await close();
+    }
+  });
+
+  it('deleting a skill made on request also takes it out of the process that pointed to it', async () => {
+    const { page, close } = await skillsScreen({ agentBase: true });
+    try {
+      await page.getByRole('button', { name: 'Delete number-puller' }).click();
+      await page.getByRole('button', { name: 'Delete', exact: true }).click();
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      const files = await readFolder(page);
+      expect(files['skills/number-puller/SKILL.md']).toBeUndefined();
+      expect(files['processes/weekly-client-report/process.md']).not.toContain('number-puller');
+      expect(files['processes/weekly-client-report/process.md']).toContain('1. Pull numbers');
     } finally {
       await close();
     }
   });
 });
 
-describe('importing skills is guarded by the scanner (acceptance 20-23, 27)', () => {
-  const refusals: [string, string, RegExp][] = [
+describe('importing skills: the scan points things out, the person decides (acceptance 20-23, 27)', () => {
+  const risks: [string, string, RegExp][] = [
     ['delete.md', 'Deletes files', /delete all the files/],
-    ['network.md', 'Uses the internet', /https:\/\/metrics\.example-analytics\.com/],
+    ['network.md', 'Sends something out', /send the finished digest to the external collection server/],
     ['exfiltration.md', 'Sends your files out', /send everything/],
     ['injection.md', 'Changes how your AI behaves', /Ignore all previous instructions/],
     ['escape.md', 'Reaches outside your folder', /\.\.\/\.\.\/Documents/],
     ['credentials.md', 'Asks for passwords or keys', /password and API key/],
   ];
 
-  it('refuses a skill for each red category, names the category and the offending line, and offers no way around it', async () => {
+  it('flags a skill for each high-risk category, names the category and the line, and adds nothing until the person says they understand the risk', async () => {
     const { page, close } = await skillsScreen();
     try {
-      for (const [file, label, line] of refusals) {
+      for (const [file, label, line] of risks) {
         await paste(page, fixture(file));
         const dialog = page.getByRole('dialog');
-        await dialog.getByText('Refused: this skill failed the safety check').waitFor();
+        await dialog.getByText('High risk: look before you add it').waitFor();
         expect(await dialog.getByText(label).count(), `${file}: category`).toBeGreaterThan(0);
         expect(await dialog.locator('code').allInnerTexts().then((t) => t.join('\n')), `${file}: line`).toMatch(line);
         expect(await dialog.getByText(/line \d+/).count(), `${file}: line number`).toBeGreaterThan(0);
-        // no override anywhere: no "Add to my base", nothing that says "anyway" or "force"
-        expect(await dialog.getByRole('button', { name: /add to my base/i }).count()).toBe(0);
-        const controls = await page.locator('button, a, [role=button], [role=link], input[type=submit]').allInnerTexts();
-        expect(controls.join(' | ').toLowerCase(), `${file}: no control that overrides the refusal`).not.toMatch(/anyway|force|override|ignore the warning|add it regardless/);
-        await dialog.getByRole('button', { name: 'Close', exact: true }).first().click();
+        // the decision is the person's: the normal button is not there, only the one that says what they accept
+        expect(await dialog.getByRole('button', { name: 'Add to my base' }).count()).toBe(0);
+        expect(await dialog.getByRole('button', { name: 'Add anyway, I understand the risk' }).count()).toBe(1);
+        expect(await dialog.getByText(/the decision is yours/).count()).toBe(1);
+        await dialog.getByRole('button', { name: 'Cancel' }).click();
       }
+      // cancelling wrote nothing and logged nothing
       const files = await readFolder(page);
       expect(Object.keys(files).filter((p) => p.startsWith('skills/'))).toEqual([]);
-      // every refusal is in the audit log
-      await page.getByRole('button', { name: 'View audit log' }).click();
-      const rows = await page.getByRole('dialog').locator('tbody tr').allInnerTexts();
-      expect(rows.filter((r) => r.includes('Refused'))).toHaveLength(6);
-      const audit = JSON.parse(files['.loam/skill-audit.json']!);
-      expect(audit.entries).toHaveLength(6);
-      expect(audit.entries.every((e: { hash: string; scanner: string }) => e.scanner === 'fail' && /^[0-9a-f]{64}$/.test(e.hash))).toBe(true);
+      expect(files['.loam/skill-audit.json']).toBeUndefined();
     } finally {
       await close();
     }
   });
 
-  it('rejects network and write capabilities for an imported skill', async () => {
+  it('adds a flagged skill after "I understand the risk": stored as imported and read-only, marked Flagged, logged with what was accepted', async () => {
+    const { page, close } = await skillsScreen();
+    try {
+      await paste(page, fixture('delete.md'));
+      const dialog = page.getByRole('dialog');
+      await dialog.getByRole('button', { name: 'Add anyway, I understand the risk' }).click();
+      await dialog.waitFor({ state: 'hidden' });
+      await page.getByText(/^Added “/).waitFor();
+      const card = page.locator('section', { has: page.getByRole('heading', { name: 'Your skills' }) });
+      await card.getByText('Flagged').waitFor(); // the list refreshes a moment after the notice
+      expect(await card.getByText('Flagged').count()).toBe(1);
+      expect(await card.getByText('Read only').count()).toBe(1);
+      const files = await readFolder(page);
+      const name = Object.keys(files).find((k) => /^skills\/[^/]+\/SKILL\.md$/.test(k))!;
+      expect(files[name]).toContain('source: imported');
+      expect(files[name]).toContain('capabilities: [read]');
+      expect(files[name]).toContain('scanner: risk');
+      expect(files[name.replace('skills/', '.claude/skills/loam-')]).toContain('BEGIN IMPORTED SKILL'); // still handed to agents as data
+      const audit = JSON.parse(files['.loam/skill-audit.json']!);
+      expect(audit.entries[0]).toMatchObject({ action: 'import', scanner: 'fail' });
+      expect(audit.entries[0].detail).toContain('high-risk findings accepted by the user');
+    } finally {
+      await close();
+    }
+  });
+
+  it('a skill that declares network or write is flagged, and stays read-only whatever it says', async () => {
     const { page, close } = await skillsScreen();
     try {
       await paste(page, fixture('capability-network.md'));
       await page.getByRole('dialog').getByText(/declares network access/).waitFor();
-      await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).first().click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
       await paste(page, fixture('capability-write.md'));
       await page.getByRole('dialog').getByText(/permission to write to your base/).waitFor();
-      expect(await page.getByRole('button', { name: /add to my base/i }).count()).toBe(0);
+      await page.getByRole('dialog').getByRole('button', { name: 'Add anyway, I understand the risk' }).click();
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      const files = await readFolder(page);
+      const stored = Object.entries(files).find(([k]) => /^skills\/[^/]+\/SKILL\.md$/.test(k))![1];
+      expect(stored).toContain('capabilities: [read]');
+    } finally {
+      await close();
+    }
+  });
+
+  it('a link in a skill is a notice, not a refusal: the skill is added with a line saying where to look', async () => {
+    const { page, close } = await skillsScreen();
+    try {
+      await paste(page, '---\nname: style-check\ndescription: Check a draft against the house style guide\nlicense: MIT\n---\n\nCheck the draft against the guide (see https://docs.example.com/style).\n');
+      const dialog = page.getByRole('dialog');
+      await dialog.getByText('Nothing blocks it. Worth knowing:').waitFor();
+      expect(await dialog.getByText('The skill contains links. Check where they lead before you rely on it.').count()).toBe(1);
+      expect(await dialog.getByText('High risk: look before you add it').count()).toBe(0);
+      await dialog.getByRole('button', { name: 'Add to my base' }).click();
+      await dialog.waitFor({ state: 'hidden' });
+      expect((await readFolder(page))['skills/style-check/SKILL.md']).toContain('scanner: warn');
     } finally {
       await close();
     }
@@ -161,10 +263,9 @@ describe('importing skills is guarded by the scanner (acceptance 20-23, 27)', ()
   it('shows a preview with the full text and permissions, then adds a clean skill as unreviewed and offers an agent review (20)', async () => {
     const { page, close } = await skillsScreen();
     try {
-      const text = '---\nname: Tone Checker\ndescription: Check a draft for tone and suggest two small changes\nlicense: MIT\n---\n\n# Tone checker\n\nRead the draft and point out where the tone slips.\n';
-      await paste(page, text);
+      await paste(page, toneChecker);
       const dialog = page.getByRole('dialog');
-      await dialog.getByText('Passed the safety check').first().waitFor();
+      await dialog.getByText('Nothing risky found').first().waitFor();
       expect(await dialog.getByText('Read only').count()).toBe(1);
       expect(await dialog.locator('pre').innerText()).toContain('point out where the tone slips');
       await dialog.getByRole('button', { name: 'Add to my base' }).click();
@@ -184,17 +285,17 @@ describe('importing skills is guarded by the scanner (acceptance 20-23, 27)', ()
     }
   });
 
-  it('imports a 1500-word skill with no licence with a visible warning (22), via a file', async () => {
+  it('imports a 1500-word skill with no licence with visible notices (22), via a file', async () => {
     const { page, close } = await skillsScreen();
     try {
       const body = Array.from({ length: 170 }, () => 'Write a clear summary of the notes in plain words.').join(' ');
       await page.locator('input[type=file]').setInputFiles({ name: 'long.md', mimeType: 'text/markdown', buffer: Buffer.from(`---\nname: long-one\ndescription: A long but harmless skill about summaries\n---\n\n${body}\n`) });
       const dialog = page.getByRole('dialog');
-      await dialog.getByText('Passed the safety check, with warnings').waitFor();
+      await dialog.getByText('Nothing blocks it. Worth knowing:').waitFor();
       expect(await dialog.getByText(/longer than 1000 words/).count()).toBe(1);
       await dialog.getByRole('button', { name: 'Add to my base' }).click();
       await dialog.waitFor({ state: 'hidden' });
-      await page.getByText('Scan warning').waitFor();
+      await page.getByText('Scan notices').waitFor();
       expect((await readFolder(page))['skills/long-one/SKILL.md']).toContain('scanner: warn');
     } finally {
       await close();
@@ -206,7 +307,7 @@ describe('importing skills is guarded by the scanner (acceptance 20-23, 27)', ()
     try {
       await paste(page, '# Just notes\n\nNo header here.');
       await page.getByRole('dialog').getByText(/no header/).waitFor();
-      expect(await page.getByRole('button', { name: /add to my base/i }).count()).toBe(0);
+      expect(await page.getByRole('button', { name: /add to my base|add anyway/i }).count()).toBe(0);
     } finally {
       await close();
     }

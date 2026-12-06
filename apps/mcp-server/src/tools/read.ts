@@ -34,7 +34,9 @@ const hoursText = (h: number | null) => (h === null ? 'hours/year unknown' : `~$
 export function processLine(p: ProcessInfo): string {
   const f = p.fm;
   const state = [`${f.runs} run${f.runs === 1 ? '' : 's'}`, `${f.corrections} correction${f.corrections === 1 ? '' : 's'}`, ...(p.stable ? ['stable'] : [])].join(', ');
-  return `- ${p.slug}: ${f.title} | ${FREQUENCY_LABEL[f.frequency].toLowerCase()}, ${f.minutes_per_run} min, ${hoursText(p.hours)} | ${AUTOMATION_LABEL[f.automation].toLowerCase()} | ${state}`;
+  const shape = [`${p.steps.length} step${p.steps.length === 1 ? '' : 's'}`, p.percent !== null ? `${p.percent}% automatable` : AUTOMATION_LABEL[f.automation].toLowerCase()].join(', ');
+  const skill = p.linkedSkills.length ? ` | skill: ${p.linkedSkills.join(', ')}` : p.suggestions.some((x) => x.scope === 'process') ? ' | a skill would pay off' : '';
+  return `- ${p.slug}: ${f.title} | ${FREQUENCY_LABEL[f.frequency].toLowerCase()}, ${f.minutes_per_run} min, ${hoursText(p.hours)} | ${shape} | ${state}${skill}`;
 }
 
 export function overviewText(label: string, snap: KbSnapshot, contextLine: string | null = null): string {
@@ -50,13 +52,12 @@ export function overviewText(label: string, snap: KbSnapshot, contextLine: strin
   lines.push(`Onboarding interview: ${status.replace('_', ' ')}.`);
   if (status === 'not_started') lines.push('If the user wants to start, they say "Run my Loam onboarding interview": call loam_get_interview_script.');
   if (snap.processes.length) {
-    lines.push('', 'Processes (ready to automate first, then by hours per year):');
+    lines.push('', 'Processes (most automatable first, then by hours per year):');
     for (const proc of snap.processes.slice(0, 12)) lines.push(processLine(proc));
     if (snap.processes.length > 12) lines.push(`… and ${snap.processes.length - 12} more. Use loam_search.`);
   } else lines.push('', 'No processes yet.');
-  const library = snap.skills.filter((s) => s.kind === 'library');
-  const imported = library.filter((s) => s.fm.source === 'imported').length;
-  lines.push('', `Skills: ${library.length} in the library${imported ? ` (${imported} imported)` : ''} and ${snap.skills.length - library.length} built from processes. Call loam_find_skill with the task before any task.`);
+  const imported = snap.skills.filter((s) => s.fm.source === 'imported').length;
+  lines.push('', `Skills: ${snap.skills.length}${imported ? ` (${imported} imported)` : ''}. A process gets a skill only when the user asks. Call loam_find_skill with the task before any task.`);
   lines.push('Read order: loam_find_skill → loam_get_skill / loam_get_process → profile.md only if needed. Never read the whole folder.');
   return lines.join('\n');
 }
@@ -66,7 +67,7 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
     name: 'loam_overview',
     title: 'Overview of the knowledge base',
     description:
-      "Start here. Returns a compact picture of the user's knowledge base: who they are, their processes with frequency, minutes and hours per year, run and correction counts, and how many skills exist. Under 500 tokens.",
+      "Start here. Returns a compact picture of the user's knowledge base: who they are, their processes with frequency, minutes, hours per year, steps and how much an agent can do, run and correction counts, and how many skills exist. Under 500 tokens.",
     input: {},
     kind: 'read',
     handler: async (_args, ready) => {
@@ -108,7 +109,7 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
     name: 'loam_get_process',
     title: 'Get a process',
     description:
-      "Everything needed to work on one process: its description, the path of its newest good example (read the example only when you are producing that deliverable), and its corrections, which override everything else. Use the slug from loam_overview.",
+      "Everything needed to work on one process: its description and pipeline of steps (with how much of each an agent can do), the path of its newest good example (read the example only when you are producing that deliverable), its corrections, which override everything else, and the skills that cover it. Use the slug from loam_overview or loam_find_skill.",
     input: { slug: z.string().describe('Process folder name, e.g. weekly-client-report') },
     kind: 'read',
     handler: async ({ slug }, ready) => {
@@ -133,8 +134,11 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
         '## Corrections (they override everything else)',
         proc.corrections.length ? corrections.trim() : 'No corrections yet.',
         '',
-        '## Skill',
-        proc.hasSkill ? `processes/${slug}/SKILL.md: call loam_get_skill with name "${slug}".${proc.skillStale ? ' It is out of date: call loam_generate_skill first if the user asks for a rebuild.' : ''}` : 'No skill yet: call loam_generate_skill.',
+        '## Skills',
+        proc.linkedSkills.length || proc.hasSkill
+          ? `${[...proc.linkedSkills, ...(proc.hasSkill && !proc.linkedSkills.includes(slug) ? [slug] : [])].map((n) => `"${n}"`).join(', ')}: call loam_get_skill with the name.`
+          : 'No skill. Make one only if the user asks (loam_create_skill).',
+        ...proc.suggestions.map((x) => `- ${x.scope === 'process' ? 'Whole process' : `Step ${x.step}`}: ${x.text} Offer a skill once, in one sentence, and only if it fits what the user is doing.`),
       ].join('\n');
     },
   });

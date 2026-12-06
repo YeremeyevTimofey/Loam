@@ -10,6 +10,7 @@ output: conversation
 runs: 0
 corrections: 0
 runs_per_year: 6
+automation_percent: 20
 updated: 2026-09-01
 ---
 
@@ -21,10 +22,10 @@ When a client renews or a new client signs, I negotiate scope, price and terms w
 
 ## Steps
 
-1. Agree the walk-away points with Lena before the first call.
-2. Run the calls with the client and note what each side asked for.
-3. Send a written summary of every agreement the same day.
-4. Get Lena and Pieter to approve the final wording before it goes out.
+1. Agree the walk-away points with Lena before the first call. [manual]
+2. Run the calls with the client and note what each side asked for. [manual]
+3. Send a written summary of every agreement the same day. [partial]
+4. Get Lena and Pieter to approve the final wording before it goes out. [manual]
 
 ## What a good result looks like
 

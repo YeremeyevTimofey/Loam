@@ -27,19 +27,9 @@
       "source": "sync",
       "scanner": null,
       "verdict": null,
-      "detail": "12 files updated",
+      "detail": "6 files updated",
       "time": "2026-09-22T15:53:00.000Z",
-      "hash": "4c299f538e4c5947667813e30ff95569111e58c2378175c129770256e3b2a281"
-    },
-    {
-      "action": "reject",
-      "skill": "inbox-cleaner",
-      "source": "imported",
-      "scanner": "fail",
-      "verdict": null,
-      "detail": "delete",
-      "time": "2026-09-29T10:05:00.000Z",
-      "hash": "e3a494ddd7370e0f14a58efa19affba845a6f75b766af95a37dcb3cd5a77cccc"
+      "hash": "b24e50feb276eceeb1464c5993eb5eddd1203d48bd0e4cdf58669021c5ab89f0"
     }
   ]
 }

@@ -43,7 +43,7 @@ async function pickAgent(page: Page, name: string): Promise<void> {
   await page.getByRole('radio', { name, exact: true }).click();
   if (name !== 'Claude Desktop') await openManual(page);
 }
-const setSystem = (page: Page, label: string) => page.getByLabel('System').selectOption({ label });
+const setSystem = (page: Page, label: string) => page.getByLabel('System', { exact: true }).selectOption({ label });
 const codeBlocks = (page: Page) => page.locator('pre[aria-label]').allInnerTexts();
 
 describe('Connect your agent works for more than Claude (the new positioning)', () => {
@@ -195,7 +195,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
         await pickAgent(page, name);
         const input = page.getByLabel(/Full path of the folder/);
         if (await input.count()) {
-          await page.getByLabel('System').selectOption({ label: 'Mac' });
+          await page.getByLabel('System', { exact: true }).selectOption({ label: 'Mac' });
           await input.fill('/Users/sarah/Loam');
         }
         await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
@@ -292,23 +292,34 @@ describe('Meet Sarah on the landing page', () => {
       expect(await row.locator('a').getAttribute('href')).toBe(`/app?demo=1&process=${p.slug}`);
     }
     expect(await section.getByText('Stable', { exact: true }).count()).toBe(1);
-    expect(await section.innerText()).toContain(`${summary.numbers.readyCount} of 5 are ready to automate: about ${summary.numbers.readyHours} hours a year`);
+    // the map around her: the numbers in the text are the ones in the sample base
+    const text = await section.innerText();
+    expect(text).toContain(`Around Sarah sit ${summary.map.people} people, ${summary.map.places} clients, projects and systems, ${summary.map.goals} goals and metrics`);
+    expect(text).toContain(`Her regular work became ${summary.numbers.processCount} processes, about ${Math.round(summary.numbers.totalHours)} hours a year in all`);
+    // every process is a pipeline: one dot per step, described for a screen reader, and the share an agent can do
+    expect(await section.locator('tbody [role="img"]').count()).toBe(5);
+    for (const p of summary.processes) {
+      const row = section.locator('tbody tr', { hasText: p.title });
+      expect(await row.locator('[role="img"]').getAttribute('aria-label'), p.title).toMatch(new RegExp(`^${p.steps.length} steps: `));
+      if (p.percent !== null) expect(await row.innerText(), p.title).toContain(`${p.percent}%`);
+    }
+    const idea = summary.processes.find((p: { skillIdea: boolean }) => p.skillIdea);
+    expect(text).toContain(`“${idea.title}” is about ${idea.percent}% automatable, so her agent suggested a skill for it, once.`);
     // the learning loop: every correction, with its before and after
     expect(await section.locator('ol > li').count()).toBe(summary.learning.corrections.length);
-    for (const c of summary.learning.corrections) expect(await section.innerText()).toContain(c.note);
-    expect(await section.innerText()).toContain('Was:');
-    // skills and safety
+    for (const c of summary.learning.corrections) expect(text).toContain(c.note);
+    expect(text).toContain('Was:');
+    // skills: made on request, shown with where they came from, and the one from outside scanned and read-only
     expect(await section.locator('ul > li').count()).toBe(summary.skills.length);
     for (const s of summary.skills) expect(await section.getByText(s.name, { exact: true }).count(), s.name).toBeGreaterThan(0);
-    expect(await section.innerText()).toContain('“inbox-cleaner”, was refused');
-    expect(await section.innerText()).toContain('There is no “add anyway”');
+    expect(text).toContain('From “Weekly client report”, steps 1, 2');
     expect(await section.getByText('Reviewed: safe').count()).toBe(1);
-    // numbers agree with the product's own report
-    expect(await section.innerText()).toContain(`${summary.numbers.typicalPercent}% less`);
+    expect(text).toContain('the scan says so in plain words and Sarah decides');
+    expect(text).not.toMatch(/was refused|no “add anyway”|health check|typical task/i);
     // links open the demo on the right screens
-    expect(await section.getByRole('link', { name: "Open Sarah's knowledge base" }).getAttribute('href')).toBe('/app?demo=1');
+    expect(await section.getByRole('link', { name: "Open Sarah's profile" }).getAttribute('href')).toBe('/app?demo=1');
     expect(await section.getByRole('link', { name: 'See her skills' }).getAttribute('href')).toBe('/app?demo=1&screen=skills');
-    expect(await section.getByRole('link', { name: 'See the health check' }).getAttribute('href')).toBe('/app?demo=1&screen=health');
+    expect(await section.getByRole('link', { name: 'See the weekly client report as steps' }).getAttribute('href')).toBe('/app?demo=1&process=weekly-client-report');
     await section.getByRole('link', { name: 'See her skills' }).click();
     await page.getByRole('heading', { name: 'Your skills' }).waitFor();
     await context.close();
@@ -369,34 +380,21 @@ describe('the install page covers every agent', () => {
 });
 
 describe('agents other than Claude read the folder', () => {
-  it('Sync writes both skill folders from the screen, and Health fixes outdated instructions with a preview', async () => {
+  it('a base an agent made already has both skill folders and the instructions for every agent, and the app has no sync or health screens to look after them', async () => {
     const { context, page } = await freshApp();
     try {
       await writeFolder(page, await buildBaseWithAgent());
       await page.getByRole('button', { name: 'Refresh from the folder' }).click();
-      await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Skills' }).click();
+      const nav = page.getByRole('navigation', { name: 'Main' });
+      expect(await nav.getByRole('button').allInnerTexts()).toEqual(['Profile', 'Skills']);
+      await nav.getByRole('button', { name: 'Skills' }).click();
       await page.getByRole('heading', { name: 'Your skills' }).waitFor();
-      await page.getByRole('button', { name: 'Sync to agents' }).click();
-      await page.getByText(/files? updated in \.claude\/skills and \.agents\/skills|already up to date/).waitFor();
-      let files = await readFolder(page);
-      for (const root of ['.claude/skills', '.agents/skills']) expect(files[`${root}/loam-weekly-client-report/SKILL.md`], root).toContain('name: loam-weekly-client-report');
+      for (const gone of ['Sync to agents', 'View audit log']) expect(await page.getByRole('button', { name: gone }).count(), gone).toBe(0);
+      const files = await readFolder(page);
+      // the agent copies follow every change the server makes, so nobody has to press a button
+      for (const root of ['.claude/skills', '.agents/skills']) expect(files[`${root}/loam-number-puller/SKILL.md`], root).toContain('name: loam-number-puller');
       expect(files['GEMINI.md']).toBe('@AGENTS.md\n');
       expect(files['AGENTS.md']).toContain('## If the loam_* tools are not available');
-
-      // an older base: instructions from before this version
-      await writeFolder(page, { 'AGENTS.md': files['AGENTS.md']!.replace(/\n## If the loam_\* tools[\s\S]*$/, '\n') });
-      await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Health' }).click();
-      await page.getByRole('heading', { name: 'The instructions for your agents are out of date' }).waitFor();
-      await page.getByRole('button', { name: 'Fix: Update the instructions' }).click();
-      const dialog = page.getByRole('dialog');
-      await dialog.getByText('If the loam_* tools are not available').first().waitFor();
-      expect(await dialog.getByText('AGENTS.md').count()).toBeGreaterThan(0);
-      await dialog.getByRole('button', { name: 'Apply' }).click();
-      await dialog.waitFor({ state: 'hidden' });
-      files = await readFolder(page);
-      expect(files['AGENTS.md']).toContain('## If the loam_* tools are not available');
-      expect(files['AGENTS.md']).toContain('Personal work context for Sarah Chen, Account manager.');
-      await page.getByRole('heading', { name: 'The instructions for your agents are out of date' }).waitFor({ state: 'detached' });
     } finally {
       await context.close();
     }

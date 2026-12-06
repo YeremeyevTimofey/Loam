@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "loam",
   "display_name": "Loam",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Work context for AI agents: connects your Loam knowledge base folder to Claude Desktop.",
   "long_description": "Loam keeps what your AI assistant needs to know about your work in a folder on your computer: your profile, your recurring processes, examples of good results, corrections and skills. This extension lets Claude Desktop read that folder and, when you ask, remember corrections and examples. To start, choose an empty folder when Claude asks, then tell Claude: Run my Loam onboarding interview. It takes about four minutes.\n\nAbout the warning above: Claude shows it for every extension that is installed from a file. Loam's code only touches the folder you choose, makes no network requests, and is open for you to read at {{githubUrl}}. (Using Cursor, Codex, VS Code, Gemini CLI or another agent? See {{installUrl}}: you can ask your agent to set it up for you.)",
   "author": {
@@ -48,27 +48,23 @@
     },
     {
       "name": "loam_find_skill",
-      "description": "Find the skill for a task in your own words: yours, built from your processes, or imported."
-    },
-    {
-      "name": "loam_list_skills",
-      "description": "List all skills with source, permissions and review state."
+      "description": "Find the skill or process for a task in your own words."
     },
     {
       "name": "loam_get_skill",
       "description": "Read one skill. Imported skills come wrapped in a warning frame."
     },
     {
+      "name": "loam_create_skill",
+      "description": "Create a skill from a process or its steps, when you ask. It can be used in other agents."
+    },
+    {
       "name": "loam_import_skill",
-      "description": "Add a skill from outside after a safety scan that blocks dangerous ones."
+      "description": "Add a skill from outside. The scan points out what looks risky; high-risk items need your confirmation."
     },
     {
       "name": "loam_review_skill",
-      "description": "Get a skill inside a protective frame with a safety checklist to review it."
-    },
-    {
-      "name": "loam_set_skill_review",
-      "description": "Record a review verdict on an imported skill (information only)."
+      "description": "Review an imported skill inside a protective frame, and record the verdict (information only)."
     },
     {
       "name": "loam_init",
@@ -92,7 +88,7 @@
     },
     {
       "name": "loam_add_process",
-      "description": "Add one recurring task as a process, and build its skill, when you ask."
+      "description": "Save or update a recurring piece of your work as a process: a pipeline of steps."
     },
     {
       "name": "loam_upsert_context",
@@ -107,16 +103,12 @@
       "description": "Save a finished result as an example of what good looks like."
     },
     {
-      "name": "loam_generate_skill",
-      "description": "Rebuild a process skill from its description, examples and corrections."
-    },
-    {
       "name": "loam_log_run",
       "description": "Count one run of a process."
     },
     {
       "name": "loam_lint",
-      "description": "Check the health of the knowledge base: size, repeats, gaps, cost."
+      "description": "Check the health of the knowledge base: size, repeats and gaps."
     }
   ],
   "user_config": {

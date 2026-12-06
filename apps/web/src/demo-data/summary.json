@@ -13,11 +13,15 @@
     ]
   },
   "numbers": {
-    "readyCount": 3,
-    "readyHours": 108,
-    "typicalBefore": 5696,
-    "typicalAfter": 2263,
-    "typicalPercent": 60
+    "processCount": 5,
+    "totalHours": 150,
+    "skillIdeas": 1
+  },
+  "map": {
+    "people": 4,
+    "places": 5,
+    "goals": 5,
+    "terms": 10
   },
   "processes": [
     {
@@ -26,11 +30,19 @@
       "frequency": "daily",
       "minutes": 15,
       "hours": 62.5,
-      "automation": "ready",
+      "percent": 94,
+      "steps": [
+        "manual",
+        "auto",
+        "auto",
+        "partial"
+      ],
       "runs": 4,
       "corrections": 1,
       "stable": false,
-      "examples": 1
+      "examples": 1,
+      "skills": [],
+      "skillIdea": true
     },
     {
       "slug": "weekly-client-report",
@@ -38,11 +50,23 @@
       "frequency": "weekly",
       "minutes": 40,
       "hours": 33.3,
-      "automation": "ready",
+      "percent": 92,
+      "steps": [
+        "partial",
+        "auto",
+        "manual",
+        "auto",
+        "partial"
+      ],
       "runs": 7,
       "corrections": 4,
       "stable": true,
-      "examples": 2
+      "examples": 2,
+      "skills": [
+        "weekly-client-report",
+        "numbers-checker"
+      ],
+      "skillIdea": false
     },
     {
       "slug": "client-onboarding-brief",
@@ -50,11 +74,20 @@
       "frequency": "ad-hoc",
       "minutes": 90,
       "hours": 12,
-      "automation": "ready",
+      "percent": 68,
+      "steps": [
+        "partial",
+        "auto",
+        "partial",
+        "manual",
+        "partial"
+      ],
       "runs": 2,
       "corrections": 0,
       "stable": false,
-      "examples": 1
+      "examples": 1,
+      "skills": [],
+      "skillIdea": false
     },
     {
       "slug": "monthly-invoice-check",
@@ -62,11 +95,19 @@
       "frequency": "monthly",
       "minutes": 120,
       "hours": 24,
-      "automation": "needs-access",
+      "percent": 60,
+      "steps": [
+        "manual",
+        "auto",
+        "auto",
+        "manual"
+      ],
       "runs": 0,
       "corrections": 0,
       "stable": false,
-      "examples": 0
+      "examples": 0,
+      "skills": [],
+      "skillIdea": false
     },
     {
       "slug": "contract-negotiation",
@@ -74,11 +115,19 @@
       "frequency": "ad-hoc",
       "minutes": 180,
       "hours": 18,
-      "automation": "manual-only",
+      "percent": 20,
+      "steps": [
+        "manual",
+        "manual",
+        "partial",
+        "manual"
+      ],
       "runs": 0,
       "corrections": 0,
       "stable": false,
-      "examples": 0
+      "examples": 0,
+      "skills": [],
+      "skillIdea": false
     }
   ],
   "learning": {
@@ -124,56 +173,35 @@
       "description": "Build a one-page snapshot of a competitor from the notes and links the user pastes in",
       "scanner": "warn",
       "reviewed": true,
-      "verdict": "safe"
+      "verdict": "safe",
+      "from": null,
+      "steps": null
     },
     {
-      "name": "client-onboarding-brief",
-      "source": "generated",
-      "description": "Produce \"Client onboarding brief\" the way this user wants it, using their examples and corrections.",
+      "name": "numbers-checker",
+      "source": "created",
+      "description": "Pulls last week's numbers for a client, split by channel, and checks them against the HubSpot export. Use when starting the weekly client report or when a number looks wrong.",
       "scanner": null,
       "reviewed": false,
-      "verdict": null
-    },
-    {
-      "name": "contract-negotiation",
-      "source": "generated",
-      "description": "Produce \"Contract negotiation\" the way this user wants it, using their examples and corrections.",
-      "scanner": null,
-      "reviewed": false,
-      "verdict": null
-    },
-    {
-      "name": "meeting-follow-up",
-      "source": "generated",
-      "description": "Produce \"Meeting follow-up\" the way this user wants it, using their examples and corrections.",
-      "scanner": null,
-      "reviewed": false,
-      "verdict": null
-    },
-    {
-      "name": "monthly-invoice-check",
-      "source": "generated",
-      "description": "Produce \"Monthly invoice check\" the way this user wants it, using their examples and corrections.",
-      "scanner": null,
-      "reviewed": false,
-      "verdict": null
+      "verdict": null,
+      "from": "Weekly client report",
+      "steps": [
+        1,
+        2
+      ]
     },
     {
       "name": "weekly-client-report",
-      "source": "generated",
-      "description": "Produce \"Weekly client report\" the way this user wants it, using their examples and corrections.",
+      "source": "created",
+      "description": "Writes the one-page weekly report for a client: numbers first, each one with its channel, one ask with a date. Use when the user asks for the weekly client report.",
       "scanner": null,
       "reviewed": false,
-      "verdict": null
+      "verdict": null,
+      "from": "Weekly client report",
+      "steps": null
     }
   ],
   "safety": {
-    "refused": [
-      {
-        "skill": "inbox-cleaner",
-        "reason": "delete"
-      }
-    ],
     "reviews": 1
   }
 }

@@ -1,6 +1,6 @@
 import { BUDGET_WORDS, MAX_SKILL_RULES, NO_INVENTING } from './constants';
 import { countWords } from './frontmatter';
-import { getSection, listItems, type Correction, type ProcessDoc } from './process';
+import { getSection, parseSteps, type Correction, type PipelineStep, type ProcessDoc } from './process';
 import { buildSkill } from './skills';
 import type { SkillFrontmatter } from './schema';
 
@@ -72,7 +72,7 @@ export function generateProcessSkill(input: {
 
   const build = (ruleCount: number): string => {
     const what = getSection(doc, 'what');
-    const steps = listItems(getSection(doc, 'steps'));
+    const steps = parseSteps(getSection(doc, 'steps')).map((st) => st.title);
     const good = getSection(doc, 'good');
     const constraints = getSection(doc, 'constraints');
     const parts: string[] = [`# ${doc.fm.title}`];
@@ -120,4 +120,48 @@ export function generateProcessSkill(input: {
   let text = build(count);
   while (count > 5 && countWords(text) > BUDGET_WORDS.skill) text = build(--count);
   return text;
+}
+
+// ---------------------------------------------------------------- skills created on the person's command
+
+const firstSentence = (text: string): string => {
+  const one = text.replace(/\s+/g, ' ').trim();
+  const m = /^(.+?[.!?])(?:\s|$)/.exec(one);
+  return (m?.[1] ?? one).slice(0, 220);
+};
+
+/** Example texts are copied into the skill only when short, so the skill stays small and travels as one file. */
+const MAX_EXAMPLE_WORDS = 150;
+
+/**
+ * The body of a skill built from a process (or from some of its steps). It stands on its own: no Loam tools, no paths into the
+ * knowledge base, so the same text works in any agent that reads skills and can be pasted into a chat that does not.
+ */
+export function buildCreatedSkillBody(input: {
+  doc: ProcessDoc;
+  steps: PipelineStep[];
+  corrections: Correction[];
+  /** Text of the newest good example, when there is one. */
+  example?: string;
+}): string {
+  const { doc, steps, corrections, example } = input;
+  const what = getSection(doc, 'what');
+  const good = getSection(doc, 'good');
+  const constraints = getSection(doc, 'constraints');
+  const rules = newestFirstUnique(corrections).slice(0, MAX_SKILL_RULES);
+  const parts: string[] = [`# ${doc.fm.title}`];
+  if (what) parts.push(what);
+  if (steps.length) parts.push(['## Steps', '', ...steps.map((s, i) => `${i + 1}. ${s.title}`)].join('\n'));
+  if (good) parts.push(`## What a good result looks like\n\n${good}`);
+  const rulesList = [...(constraints ? [constraints] : []), ...rules.map((c, i) => `${i + 1}. ${ruleText(c)}`)];
+  if (rulesList.length) parts.push(['## Rules', '', ...rulesList].join('\n\n'));
+  if (example && countWords(example) <= MAX_EXAMPLE_WORDS) parts.push(`## Example of a good result\n\n${example.trim()}`);
+  parts.push(`## Do not\n\n${NO_INVENTING}`);
+  return parts.join('\n\n');
+}
+
+/** A usable description when the agent gave none: what the process does, and when to reach for the skill. */
+export function defaultSkillDescription(doc: ProcessDoc): string {
+  const what = firstSentence(getSection(doc, 'what') || doc.fm.title);
+  return `${what.replace(/\.$/, '')}. Use when the user asks for "${doc.fm.title}".`.slice(0, 1024);
 }

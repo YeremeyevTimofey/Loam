@@ -38,10 +38,10 @@ describe('landing page (acceptance 32-34, 40)', () => {
       const weight = sizes.filter((s) => !s.type.startsWith('image/')).reduce((sum, s) => sum + s.bytes, 0);
       expect(weight, JSON.stringify(sizes.map((s) => [s.url.replace(site.origin, ''), s.bytes]))).toBeLessThan(100_000);
       expect(sizes.some((s) => s.url.endsWith('geist-latin-variable.woff2'))).toBe(true);
-      // number on the page comes from the sample base's own report
+      // the numbers on the page come from the sample base itself, and the app page carries no analytics
       const report = await (await page.request.get(`${site.origin}/app/`)).text();
       expect(report).not.toContain('plausible');
-      expect(await page.locator('body').innerText()).toMatch(/\d+% less context per task/);
+      expect(await page.locator('body').innerText()).toMatch(/Her regular work became \d+ processes, about \d+ hours a year in all/);
       // metadata: favicon, share preview
       expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toBe('https://loam-ai.pages.dev/og.png');
       for (const asset of ['/og.png', '/favicon.svg', '/favicon.ico', '/logo.svg', '/apple-touch-icon.png']) {
@@ -115,7 +115,7 @@ describe('/app where folders are not supported (acceptance 5)', () => {
         expect(await page.getByRole('heading', { level: 1 }).innerText()).toContain('can’t open a folder');
         expect(await page.locator('main').innerText()).toMatch(/Chrome, Edge/);
         await page.getByRole('link', { name: 'See a filled example' }).click();
-        await page.getByRole('heading', { name: 'Your processes' }).waitFor();
+        await page.getByRole('heading', { name: 'How you work' }).waitFor();
         expect(page.url()).toContain('demo=1');
       } finally {
         await browser.close();
@@ -156,26 +156,52 @@ describe('demo mode works everywhere (acceptance 35, 36, 37)', () => {
         const errors: string[] = [];
         page.on('pageerror', (e) => errors.push(e.message));
         await page.goto(`${site.origin}/app?demo=1`, { waitUntil: 'networkidle' });
-        await page.getByRole('heading', { name: 'Your processes' }).waitFor();
-        expect(await page.getByText('Demo mode — changes are not saved').isVisible()).toBe(true);
+        await page.getByRole('heading', { name: 'How you work' }).waitFor();
+        // what this is, and the way to begin: on every screen, in the header, not in a warning strip
+        const header = page.getByRole('banner');
+        expect(await header.getByText(/^Example(: Sarah)?$/).filter({ visible: true }).count()).toBe(1); // one text per screen size
+        expect(await page.getByText('Example data: changes you try here are not saved.').isVisible()).toBe(true);
+        expect(await header.getByRole('link', { name: 'Start with my folder' }).getAttribute('href')).toBe('/app');
+        expect(await page.getByText('Demo mode').count()).toBe(0);
+        expect(await header.getByRole('button', { name: 'Refresh from the folder' }).count()).toBe(0); // nothing to refresh in an example
         expect(await page.locator('main a[href*="process="]').count()).toBe(5);
         await page.getByRole('button', { name: 'Skills' }).first().click();
         await page.getByRole('heading', { name: 'Your skills' }).waitFor();
-        expect(await page.getByRole('heading', { name: 'competitor-snapshot', exact: true }).count()).toBe(1);
-        expect(await page.getByRole('heading', { name: 'What is a skill?' }).count()).toBe(1);
-        expect(await page.getByText('Starter', { exact: true }).count()).toBe(0); // no starter pack any more
-        // the skills Loam built from her five processes sit in a folded section
-        await page.getByText('Skills built from your processes (5)').click();
-        for (const skill of ['weekly-client-report', 'meeting-follow-up', 'client-onboarding-brief', 'monthly-invoice-check', 'contract-negotiation']) {
+        expect(await page.getByRole('banner').getByRole('link', { name: 'Start with my folder' }).count()).toBe(1);
+        // her three skills sit in one list: two made on request out of her weekly report, one that came from outside
+        for (const skill of ['competitor-snapshot', 'numbers-checker', 'weekly-client-report']) {
           expect(await page.getByRole('heading', { name: skill, exact: true }).count(), skill).toBe(1);
         }
+        expect(await page.getByText(/A skill is a saved how-to for one kind of work\./).count()).toBe(1);
         expect(await page.getByText('Imported', { exact: true }).count()).toBe(1);
+        expect(await page.getByText('Starter', { exact: true }).count()).toBe(0); // no starter pack any more
         expect(errors).toEqual([]);
       } finally {
         await browser.close();
       }
     });
   }
+
+  it('the way to begin is in the header of every demo screen and opens the folder choice', async () => {
+    const browser = await launch.chromium();
+    try {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      for (const query of ['', '&process=weekly-client-report', '&screen=skills']) {
+        await page.goto(`${site.origin}/app?demo=1${query}`, { waitUntil: 'networkidle' });
+        const start = page.getByRole('banner').getByRole('link', { name: 'Start with my folder' });
+        await start.waitFor();
+        expect(await start.getAttribute('href'), query).toBe('/app');
+        const box = (await start.boundingBox())!;
+        expect(box.height, query).toBeGreaterThanOrEqual(44);
+      }
+      await page.getByRole('banner').getByRole('link', { name: 'Start with my folder' }).click();
+      await page.waitForURL(/\/app\/?$/);
+      expect(await page.getByRole('heading', { name: 'Choose a folder for your knowledge base' }).count()).toBe(1);
+    } finally {
+      await browser.close();
+    }
+  });
 
   it('deep link opens the process directly (37)', async () => {
     const browser = await launch.chromium();
@@ -195,7 +221,7 @@ describe('demo mode works everywhere (acceptance 35, 36, 37)', () => {
     try {
       const page = await (await browser.newContext()).newPage();
       await page.goto(`${site.origin}/app?demo=1&process=meeting-follow-up`, { waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: /Delete the correction from/ }).click();
+      await page.getByRole('button', { name: /Remove the correction from/ }).click();
       await page.getByRole('button', { name: 'Delete', exact: true }).click();
       await page.getByText('No corrections yet').waitFor();
       expect(await page.getByText('Owners by first name only').count()).toBe(0);

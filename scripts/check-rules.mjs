@@ -9,7 +9,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (p) => path.relative(root, p).split(path.sep).join('/');
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {
-    if (['node_modules', 'dist', '.vite', 'coverage'].includes(name)) return [];
+    // `.claude` holds other sessions' working copies of the repository, which are not part of it
+    if (['node_modules', 'dist', '.vite', 'coverage', '.claude'].includes(name)) return [];
     const full = path.join(dir, name);
     return statSync(full).isDirectory() ? walk(full) : [full];
   });

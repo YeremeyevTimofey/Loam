@@ -129,7 +129,6 @@ describe('the app points to the repository too', () => {
         ['', null],
         ['&process=weekly-client-report', null],
         ['&screen=skills', cfg.fileUrl('docs/ARCHITECTURE.md#skills-and-the-security-model')],
-        ['&screen=health', cfg.fileUrl('docs/ARCHITECTURE.md#context-lint')],
       ] as const) {
         await page.goto(`${site.origin}/app?demo=1${query}`, { waitUntil: 'networkidle' });
         await page.locator('h1').first().waitFor();
