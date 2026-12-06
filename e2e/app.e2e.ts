@@ -23,11 +23,11 @@ async function fresh(options: { picker?: boolean } = {}): Promise<{ context: Bro
   return { context, page, errors };
 }
 
-/** Opens /app, chooses the (fake) folder and waits for the overview. */
+/** Opens /app, chooses the (fake) folder and waits for the profile. */
 async function openFolder(page: Page): Promise<void> {
   await page.goto(`${site.origin}/app`, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Choose folder' }).click();
-  await page.getByRole('heading', { name: 'Your processes' }).waitFor();
+  await page.getByRole('heading', { name: 'How you work' }).waitFor();
 }
 
 /** Loads a base written by an agent into the folder and presses Refresh. */
@@ -61,7 +61,7 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
       const cont = page.getByRole('button', { name: /Continue with Loam/ });
       await cont.waitFor();
       await cont.click();
-      await page.getByRole('heading', { name: 'Your processes' }).waitFor();
+      await page.getByRole('heading', { name: 'How you work' }).waitFor();
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -80,7 +80,7 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
       expect(Object.keys(await readFolder(page)).sort()).toEqual(['budget.xlsx.txt', 'sub/notes.md']);
       await page.getByRole('button', { name: 'Choose folder' }).click();
       await page.getByRole('button', { name: 'Set up Loam here' }).click();
-      await page.getByRole('heading', { name: 'Your processes' }).waitFor();
+      await page.getByRole('heading', { name: 'How you work' }).waitFor();
       const files = await readFolder(page);
       expect(files['budget.xlsx.txt']).toBe('my files');
       expect(files['sub/notes.md']).toBe('hello');
@@ -105,6 +105,7 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
       await writeFolder(page, { 'profile.md': files['profile.md']!.replace('name: ""', 'name: Test').replace('role: ""', 'role: Tester') });
       await page.getByRole('button', { name: 'Refresh from the folder' }).click();
       await page.getByRole('button', { name: 'Redo interview' }).click();
+      // a script from before the newest one: the app offers the newest, and says what changes
       await page.getByRole('button', { name: 'Update interview script' }).click();
       await page.getByRole('heading', { name: 'Update the interview script' }).waitFor();
       expect(await page.getByText('Old script').count()).toBeGreaterThan(0);
@@ -113,11 +114,11 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
       await page.getByRole('dialog').waitFor({ state: 'hidden' });
       const after = JSON.parse((await readFolder(page))['.loam/interview.json']!);
       expect(after.title).toBe('Loam onboarding interview');
-      expect(after.version).toBe(4); // the short, open interview with a first win (version 4)
-      // asking again says it is current
+      expect(after.version).toBe(5); // the short, open interview that builds the map and the pipelines (version 5)
+      // when the script is the newest there is nothing to offer
       await page.getByRole('button', { name: 'Redo interview' }).click();
-      await page.getByRole('button', { name: 'Update interview script' }).click();
-      await page.getByText('Your interview script is already the latest version.').waitFor();
+      await page.getByText('Examples, corrections and run counts of processes you already have are kept.').waitFor();
+      expect(await page.getByRole('button', { name: 'Update interview script' }).count()).toBe(0);
     } finally {
       await context.close();
     }
@@ -139,7 +140,7 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
 });
 
 describe('what the agent wrote shows up in the app (acceptance 9, 10, 13, 15)', () => {
-  it('shows the profile and process cards with the right numbers after Refresh', async () => {
+  it('shows the profile, the map around the person and the process rows with the right numbers after Refresh', async () => {
     const { context, page, errors } = await fresh();
     try {
       await openFolder(page);
@@ -147,15 +148,84 @@ describe('what the agent wrote shows up in the app (acceptance 9, 10, 13, 15)', 
       expect(Object.keys(files)).toContain('processes/weekly-client-report/examples/good-01.md');
       await page.getByText('Sarah Chen').first().waitFor();
       expect(await page.getByText('Account manager at Northlight').isVisible()).toBe(true);
-      const cards = page.locator('main a[href*="process="]');
-      expect(await cards.count()).toBe(3);
-      const weekly = cards.filter({ hasText: 'Weekly client report' });
+      // the map: people, clients and systems, goals and metrics, terms
+      for (const group of ['People', 'Clients, projects and systems', 'Goals and metrics', 'Terms']) expect(await page.getByRole('heading', { name: group }).count(), group).toBe(1);
+      expect(await page.getByRole('button', { name: /Lena Hartmann/ }).isVisible()).toBe(true);
+      expect(await page.getByRole('button', { name: /Acme/ }).isVisible()).toBe(true);
+      expect(await page.getByRole('button', { name: /MRR/ }).isVisible()).toBe(true);
+      // the processes are a quiet list: one row each, with the steps as dots and the hours a year
+      const rows = page.locator('main a[href*="process="]');
+      expect(await rows.count()).toBe(3);
+      const weekly = rows.filter({ hasText: 'Weekly client report' });
       expect(await weekly.innerText()).toMatch(/Weekly · 40 min a run · 33\.3 h a year/);
-      expect(await weekly.innerText()).toMatch(/2 runs/);
-      expect(await weekly.innerText()).toMatch(/1 correction\b/);
-      expect(await cards.filter({ hasText: 'Contract negotiation' }).innerText()).toMatch(/18 h a year/);
+      expect(await weekly.innerText()).toMatch(/92%/);
+      expect(await weekly.getByRole('img', { name: /3 steps: 1 by you, 1 with the agent’s help, 1 done by the agent|3 steps/ }).count()).toBe(1);
+      expect(await rows.filter({ hasText: 'Contract negotiation' }).innerText()).toMatch(/18 h a year/);
+      expect(await page.getByText(/3 processes take about 75 hours a year/).count()).toBe(1);
       expect(await page.getByRole('heading', { name: 'Connect your agent' }).count()).toBe(0);
       expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it('opens "Edit your profile" with what the file says, so changing one field does not wipe the rest', async () => {
+    const { context, page } = await fresh();
+    try {
+      await openFolder(page);
+      await loadAgentBase(page);
+      await page.getByText('Sarah Chen').first().waitFor();
+      await page.getByRole('button', { name: 'Edit', exact: true }).click();
+      expect(await page.getByLabel('Name', { exact: true }).inputValue()).toBe('Sarah Chen');
+      expect(await page.getByLabel('Role').inputValue()).toBe('Account manager');
+      expect(await page.getByLabel('Company').inputValue()).toBe('Northlight');
+      expect(await page.getByLabel('Tools you use every day').inputValue()).toBe('HubSpot, Google Sheets');
+      await page.getByLabel('Role').fill('Head of accounts');
+      await page.getByRole('button', { name: 'Review changes' }).click();
+      await page.getByRole('heading', { name: 'Update your profile' }).waitFor();
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      const profile = (await readFolder(page))['profile.md']!;
+      expect(profile).toContain('role: Head of accounts');
+      expect(profile).toContain('name: Sarah Chen');
+      expect(profile).toContain('company: Northlight');
+      expect(profile).toContain('tools: [HubSpot, Google Sheets]');
+    } finally {
+      await context.close();
+    }
+  });
+
+  it('changes and removes an entry on the map, each with a diff first', async () => {
+    const { context, page } = await fresh();
+    try {
+      await openFolder(page);
+      await loadAgentBase(page);
+      await page.getByRole('button', { name: /Acme/ }).click();
+      expect(await page.getByLabel('Name', { exact: true }).inputValue()).toBe('Acme');
+      expect(await page.getByLabel('What it is').inputValue()).toBe('client');
+      await page.getByLabel('What to keep in mind').fill('Prefers short emails. Sensitive about the spring budget.');
+      await page.getByRole('button', { name: 'Review changes' }).click();
+      await page.getByRole('heading', { name: /Change “Acme”/ }).waitFor();
+      expect(Object.values(await readFolder(page)).join('\n')).not.toContain('spring budget'); // nothing written yet
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      expect((await readFolder(page))['context/entities.md']).toContain('Sensitive about the spring budget');
+      expect(await page.getByRole('button', { name: /Acme/ }).innerText()).toContain('spring budget');
+      // add one
+      await page.getByRole('button', { name: 'Add to People' }).click();
+      await page.getByLabel('Name', { exact: true }).fill('Dana Okoye');
+      await page.getByLabel('What it is').fill('colleague, paid media');
+      await page.getByRole('button', { name: 'Review changes' }).click();
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      expect((await readFolder(page))['context/people.md']).toContain('**Dana Okoye** (colleague, paid media)');
+      // remove it again
+      await page.getByRole('button', { name: /Dana Okoye/ }).click();
+      await page.getByRole('button', { name: 'Remove', exact: true }).click();
+      await page.getByRole('button', { name: 'Remove', exact: true }).last().click();
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      expect((await readFolder(page))['context/people.md']).not.toContain('Dana Okoye');
+      expect((await readFolder(page))['context/people.md']).toContain('Lena Hartmann');
     } finally {
       await context.close();
     }
@@ -183,13 +253,94 @@ describe('what the agent wrote shows up in the app (acceptance 9, 10, 13, 15)', 
       const after = await readFolder(page);
       expect(after['processes/weekly-client-report/examples/good-02.md']).toBe(text);
       expect(after['processes/weekly-client-report/examples/good-01.md']).toBe(before['processes/weekly-client-report/examples/good-01.md']);
-      expect(after['processes/weekly-client-report/SKILL.md']).toContain('examples/good-02.md');
+      // no skill is rewritten behind the person's back: the skill made earlier is untouched
+      expect(after['skills/number-puller/SKILL.md']).toBe(before['skills/number-puller/SKILL.md']);
+      expect(after['processes/weekly-client-report/SKILL.md']).toBeUndefined();
       // cancel really cancels
       await page.getByRole('button', { name: 'Add example' }).click();
       await page.getByLabel('Paste the text').fill('Another one');
       await page.getByRole('button', { name: 'Review and save' }).click();
       await page.getByRole('button', { name: 'Cancel' }).click();
       expect(Object.keys(await readFolder(page)).filter((k) => k.includes('examples/'))).toHaveLength(2);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it('shows a process as a pipeline: who does each step, the skill that covers it, and where a skill would help', async () => {
+    const { context, page } = await fresh();
+    try {
+      await openFolder(page);
+      await loadAgentBase(page);
+      await page.locator('main a[href*="process=weekly-client-report"]').click();
+      await page.getByRole('heading', { level: 1, name: 'Weekly client report' }).waitFor();
+      expect(await page.getByText('92%').first().isVisible()).toBe(true);
+      const steps = page.getByRole('listitem').filter({ hasText: /Step \d/ });
+      expect(await steps.count()).toBe(3);
+      expect(await steps.nth(0).innerText()).toMatch(/Pull numbers/);
+      expect(await steps.nth(0).innerText()).toMatch(/Skill: number-puller/);
+      expect(await steps.nth(1).innerText()).toMatch(/Agent does it/);
+      expect(await steps.nth(2).innerText()).toMatch(/You do it/);
+      // the agent's reason for a skill sits under the step, with the sentence to say to the agent
+      expect(await steps.nth(1).innerText()).toMatch(/A skill would help here/);
+      expect(await steps.nth(1).innerText()).toMatch(/Same shape every week; saves about 20 minutes/);
+      expect(await steps.nth(1).innerText()).toContain('Make a skill for step 2 of “Weekly client report”');
+      // a skill that covers the whole process is a separate suggestion (92% can be automated)
+      expect(await page.getByText('About 92% of this can be done by an agent.').isVisible()).toBe(true);
+      expect(await page.getByText('Skill for this process: number-puller').count()).toBe(1);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it('edits the steps with a diff first, and the skill links and ideas stay with their step', async () => {
+    const { context, page } = await fresh();
+    try {
+      await openFolder(page);
+      await loadAgentBase(page);
+      await page.locator('main a[href*="process=weekly-client-report"]').click();
+      await page.getByRole('heading', { level: 1, name: 'Weekly client report' }).waitFor();
+      await page.getByRole('button', { name: 'Edit steps' }).click();
+      await page.getByLabel('Step 1', { exact: true }).fill('Pull the numbers from the CRM');
+      await page.getByLabel('Who does step 3').selectOption('partial');
+      await page.getByRole('button', { name: 'Add a step' }).click();
+      await page.getByLabel('Step 4', { exact: true }).fill('Ask Lena to check it');
+      await page.getByRole('button', { name: 'Review changes' }).click();
+      await page.getByRole('heading', { name: /Edit the steps of/ }).waitFor();
+      expect((await readFolder(page))['processes/weekly-client-report/process.md']).not.toContain('Pull the numbers from the CRM'); // nothing written yet
+      await page.getByRole('button', { name: 'Apply' }).click();
+      await page.getByRole('dialog').waitFor({ state: 'hidden' });
+      const file = (await readFolder(page))['processes/weekly-client-report/process.md']!;
+      expect(file).toContain('1. Pull the numbers from the CRM [skill: number-puller]');
+      expect(file).toContain('2. Write the summary [auto] [idea: Same shape every week; saves about 20 minutes]');
+      expect(file).toContain('3. Send it to the client [partial]');
+      expect(file).toContain('4. Ask Lena to check it');
+      expect(await page.getByRole('listitem').filter({ hasText: 'Ask Lena to check it' }).count()).toBe(1);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it('refreshes by itself when the window comes back: what the agent wrote while you were away is there', async () => {
+    const { context, page } = await fresh();
+    try {
+      await openFolder(page);
+      await loadAgentBase(page);
+      await page.getByText('Sarah Chen').first().waitFor();
+      expect(await page.locator('main a[href*="process="]').count()).toBe(3);
+      const files = await readFolder(page);
+      await writeFolder(page, {
+        'processes/team-sync/process.md': files['processes/weekly-client-report/process.md']!.replaceAll('weekly-client-report', 'team-sync').replace('title: Weekly client report', 'title: Team sync'),
+        'processes/team-sync/corrections.md': '# Corrections: Team sync\n',
+      });
+      // the page was in the background and comes back (a refresh needs a few seconds since the last one)
+      await page.waitForTimeout(3300);
+      await page.evaluate(() => {
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+        window.dispatchEvent(new Event('focus'));
+      });
+      await page.getByRole('link', { name: /Team sync/ }).waitFor({ timeout: 15_000 });
+      expect(await page.locator('main a[href*="process="]').count()).toBe(4);
     } finally {
       await context.close();
     }

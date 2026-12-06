@@ -1,6 +1,6 @@
-import { FREQUENCY_LABEL, planUpdateInterviewScript, type ProcessInfo } from '@loam/core';
+import { DEFAULT_INTERVIEW, FILE, FREQUENCY_LABEL, parseInterview, planUpdateInterviewScript, type ProcessInfo } from '@loam/core';
 import { Pencil, PlugZap, RotateCcw } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ConnectAgent } from '../components/ConnectAgent';
 import { CopyField } from '../components/CopyField';
 import { PercentBar, PipelineDots } from '../components/Pipeline';
@@ -50,7 +50,24 @@ export function ProfileScreen() {
   const [editing, setEditing] = useState(false);
   const [redo, setRedo] = useState(false);
   const [scriptNote, setScriptNote] = useState<string | null>(null);
+  const [outdated, setOutdated] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
+
+  // The questions come from a script saved in the folder. It is only worth offering the newest one when the folder's script is older.
+  useEffect(() => {
+    // Forget the last answer: it is only true for the script that was read then, and the script may have been updated since.
+    setOutdated(false);
+    if (!redo) return;
+    let alive = true;
+    void store
+      .readFile(FILE.interview)
+      .then((text) => parseInterview(text).version < DEFAULT_INTERVIEW.version)
+      .catch(() => true)
+      .then((old) => alive && setOutdated(old));
+    return () => {
+      alive = false;
+    };
+  }, [redo, store]);
   if (!snap) return null;
   const { profile, processes, context } = snap;
   const interviewDone = snap.state?.interview.status === 'complete' && processes.length > 0;
@@ -59,8 +76,7 @@ export function ProfileScreen() {
   const filled = profile && !profile.empty;
   const first = filled && profile.fm.name ? profile.fm.name.split(' ')[0] : null;
 
-  // The script lives in the folder; this replaces it with the version that ships with the app. Only offered when it is out of date.
-  const outdated = (snap.state?.interview.script_version ?? 0) < 5 || scriptNote === 'outdated';
+  // The script lives in the folder; this replaces it with the version that ships with the app.
   const updateScript = async () => {
     const plan = await planUpdateInterviewScript(store);
     if (plan.changes.length === 0) {

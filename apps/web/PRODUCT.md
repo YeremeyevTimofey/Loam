@@ -12,7 +12,7 @@ Non-technical office workers: account managers, HR, marketers, operators. They h
 
 ## Product Purpose
 
-Loam asks a person about their work through their own AI agent (four questions, three to five minutes), builds a local knowledge base of plain markdown files (profile, recurring processes, examples of good results, corrections, skills), shows what is worth automating and how many hours a year it saves, and connects the base to their agents over MCP. Every correction makes the next result closer to the person's own example. Success: a task that used to need the same context pasted again is done with one or two messages and looks like the person's best work.
+Loam asks a person about their work through their own AI agent (four questions, three to five minutes), builds a local knowledge base of plain markdown files (a profile that is a map of the people, clients and goals around them, regular work as pipelines of steps, examples of good results, corrections, skills made when asked), shows what is worth automating and how many hours a year it saves, and connects the base to their agents over MCP. Every correction makes the next result closer to the person's own example. Success: a task that used to need the same context pasted again is done with one or two messages and looks like the person's best work.
 
 ## Positioning
 

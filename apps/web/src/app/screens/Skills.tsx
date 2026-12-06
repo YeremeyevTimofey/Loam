@@ -59,7 +59,7 @@ function SkillCard({ skill, label, onView, onReview, onCopy }: { skill: Skill; l
         <Button variant="secondary" onClick={download} aria-label={`Download ${skill.name} as a zip`}>
           <Download size={20} aria-hidden /> Download
         </Button>
-        <Button variant="secondary" onClick={onCopy} aria-label={`Copy ${skill.name} for any chat`}>
+        <Button variant="secondary" onClick={onCopy} aria-label={`Copy for any chat: ${skill.name}`}>
           <ClipboardCopy size={20} aria-hidden /> Copy for any chat
         </Button>
         {skill.fm.source === 'imported' && !skill.fm.reviewed ? (
@@ -98,7 +98,7 @@ export function SkillsScreen() {
 
   const skills = [...snap.skills].sort((a, b) => a.name.localeCompare(b.name));
   const titles = new Map(snap.processes.map((p) => [p.slug, p.fm.title]));
-  const example = snap.processes[0]?.fm.title ?? 'Weekly client report';
+  const example = (snap.processes.find((p) => p.linkedSkills.length === 0) ?? snap.processes[0])?.fm.title ?? 'Weekly client report';
   const profileText = snap.profile?.raw;
 
   const analyse = async (content: string, fileOrigin: 'file' | 'paste', note: string | null = null) => {

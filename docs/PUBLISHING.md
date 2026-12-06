@@ -75,8 +75,8 @@ First put the same version number in `package.json`, `apps/mcp-server/package.js
 
 ```bash
 git fetch origin
-git tag v0.1.1 origin/main          # a tag on origin/main, not on a stale local branch
-git push origin v0.1.1
+git tag v0.2.0 origin/main          # a tag on origin/main, not on a stale local branch
+git push origin v0.2.0
 ```
 
 `release-mcpb.yml` then:

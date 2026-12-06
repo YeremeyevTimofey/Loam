@@ -170,7 +170,7 @@ export function ProcessScreen({ slug }: { slug: string }) {
           </Button>
         </div>
         <Card>
-          <Pipeline proc={proc} onSkill={toSkills} />
+          <Pipeline proc={proc} />
         </Card>
         {whole ? (
           <Card className="mt-4">
@@ -183,18 +183,14 @@ export function ProcessScreen({ slug }: { slug: string }) {
           </Card>
         ) : null}
         {proc.linkedSkills.length > 0 ? (
-          <p className="t-secondary mt-4">
-            Skills for this process:{' '}
-            {proc.linkedSkills.map((name, i) => (
-              <span key={name}>
-                {i > 0 ? ', ' : ''}
-                <button type="button" onClick={toSkills} className="min-h-0 underline">
-                  {name}
-                </button>
-              </span>
-            ))}
-            .
-          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <span className="t-secondary">
+              {proc.linkedSkills.length === 1 ? 'Skill' : 'Skills'} for this process: {proc.linkedSkills.join(', ')}
+            </span>
+            <Button variant="secondary" onClick={toSkills}>
+              See in Skills
+            </Button>
+          </div>
         ) : null}
       </section>
 
@@ -281,7 +277,7 @@ export function ProcessScreen({ slug }: { slug: string }) {
                     </span>
                     <Button
                       variant="ghost"
-                      aria-label={`Delete the correction from ${longDate(c.date)}`}
+                      aria-label={`Remove the correction from ${longDate(c.date)}`}
                       onClick={async () => propose(await planDeleteCorrection(store, slug, i, today), { title: 'Delete a correction', applyLabel: 'Delete', description: 'Do this when a correction no longer applies. It moves to your history.' })}
                     >
                       <Trash2 size={20} aria-hidden /> Remove

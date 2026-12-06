@@ -135,8 +135,12 @@ export function ImportPreviewDialog({
             </div>
           ) : null}
           <div>
-            <h3 className="mb-2 font-medium">Full text</h3>
-            <pre className="max-h-[40dvh] overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-bg p-3">{content}</pre>
+            <h3 id="import-text-h" className="mb-2 font-medium">
+              Full text
+            </h3>
+            <pre role="region" tabIndex={0} aria-labelledby="import-text-h" className="max-h-[40dvh] overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-bg p-3">
+              {content}
+            </pre>
           </div>
         </DialogBody>
         <DialogFooter>
@@ -191,7 +195,9 @@ export function ViewSkillDialog({ skill, onClose, profileText }: { skill: Skill 
             </p>
           ) : null}
           {scan ? <ScanPanel result={{ scan, error: null }} /> : null}
-          <pre className="max-h-[50dvh] overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-bg p-3">{skill?.raw}</pre>
+          <pre role="region" tabIndex={0} aria-label={`Text of ${skill?.name ?? 'the skill'}`} className="max-h-[50dvh] overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-bg p-3">
+            {skill?.raw}
+          </pre>
         </DialogBody>
       </DialogContent>
     </Dialog>

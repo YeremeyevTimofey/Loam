@@ -1,6 +1,6 @@
 # Security
 
-Loam's promises are specific: your data stays on your computer, the app and the server make no network requests, other people's skills are checked before they are added, and a review verdict never grants anything. If you find a way to break one of them, please tell us.
+Loam's promises are specific: your data stays on your computer, the app and the server make no network requests, other people's skills are scanned before they are added (the scan points out what looks risky and the person decides; an imported skill can never write or use the network), and a review verdict never grants anything. If you find a way to break one of them, please tell us.
 
 ## What to report
 

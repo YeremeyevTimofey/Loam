@@ -119,7 +119,7 @@ export async function loadProfile(store: KbStore): Promise<{ profile: ProfileInf
   }
 }
 
-export async function loadProcess(store: KbStore, slug: string, today: string, createdFrom: string[] = []): Promise<ProcessInfo> {
+export async function loadProcess(store: KbStore, slug: string, today: string, createdFrom: Skill[] = []): Promise<ProcessInfo> {
   const path = `processes/${slug}/process.md`;
   const raw = await store.readFile(path);
   const doc = parseProcess(raw, path);
@@ -129,7 +129,8 @@ export async function loadProcess(store: KbStore, slug: string, today: string, c
   const hasSkill = await store.exists(`processes/${slug}/SKILL.md`);
   const { body } = parseDoc(raw);
   const steps = stepsOf(doc);
-  const linkedSkills = [...new Set([...doc.fm.skills, ...steps.flatMap((s) => s.skills), ...createdFrom])];
+  const linkedSkills = [...new Set([...doc.fm.skills, ...steps.flatMap((s) => s.skills), ...createdFrom.map((s) => s.name)])];
+  const wholeProcess = [...doc.fm.skills, ...createdFrom.filter((s) => !s.fm.steps?.length).map((s) => s.name)];
   return {
     slug,
     path,
@@ -145,7 +146,7 @@ export async function loadProcess(store: KbStore, slug: string, today: string, c
     steps,
     percent: automationPercent(doc),
     linkedSkills,
-    suggestions: skillSuggestions(doc, linkedSkills),
+    suggestions: skillSuggestions(doc, wholeProcess),
   };
 }
 
@@ -163,7 +164,7 @@ export async function loadKb(store: KbStore, today: string): Promise<KbSnapshot>
   for (const dir of dirs) {
     if (!(await store.exists(`${dir.path}/process.md`))) continue;
     try {
-      processes.push(await loadProcess(store, dir.name, today, skills.filter((s) => s.fm.process === dir.name).map((s) => s.name)));
+      processes.push(await loadProcess(store, dir.name, today, skills.filter((s) => s.fm.process === dir.name)));
     } catch (error) {
       invalidProcesses.push({ path: `${dir.path}/process.md`, error: error instanceof Error ? error.message : String(error) });
     }

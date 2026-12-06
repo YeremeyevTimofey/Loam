@@ -38,7 +38,7 @@ export function PercentBar({ percent, className }: { percent: number; className?
 }
 
 /** The steps of a process, one under the other. Where a skill would help, the agent's reason sits right under the step. */
-export function Pipeline({ proc, onSkill }: { proc: ProcessInfo; onSkill: (name: string) => void }) {
+export function Pipeline({ proc }: { proc: ProcessInfo }) {
   const { steps } = proc;
   if (steps.length === 0) {
     return <p className="t-secondary">No steps yet. Tell your agent how you do this, step by step, and it will draw them here.</p>;
@@ -68,9 +68,9 @@ export function Pipeline({ proc, onSkill }: { proc: ProcessInfo; onSkill: (name:
               <div className="mt-1 flex flex-wrap items-center gap-2">
                 {s.auto ? <Badge tone={LEVEL_TONE[s.auto]}>{LEVEL_LABEL[s.auto]}</Badge> : null}
                 {s.skills.map((name) => (
-                  <button key={name} type="button" onClick={() => onSkill(name)} className="inline-flex h-[22px] items-center rounded-sm border border-accent-ink px-2 text-[13px] font-medium text-accent-ink hover:bg-accent-soft">
+                  <Badge key={name} tone="neutral">
                     Skill: {name}
-                  </button>
+                  </Badge>
                 ))}
               </div>
             ) : null}

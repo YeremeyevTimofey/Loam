@@ -193,13 +193,14 @@ export interface SkillSuggestion {
 
 /**
  * Where a skill would pay off and does not exist yet: the whole process when 90% of it can be automated, and any step where
- * the agent left an idea. `covering` are the skills that already cover the process as a whole (created from it, or named in it).
+ * the agent left an idea. `covering` are the skills that already cover the process as a whole (made from all of it, or named in
+ * its header); a skill for a few steps leaves the rest of the process, and the suggestion for all of it, as they were.
  */
 export function skillSuggestions(doc: ProcessDoc, covering: string[] = []): SkillSuggestion[] {
   const out: SkillSuggestion[] = [];
   const percent = automationPercent(doc);
   const steps = stepsOf(doc);
-  const covered = covering.length > 0 || doc.fm.skills.length > 0 || steps.some((s) => s.skills.length > 0);
+  const covered = covering.length > 0 || doc.fm.skills.length > 0;
   if (percent !== null && percent >= SKILL_OFFER_PERCENT && !covered) {
     out.push({ scope: 'process', text: `About ${percent}% of this can be done by an agent. A skill would do it the same way every time.` });
   }

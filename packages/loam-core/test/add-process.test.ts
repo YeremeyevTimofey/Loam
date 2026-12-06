@@ -171,4 +171,13 @@ describe('a process is a pipeline', () => {
     await applyPlan(store, (await planCreateSkill(store, { process: 'monthly-invoice-check', today: TODAY })).plan);
     expect((await loadKb(store, TODAY)).processes[0]!.suggestions.map((s) => [s.scope, s.step])).toEqual([['step', 2]]);
   });
+
+  it('a skill for a few steps does not stand in for one for the whole process', async () => {
+    const store = await freshBase();
+    await applyPlan(store, (await planAddProcess(store, pipeline, TODAY)).plan);
+    await applyPlan(store, (await planCreateSkill(store, { process: 'monthly-invoice-check', steps: [1], name: 'hour-exporter', today: TODAY })).plan);
+    const p = (await loadKb(store, TODAY)).processes[0]!;
+    expect(p.linkedSkills).toEqual(['hour-exporter']);
+    expect(p.suggestions.map((s) => [s.scope, s.step])).toEqual([['process', undefined], ['step', 2]]);
+  });
 });

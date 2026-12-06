@@ -16,13 +16,11 @@ afterAll(async () => {
   await site?.close();
 });
 
-const report = JSON.parse(readFileSync(path.join(REPO, 'apps/web/src/demo-data/kb/.loam/lint-report.json'), 'utf8'));
 const demo = (query = '') => `${site.origin}/app?demo=1${query}`;
 const SCREENS: [string, string][] = [
-  ['overview', ''],
+  ['profile', ''],
   ['process', '&process=weekly-client-report'],
   ['skills', '&screen=skills'],
-  ['health', '&screen=health'],
 ];
 
 async function open(url: string, viewport = { width: 1280, height: 900 }): Promise<Page> {
@@ -32,41 +30,6 @@ async function open(url: string, viewport = { width: 1280, height: 900 }): Promi
   await page.locator('h1').first().waitFor();
   return page;
 }
-
-describe('Health (acceptance 29, 30, 31)', () => {
-  it('shows all ten checks in plain words, the findings, and the number from the sample report', async () => {
-    const page = await open(demo('&screen=health'));
-    await page.getByRole('heading', { name: 'The ten checks' }).waitFor();
-    const checks = await page.locator('#checks-h ~ div li').allInnerTexts();
-    expect(checks).toHaveLength(10);
-    expect(checks.join(' ')).not.toMatch(/frontmatter|yaml|schema|undefined|null|NaN/i);
-    expect(await page.getByText(report.findings[0].title).count()).toBe(1);
-    expect(report.findings[0].title).toMatch(/^profile\.md is [\d,]+ words — the limit is 400$/);
-    // before / after: the exact figures of the report that ships with the demo
-    const s = report.savings;
-    const typical = await page.getByTestId('typical-after').innerText();
-    expect(typical.replace(/\s+/g, ' ')).toContain(`${s.typicalBefore.toLocaleString('en-US')} → to ${s.typicalAfter.toLocaleString('en-US')}`);
-    expect(await page.getByText(`${s.typicalPercent}% less`).count()).toBe(1);
-    expect(s.typicalPercent).toBeGreaterThanOrEqual(60);
-    expect(s.typicalPercent).toBeLessThanOrEqual(70);
-    // the live check agrees with the report on every finding
-    const live = await page.locator('#todo-h ~ ul h3').allInnerTexts();
-    expect(live).toEqual(report.findings.map((f: { title: string }) => f.title));
-  });
-
-  it('fixes repeated paragraphs after showing exactly what will change', async () => {
-    const page = await open(demo('&screen=health'));
-    await page.getByRole('button', { name: /Fix: Remove the repeats/ }).click();
-    const dialog = page.getByRole('dialog');
-    await dialog.getByText('Changed').first().waitFor();
-    expect((await dialog.locator('code').allInnerTexts()).join(' ')).toContain('client-onboarding-brief/process.md');
-    await dialog.getByRole('button', { name: 'Apply' }).click();
-    await dialog.waitFor({ state: 'hidden' });
-    await page.getByText('Repeated text OK').waitFor();
-    expect(await page.getByRole('button', { name: /Fix: Remove the repeats/ }).count()).toBe(0);
-    expect(await page.getByText('Look at this').count()).toBeLessThan(5);
-  });
-});
 
 /** The blocks of public/_headers: path → header map. Rules stack, as on Cloudflare Pages. */
 function headersFor(pathname: string): Record<string, string> {
@@ -128,9 +91,7 @@ describe('the deployed headers (dist/_headers, built from the template) really w
     expect(headersFor('/app/')['X-Frame-Options']).toBe('DENY');
     const { context, page, violations } = await withHeaders(`${site.origin}/app/?demo=1`, '/app/');
     await page.goto(`${site.origin}/app/?demo=1`, { waitUntil: 'networkidle' });
-    await page.getByRole('heading', { name: 'Your processes' }).waitFor();
-    await page.getByRole('button', { name: 'Check health' }).click();
-    await page.getByRole('heading', { name: 'The ten checks' }).waitFor();
+    await page.getByRole('heading', { name: 'How you work' }).waitFor();
     await page.getByRole('button', { name: 'Change history' }).click();
     await page.getByRole('heading', { name: 'Change history' }).waitFor();
     expect(await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => Boolean(r)))).toBe(true);
@@ -192,11 +153,11 @@ describe('privacy and offline (acceptance 28, 33, 38)', () => {
     await page.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('loam-app-')), undefined, { timeout: 15_000 });
     await page.reload({ waitUntil: 'networkidle' });
     await context.setOffline(true);
-    await page.goto(demo('&screen=health'), { waitUntil: 'load' });
-    await page.getByRole('heading', { name: 'The ten checks' }).waitFor();
-    expect(await page.getByText(report.findings[0].title).count()).toBe(1);
+    await page.goto(demo('&screen=skills'), { waitUntil: 'load' });
+    await page.getByRole('heading', { name: 'Your skills' }).waitFor();
+    expect(await page.getByRole('heading', { name: 'competitor-snapshot', exact: true }).count()).toBe(1);
     await page.goto(demo(), { waitUntil: 'load' });
-    await page.getByRole('heading', { name: 'Your processes' }).waitFor();
+    await page.getByRole('heading', { name: 'How you work' }).waitFor();
     await context.close();
   });
 
@@ -252,12 +213,12 @@ describe('accessibility (acceptance 41)', () => {
     }
   });
 
-  it('dialogs are accessible too (diff, history, import preview)', async () => {
+  it('dialogs are accessible too (diff, history, import preview with a high-risk finding)', async () => {
     const page = await open(demo('&screen=skills'));
     await page.getByRole('button', { name: 'Paste text' }).click();
     await page.getByLabel('Skill text').fill(readFileSync(path.join(REPO, 'packages/loam-core/test/fixtures/malicious/injection.md'), 'utf8'));
     await page.getByRole('button', { name: 'Check it' }).click();
-    await page.getByText('Refused: this skill failed the safety check').waitFor();
+    await page.getByText('High risk: look before you add it').waitFor();
     // let the 150 ms appear animation finish: axe measures colours, and mid-fade they are blended
     await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();

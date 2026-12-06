@@ -4,8 +4,8 @@ import { chromium, type Page } from 'playwright';
 import { preview } from 'vite';
 import { COLORS, PUBLIC, REPO } from './assets/brand';
 
-// Screenshots for the landing page (4) and the install guide (3). The four product shots are the real app in demo
-// mode; the agent chat and the three Claude Desktop steps are drawn illustrations (labelled as such in the alt text).
+// Screenshots for the landing page (4) and the install guide (3). Two of the product shots are the real app in demo
+// mode; the agent chat, the folder listing and the three Claude Desktop steps are drawn illustrations (labelled as such in the alt text).
 // Run `npm run build && npm run screenshots`.
 const web = path.join(REPO, 'apps/web');
 const server = await preview({ root: web, configFile: path.join(web, 'vite.config.ts'), preview: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
@@ -35,13 +35,33 @@ async function mock(name: string, html: string) {
   await page.close();
 }
 
-// 1. interview (illustration), 2. process map, 3. files on disk, 4. connect
+// 1. interview (illustration), 2. the profile map and pipelines, 3. files on disk (illustration), 4. connect
 await mock('step-1-interview.png', fill(readFileSync(path.join(REPO, 'scripts/assets/mocks/chat.html'), 'utf8')));
 await app('step-2-processes.png', '/app?demo=1');
-await app('step-3-folder.png', '/app?demo=1&process=weekly-client-report', async (page) => {
-  await page.getByRole('button', { name: 'View files' }).click();
-  await page.getByRole('button', { name: 'corrections.md' }).click();
-});
+// the folder as plain files: a drawn listing of what the sample base holds (the names are the real ones)
+{
+  const install = readFileSync(path.join(REPO, 'scripts/assets/mocks/install.html'), 'utf8');
+  const tree = [
+    ['Loam/', ''],
+    ['  profile.md', 'who you are'],
+    ['  context/', 'people, clients, goals, terms'],
+    ['    people.md  entities.md  goals.md  …', ''],
+    ['  processes/weekly-client-report/', 'the steps of one regular piece of work'],
+    ['    process.md  corrections.md', ''],
+    ['    examples/good-01.md', 'a real finished result'],
+    ['  skills/numbers-checker/SKILL.md', 'made when you asked'],
+    ['  AGENTS.md', 'what your agent follows'],
+  ]
+    .map(([name, note]) => `<div style="display:flex;gap:24px"><span style="min-width:540px">${name}</span><span style="color:#6b6f66;font-family:inherit">${note}</span></div>`)
+    .join('');
+  await mock(
+    'step-3-folder.png',
+    fill(install, {
+      __TITLE__: 'Finder · Loam',
+      __BODY__: `<div class="main" style="padding:36px 48px"><h1>A folder on your computer</h1><p>Plain files you can read, back up and move.</p><div style="margin-top:28px;font:16px/1.9 ui-monospace,Menlo,monospace">${tree}</div></div>`,
+    }),
+  );
+}
 // the connect block only shows on a fresh folder: use the browser's private file system as the "folder"
 {
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 } });

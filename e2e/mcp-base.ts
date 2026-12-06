@@ -17,12 +17,23 @@ const walk = (dir: string, base = dir): string[] =>
 export const INTERVIEW = {
   profile: { name: 'Sarah Chen', role: 'Account manager', company: 'Northlight', industry: 'Marketing agency', tools: ['HubSpot', 'Google Sheets'], style: 'Warm, direct.' },
   processes: [
-    { title: 'Weekly client report', frequency: 'weekly', minutes_per_run: 40, automation: 'ready', inputs: ['CRM export'], what: 'A one-page summary for each client.', steps: ['Pull numbers', 'Write the summary'], good: 'Numbers first.' },
+    {
+      title: 'Weekly client report',
+      frequency: 'weekly',
+      minutes_per_run: 40,
+      automation: 'ready',
+      inputs: ['CRM export'],
+      what: 'A one-page summary for each client.',
+      steps: ['Pull numbers', { title: 'Write the summary', auto: 'auto', idea: 'Same shape every week; saves about 20 minutes' }, { title: 'Send it to the client', auto: 'manual' }],
+      automation_percent: 92,
+      good: 'Numbers first.',
+    },
     { title: 'Monthly invoice check', frequency: 'monthly', minutes_per_run: 120, automation: 'needs-access', what: 'Check invoices against hours.' },
     { title: 'Contract negotiation', frequency: 'ad-hoc', minutes_per_run: 180, automation: 'manual-only', runs_per_year: 6, what: 'Live negotiation.' },
   ],
   glossary: [{ term: 'MRR', meaning: 'Monthly recurring revenue' }],
   entities: [{ name: 'Acme', kind: 'client', notes: 'Prefers short emails' }],
+  people: [{ name: 'Lena Hartmann', kind: 'manager', notes: 'Reviews anything a client sees first.' }],
   stage: 'summary',
   complete: true,
 };
@@ -45,6 +56,8 @@ export async function buildBaseWithAgent(): Promise<Record<string, string>> {
       if (r.isError) throw new Error(`${name}: ${r.content[0]?.text}`);
     };
     await call('loam_save_interview', INTERVIEW);
+    // the person asked for a skill for the first step: the process points to it
+    await call('loam_create_skill', { process: 'weekly-client-report', steps: [1], name: 'number-puller', description: 'Pulls the numbers for a client report. Use when starting the weekly report.', instructions: '# Number puller\n\nAsk for the export, then list the numbers.\n' });
     await call('loam_add_example', { slug: 'weekly-client-report', content: '# Acme weekly\n\nSessions up 12%.', kind: 'good' });
     await call('loam_record_correction', { slug: 'weekly-client-report', note: 'Numbers go in the first paragraph.', before: 'A good week', after: 'Sessions up 12%' });
     for (let i = 0; i < 2; i++) await call('loam_log_run', { slug: 'weekly-client-report' });

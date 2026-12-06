@@ -309,6 +309,6 @@ export function chatNotices(bundle: ChatBundle, selected: Iterable<string>): Cha
   const found = bundle.parts
     .filter((p) => p.required || on.has(p.id))
     .filter((p) => findSecretLike(p.text).length > 0)
-    .map((p): ChatNotice => ({ tone: 'warning', code: 'secret', text: `“${p.label}” has text that looks like a password or a key. Remove it from your notes, or untick this part, before you paste.` }));
+    .map((p): ChatNotice => ({ tone: 'warning', code: 'secret', text: `“${p.label}” has text that looks like a password or a key. Remove it from your notes before you paste.` }));
   return [...found, ...bundle.notices];
 }

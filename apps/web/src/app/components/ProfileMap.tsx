@@ -36,7 +36,7 @@ function Chip({ entry, onOpen }: { entry: ContextEntry; onOpen: (e: ContextEntry
       >
         <span className="block break-words font-medium">{entry.name}</span>
         {kindLabel(entry) ? <span className="t-secondary block break-words">{kindLabel(entry)}</span> : null}
-        {entry.notes ? <span className="mt-1 line-clamp-2 block break-words text-[15px]">{entry.notes}</span> : null}
+        {entry.notes ? <span className="mt-1 line-clamp-2 break-words text-[15px]">{entry.notes}</span> : null}
       </button>
     </li>
   );
