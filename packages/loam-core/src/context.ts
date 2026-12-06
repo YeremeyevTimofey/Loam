@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { FILE, PLACEHOLDER } from './constants';
 import { countWords } from './frontmatter';
 import { newPlan, readOrNull, stage, type Plan } from './plan';
+import { mentionsWithEndings } from './words';
 import { LoamError, type KbStore } from './types';
 
 /**
@@ -128,7 +129,11 @@ export function parseContextFile(kind: ContextKind, text: string | null): Contex
 
 /** True when the task text calls the entry by its name or by one of its aliases. */
 export const isMentioned = (entry: ContextEntry, text: string): boolean =>
-  mentions(text, entry.name) || entry.aliases.some((a) => mentions(text, a)) || (entry.firstName !== null && mentions(text, entry.firstName, true));
+  mentions(text, entry.name) ||
+  entry.aliases.some((a) => mentions(text, a)) ||
+  (entry.firstName !== null && mentions(text, entry.firstName, true)) ||
+  // names written in another alphabet (Вова) are found with the endings of the language (Вовой)
+  [entry.name, ...entry.aliases, ...(entry.firstName ? [entry.firstName] : [])].some((n) => mentionsWithEndings(text, n));
 
 export interface LoadedContext {
   entries: ContextEntry[];

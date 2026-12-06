@@ -52,12 +52,12 @@ const wordsOf = (script: typeof DEFAULT_INTERVIEW) =>
     .split(/\s+/)
     .filter(Boolean).length;
 
-describe('the onboarding interview (version 4)', () => {
+describe('the onboarding interview (version 5)', () => {
   const stages = DEFAULT_INTERVIEW.stages;
   const questions = stages.flatMap((s) => s.questions);
 
   it('is short: five minutes at most, four open questions and a confirmation, nothing by kind of role', () => {
-    expect(DEFAULT_INTERVIEW.version).toBe(4);
+    expect(DEFAULT_INTERVIEW.version).toBe(5);
     expect(DEFAULT_INTERVIEW.minutes).toBe('3–5');
     expect(DEFAULT_INTERVIEW.branches).toEqual([]);
     expect(stages.map((s) => s.id)).toEqual(['you', 'tasks', 'focus', 'voice', 'summary']);
@@ -96,17 +96,16 @@ describe('the onboarding interview (version 4)', () => {
     const rules = DEFAULT_INTERVIEW.rules;
     expect(rules[0]).toMatch(/Before the first question/);
     expect(rules[0]).toMatch(/voice input/);
-    expect(rules[0]).toMatch(/dictation/);
     expect(rules[0]).toMatch(/as fully as you like, in any order/);
-    expect(rules.join('\n')).toMatch(/never ask for a structured answer or cut a long one short/i);
+    expect(rules.join('\n')).toMatch(/never ask for a structured answer/i);
     expect(rules.filter((r) => /voice input/.test(r))).toHaveLength(1);
   });
 
   it('asks, once and optionally, for an example of a good result or the documents they work from', () => {
     expect(questions[2]).toMatch(/If you can, share an example of a good result or the documents you work from/);
     const instructions = stages[2]!.instructions.join(' ');
-    expect(instructions).toMatch(/loam_add_example after the final save, once the process exists/);
-    expect(instructions).toMatch(/documents they only work from, note their names in the process inputs/);
+    expect(instructions).toMatch(/After the final save, save a good example with loam_add_example/);
+    expect(instructions).toMatch(/Documents they only work from: note their names in the process inputs/);
     // no stage makes it a requirement
     expect(JSON.stringify(DEFAULT_INTERVIEW)).not.toMatch(/must (share|attach|upload)|required example/i);
   });
@@ -114,11 +113,11 @@ describe('the onboarding interview (version 4)', () => {
   it('tells the agent to guess and let the person correct, and to ask for numbers once', () => {
     const rules = DEFAULT_INTERVIEW.rules.join('\n');
     expect(rules).toMatch(/Guess what is missing/);
-    expect(rules).toMatch(/ask for missing numbers once/);
+    expect(rules).toMatch(/Mark guesses when you say them, never when you save/);
     expect(stages[1]!.instructions.join(' ')).toMatch(/Ask once, in one message, for missing frequency or minutes/);
     expect(rules).toMatch(/one at a time/);
     expect(stages.at(-1)!.instructions.join(' ')).toMatch(/in one reply/);
-    expect(stages.at(-1)!.instructions.join(' ')).toMatch(/people, goals and metrics/);
+    expect(stages.at(-1)!.instructions.join(' ')).toMatch(/people, projects, goals and metrics/);
   });
 
   it('is cheap for the agent to read: the whole run costs fewer tokens than version 2 did', () => {
@@ -147,9 +146,8 @@ describe('the onboarding interview (version 4)', () => {
     const summary = stages.at(-1)!.instructions;
     const receipt = summary.findIndex((s) => /what you remembered/.test(s));
     expect(receipt).toBeGreaterThan(summary.findIndex((s) => /Call loam_save_interview/.test(s))); // after the save
-    expect(summary[receipt]).toMatch(/processes, people, goals, metrics/);
     expect(summary[receipt]).toMatch(/folder on their computer/);
-    expect(summary[receipt]).toMatch(/"change X" \(you show it first\)/);
+    expect(summary[receipt]).toMatch(/"change X"/);
     expect(summary[receipt]).toMatch(/"what do you remember about me\?"/);
   });
 
@@ -157,9 +155,28 @@ describe('the onboarding interview (version 4)', () => {
     const summary = stages.at(-1)!.instructions;
     const win = summary.findIndex((s) => /first win/.test(s));
     expect(win).toBe(summary.findIndex((s) => /what you remembered/.test(s)) + 1); // straight after the receipt
-    expect(summary[win]).toMatch(/do the top process now/);
-    expect(summary[win]).toMatch(/Ask for this week's input \(never invent it\)/);
-    expect(summary[win]).toMatch(/ask what to fix, and remember each fix \(loam_record_correction\)/);
+    expect(summary[win]).toMatch(/the top process now/);
+    expect(summary[win]).toMatch(/this week's real input \(never invent it\)/);
+    expect(summary[win]).toMatch(/Ask what to fix and remember each fix \(loam_record_correction\)/);
+  });
+
+  it('keeps only work that repeats, in any rhythm, and asks how much of each step an agent can do', () => {
+    expect(stages[1]!.instructions.join(' ')).toMatch(/Keep what repeats at least twice, in any rhythm; skip one-offs/);
+    expect(stages[2]!.questions.join(' ')).toMatch(/steps in order/);
+    const summary = stages.at(-1)!.instructions.join(' ');
+    expect(summary).toMatch(/manual \/ partial \/ auto per step, and automation_percent/);
+  });
+
+  it('builds no skill: skills come later, when the person asks, and the save result explains them', () => {
+    const summary = stages.at(-1)!.instructions.join(' ');
+    expect(summary).toMatch(/No skill is made now/);
+    expect(summary).toMatch(/explain skills as the save result says/);
+  });
+
+  it('keeps guesses out of what is saved, and saves names as the person says them, with a Latin alias', () => {
+    const rules = DEFAULT_INTERVIEW.rules.join('\n');
+    expect(rules).toMatch(/never when you save/);
+    expect(rules).toMatch(/Save names as the person says them, with a Latin alias/);
   });
 
   it('names only tools the server really has', () => {
@@ -174,7 +191,7 @@ describe('the onboarding interview (version 4)', () => {
   });
 });
 
-describe('folders created before version 4', () => {
+describe('folders created before version 5', () => {
   it('their script (with branches) still loads and still serves its branch questions', () => {
     const old = parseInterview(JSON.stringify(VERSION_1));
     expect(old.version).toBe(1);
@@ -183,8 +200,8 @@ describe('folders created before version 4', () => {
     expect(text).toContain('Which documents do you write for clients?');
   });
 
-  it('a version 2 or version 3 script still loads, and "Update interview script" brings it to version 4', async () => {
-    for (const version of [2, 3]) {
+  it('a version 2, 3 or 4 script still loads, and "Update interview script" brings it to version 5', async () => {
+    for (const version of [2, 3, 4]) {
       const script = { ...VERSION_2_SCRIPT, version };
       const old = parseInterview(JSON.stringify(script));
       expect(old.version).toBe(version);
@@ -208,7 +225,7 @@ describe('folders created before version 4', () => {
     expect(plan.changes).toHaveLength(1);
     expect(plan.changes[0]!.after).toBe(defaultInterviewJson());
     await applyPlan(store, plan);
-    expect(parseInterview(await store.readFile(FILE.interview)).version).toBe(4);
+    expect(parseInterview(await store.readFile(FILE.interview)).version).toBe(5);
     const history = await store.listHistory();
     expect(history.some((h) => h.originalPath === FILE.interview)).toBe(true);
     // nothing to do the second time

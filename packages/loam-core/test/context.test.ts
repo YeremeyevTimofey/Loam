@@ -338,7 +338,7 @@ describe('budgets and the protocol file', () => {
 
   it('AGENTS.md points the agent at the lookup, tells it how to remember, and stays within its budget', () => {
     const text = agentsMd({ name: 'Sarah Chen', role: 'Account manager' });
-    expect(text).toMatch(/call `loam_get_context` with the task text/);
+    expect(text).toMatch(/`loam_get_context` with the task text/);
     expect(text).toMatch(/`loam_upsert_context` \(one person, client, goal, metric or term\)/);
     expect(countWords(text)).toBeLessThanOrEqual(500);
   });

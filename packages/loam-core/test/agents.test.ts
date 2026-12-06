@@ -5,6 +5,7 @@ import {
   InterviewInput,
   loadSkills,
   parseDoc,
+  planCreateSkill,
   planDeleteSkill,
   planSaveInterview,
   planSyncAgentSkills,
@@ -26,7 +27,7 @@ describe('working with agents other than Claude', () => {
     const store = await freshBase();
     const agents = await store.readFile('AGENTS.md');
     expect(agents).toContain('## If the loam_* tools are not available');
-    expect(agents).toMatch(/Do not edit files in the base this way/);
+    expect(agents).toMatch(/Do not edit files this way/);
     expect(agents).toContain('Connect your agent');
     expect(countWords(agents)).toBeLessThan(500);
   });
@@ -53,12 +54,17 @@ describe('working with agents other than Claude', () => {
     expect(await store.exists('.agents/skills/my-own/SKILL.md')).toBe(true);
   });
 
-  it('process skills are exported to both folders too, and imported text stays inside its frame', async () => {
+  it('a skill made from a process is exported to both folders too, and the interview alone makes none', async () => {
     const store = await freshBase();
     const input = InterviewInput.parse({ profile: { name: 'Sarah', role: 'AM' }, processes: [{ title: 'Weekly report', frequency: 'weekly', minutes_per_run: 40, automation: 'ready' }], complete: true });
     await applyPlan(store, (await planSaveInterview(store, input, TODAY)).plan);
     await applyPlan(store, await planSyncAgentSkills(store));
+    expect((await loadSkills(store)).skills).toHaveLength(0);
+    expect(await store.exists('.agents/skills/loam-weekly-report/SKILL.md')).toBe(false);
+    await applyPlan(store, (await planCreateSkill(store, { process: 'weekly-report', today: TODAY })).plan);
+    await applyPlan(store, await planSyncAgentSkills(store));
     expect(await store.exists('.agents/skills/loam-weekly-report/SKILL.md')).toBe(true);
+    expect(await store.exists('.claude/skills/loam-weekly-report/SKILL.md')).toBe(true);
     expect((await loadSkills(store)).skills).toHaveLength(1);
   });
 

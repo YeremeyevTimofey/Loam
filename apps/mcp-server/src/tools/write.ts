@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { AddProcessInput, AUTOMATION_LABEL, ContextUpsertInput, FREQUENCY_LABEL, isKnowledgeBase, planAddExample, planAddProcess, planGenerateProcessSkill, planLogRun, planRecordCorrection, planScaffold, planUpsertContext, planUpsertNote } from '@loam/core';
+import { AddProcessInput, ContextUpsertInput, FREQUENCY_LABEL, isKnowledgeBase, planAddExample, planAddProcess, planLogRun, planRecordCorrection, planScaffold, planUpsertContext, planUpsertNote } from '@loam/core';
 import { z } from 'zod';
 import type { Ctx } from '../context';
 import { commit, defineTool, renderDiff } from './define';
@@ -79,9 +79,9 @@ export function registerWriteTools(server: McpServer, ctx: Ctx): void {
 
   defineTool(server, ctx, {
     name: 'loam_add_process',
-    title: 'Add a recurring task as a process',
+    title: 'Save a recurring task as a process',
     description:
-      'Adds ONE recurring task as a process and builds its skill, ONLY when the user asks for it (for example "add a process for my monthly invoice check", or a task that repeats but is not on the process map). Ask first how often it happens and how many minutes one run takes; do not invent steps or numbers. It does not touch the onboarding interview. A name that already exists is refused unless the user wants it changed (replace: true). Returns the process file as a diff.',
+      'Saves or updates ONE recurring piece of the user\'s work as a process, a pipeline of steps. You keep processes yourself, without being asked, when the work has happened at least twice (or the user calls it regular, in any rhythm), breaks into steps you can list, and an agent can do part or all of it. Ask how often and how many minutes one run takes; never invent steps or numbers. Say per step how much an agent can do (manual, partial, auto) and estimate automation_percent for the whole. Call it again with the same title to change the process as the work changes: what you leave out is kept, with its runs, corrections, examples and skills. It makes no skill. After saving, say in one line what you saved. Keep guesses and notes to yourself out of the text.',
     input: AddProcessInput.shape,
     kind: 'write',
     handler: async (args, ready) => {
@@ -90,14 +90,14 @@ export function registerWriteTools(server: McpServer, ctx: Ctx): void {
       await commit(ready, plan);
       const processFile = plan.changes.filter((c) => c.path === `processes/${saved.slug}/process.md`);
       const hours = saved.hours === null ? 'hours per year unknown' : `~${saved.hours} h/year`;
+      const share = saved.percent === null ? '' : `, ${saved.percent}% automatable`;
       return [
-        `${saved.created ? 'Added' : 'Updated'} the process "${saved.title}" (${FREQUENCY_LABEL[args.frequency].toLowerCase()}, ${args.minutes_per_run} min, ${hours}, ${AUTOMATION_LABEL[saved.automation].toLowerCase()}) and built its skill "${saved.slug}".`,
-        `Files: processes/${saved.slug}/process.md, corrections.md, SKILL.md. It shows in the app after Refresh, and loam_list_skills lists the new skill.`,
+        `${saved.created ? 'Saved a new' : 'Updated the'} process "${saved.title}" (${FREQUENCY_LABEL[args.frequency].toLowerCase()}, ${args.minutes_per_run} min, ${hours}, ${saved.steps} step${saved.steps === 1 ? '' : 's'}${share}). It shows in the app, in the profile, after Refresh. No skill was made.`,
         ...plan.notes.map((n) => `Note: ${n}`),
         '',
         renderDiff({ ...plan, changes: processFile }),
         '',
-        'Show the user this, and offer to add one real finished result (loam_add_example) so the skill copies their format.',
+        'Tell the user what you saved in one line. If a real finished result exists, offer to save it as an example (loam_add_example).',
       ].join('\n');
     },
   });
@@ -139,21 +139,6 @@ export function registerWriteTools(server: McpServer, ctx: Ctx): void {
       const { plan, path } = await planAddExample(ready.store, { slug, content, kind, today: ready.today() });
       await commit(ready, plan);
       return `Saved the ${kind} example as ${path}. ${plan.notes.join(' ')}`;
-    },
-  });
-
-  defineTool(server, ctx, {
-    name: 'loam_generate_skill',
-    title: 'Rebuild a process skill',
-    description:
-      'Rebuilds processes/<slug>/SKILL.md from the process description, its examples and all its corrections (newest rules first). Deterministic: no model is involved. Suggested after every third correction.',
-    input: { slug: z.string().describe('Process folder name') },
-    kind: 'write',
-    handler: async ({ slug }, ready) => {
-      await requireBase(ready);
-      const plan = await planGenerateProcessSkill(ready.store, slug, ready.today());
-      await commit(ready, plan);
-      return plan.changes.length ? `Rebuilt the skill for "${slug}".\n\n${renderDiff(plan)}` : `The skill for "${slug}" is already up to date.`;
     },
   });
 

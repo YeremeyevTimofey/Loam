@@ -3,7 +3,8 @@ import { FILE, PLACEHOLDER } from './constants';
 import { daysBetween } from './dates';
 import { countWords, parseDoc } from './frontmatter';
 import { defaultInterviewJson, DEFAULT_INTERVIEW } from './interview';
-import { parseCorrections, parseProcess, type Correction, type ProcessDoc } from './process';
+import { automationPercent, parseCorrections, parseProcess, skillSuggestions, stepsOf, type Correction, type PipelineStep, type ProcessDoc, type SkillSuggestion } from './process';
+import { loadContext, type LoadedContext } from './context';
 import { newPlan, readOrNull, stage, type Plan } from './plan';
 import { annualHours, isStable, lastCorrectionDate, priorityOrder } from './scoring';
 import {
@@ -14,7 +15,7 @@ import {
   type AuditEntry,
   type ProcessFrontmatter,
 } from './schema';
-import { exampleInfo, generateProcessSkill, sortExamples, type ExampleInfo } from './skillgen';
+import { exampleInfo, sortExamples, type ExampleInfo } from './skillgen';
 import { loadSkills, type Skill, type SkillLoad } from './skills';
 import { agentsMd, CLAUDE_MD, emptyProfile, ENTITIES_TEMPLATE, GEMINI_MD, GLOSSARY_TEMPLATE, README_MD } from './templates';
 import type { KbStore } from './types';
@@ -56,9 +57,16 @@ export interface ProcessInfo {
   lastCorrection: string | null;
   stable: boolean;
   examples: ExampleInfo[];
+  /** An older version of Loam built a skill for this process (processes/<slug>/SKILL.md). */
   hasSkill: boolean;
-  /** The saved SKILL.md differs from what would be generated now. */
-  skillStale: boolean;
+  /** The pipeline: the steps in order. */
+  steps: PipelineStep[];
+  /** How much of the process an agent can do, 0-100, when known. */
+  percent: number | null;
+  /** Skills that cover the process or some of its steps. */
+  linkedSkills: string[];
+  /** Where a skill would pay off and there is none yet. */
+  suggestions: SkillSuggestion[];
 }
 
 export interface ProfileInfo {
@@ -80,6 +88,8 @@ export interface KbSnapshot {
   skills: Skill[];
   invalidSkills: SkillLoad['invalid'];
   audit: AuditEntry[];
+  /** People, clients and systems, goals, metrics and terms: the map around the person. */
+  context: LoadedContext;
 }
 
 export async function loadState(store: KbStore): Promise<KbState | null> {
@@ -109,20 +119,17 @@ export async function loadProfile(store: KbStore): Promise<{ profile: ProfileInf
   }
 }
 
-export async function loadProcess(store: KbStore, slug: string, today: string): Promise<ProcessInfo> {
+export async function loadProcess(store: KbStore, slug: string, today: string, createdFrom: string[] = []): Promise<ProcessInfo> {
   const path = `processes/${slug}/process.md`;
   const raw = await store.readFile(path);
   const doc = parseProcess(raw, path);
   const corrections = parseCorrections((await readOrNull(store, `processes/${slug}/corrections.md`)) ?? '');
   const examplePaths = (await walk(store, `processes/${slug}/examples`)).filter((f) => !f.name.startsWith('.'));
   const examples = sortExamples(examplePaths.map((f) => exampleInfo(f.path)));
-  const skillRaw = await readOrNull(store, `processes/${slug}/SKILL.md`);
-  let skillStale = false;
-  if (skillRaw !== null) {
-    const updated = /^updated:\s*(\d{4}-\d{2}-\d{2})/m.exec(skillRaw)?.[1] ?? today;
-    skillStale = generateProcessSkill({ doc, corrections, examples, today: updated }) !== skillRaw;
-  }
+  const hasSkill = await store.exists(`processes/${slug}/SKILL.md`);
   const { body } = parseDoc(raw);
+  const steps = stepsOf(doc);
+  const linkedSkills = [...new Set([...doc.fm.skills, ...steps.flatMap((s) => s.skills), ...createdFrom])];
   return {
     slug,
     path,
@@ -134,13 +141,17 @@ export async function loadProcess(store: KbStore, slug: string, today: string): 
     lastCorrection: lastCorrectionDate(corrections),
     stable: isStable(doc.fm, corrections),
     examples,
-    hasSkill: skillRaw !== null,
-    skillStale,
+    hasSkill,
+    steps,
+    percent: automationPercent(doc),
+    linkedSkills,
+    suggestions: skillSuggestions(doc, linkedSkills),
   };
 }
 
 export async function loadKb(store: KbStore, today: string): Promise<KbSnapshot> {
   const { profile, error: profileError } = await loadProfile(store);
+  const { skills, invalid } = await loadSkills(store);
   const processes: ProcessInfo[] = [];
   const invalidProcesses: KbSnapshot['invalidProcesses'] = [];
   let dirs: { name: string; path: string }[] = [];
@@ -152,12 +163,11 @@ export async function loadKb(store: KbStore, today: string): Promise<KbSnapshot>
   for (const dir of dirs) {
     if (!(await store.exists(`${dir.path}/process.md`))) continue;
     try {
-      processes.push(await loadProcess(store, dir.name, today));
+      processes.push(await loadProcess(store, dir.name, today, skills.filter((s) => s.fm.process === dir.name).map((s) => s.name)));
     } catch (error) {
       invalidProcesses.push({ path: `${dir.path}/process.md`, error: error instanceof Error ? error.message : String(error) });
     }
   }
-  const { skills, invalid } = await loadSkills(store);
   return {
     today,
     state: await loadState(store),
@@ -168,6 +178,7 @@ export async function loadKb(store: KbStore, today: string): Promise<KbSnapshot>
     skills,
     invalidSkills: invalid,
     audit: await readAudit(store),
+    context: await loadContext(store),
   };
 }
 

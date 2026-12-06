@@ -7,10 +7,13 @@ import {
   CHAT_TOKENS_WARN,
   defaultSelection,
   findSecretLike,
+  generateProcessSkill,
   InterviewInput,
+  loadKb,
   LoamError,
   MemoryStore,
   planAddExample,
+  planCreateSkill,
   planImportSkill,
   planRecordCorrection,
   planSaveInterview,
@@ -70,6 +73,9 @@ async function baseWithProcess(): Promise<MemoryStore> {
   ] as const) {
     await apply(store, await planRecordCorrection(store, { slug: SLUG, note, before: `old ${note}`, after: `new ${note}`, today }));
   }
+  // what a folder made by an older Loam also holds: a skill built from the process, next to it
+  const p = (await loadKb(store, TODAY)).processes.find((x) => x.slug === SLUG)!;
+  await store.writeFile(`processes/${SLUG}/SKILL.md`, generateProcessSkill({ doc: p.doc, corrections: p.corrections, examples: p.examples, today: TODAY }));
   return store;
 }
 
@@ -282,11 +288,23 @@ describe('a skill for a chat', () => {
     expect(warning?.text).toMatch(/not been reviewed/);
   });
 
-  it('copies the process behind a skill that was built from a process', async () => {
+  it('copies the process behind a skill that an older Loam built from a process', async () => {
     const store = await baseWithProcess();
     const bundle = await buildSkillChatBundle(store, SLUG, TODAY);
     expect(bundle.kind).toBe('process');
     expect(text(bundle)).toContain('## Corrections');
+  });
+
+  it('copies a skill made on request as the skill itself: it already carries the steps, the rules and the example', async () => {
+    const store = await baseWithProcess();
+    await apply(store, (await planCreateSkill(store, { process: SLUG, name: 'report-writer', today: TODAY })).plan);
+    const bundle = await buildSkillChatBundle(store, 'report-writer', TODAY);
+    expect(bundle.kind).toBe('skill');
+    const out = text(bundle);
+    expect(out).toContain('Skill: report-writer');
+    expect(out).toContain('## Rules');
+    expect(out).toContain('Put the numbers first.');
+    expect(out).not.toContain('IMPORTED SKILL'); // made by the person's own agent, not wrapped as data from outside
   });
 
   it('refuses a skill that is not there', async () => {

@@ -14,10 +14,14 @@ export const RUNS_PER_YEAR = { daily: 250, weekly: 50, monthly: 12 } as const;
 export const FREQUENCIES = ['daily', 'weekly', 'monthly', 'ad-hoc'] as const;
 export const AUTOMATIONS = ['ready', 'needs-access', 'manual-only'] as const;
 export const CAPABILITIES = ['read', 'write', 'network'] as const;
-export const SKILL_SOURCES = ['starter', 'imported', 'generated'] as const;
+/** `created`: written on the person's command (from a process or from scratch). `generated`: built by older versions of Loam for every process. `starter`: shipped with older versions. */
+export const SKILL_SOURCES = ['starter', 'imported', 'generated', 'created'] as const;
 
-/** Estimated input price used for the monthly cost line in the health report (USD per million tokens). */
-export const PRICE_PER_MTOK_USD = 3;
+/** How much of one step an agent can do: `manual` (the person), `partial` (the agent helps), `auto` (the agent does it). */
+export const STEP_AUTOS = ['manual', 'partial', 'auto'] as const;
+
+/** From this share of a process that can be automated, the agent offers (once, never on its own) to make a skill. */
+export const SKILL_OFFER_PERCENT = 90;
 
 /** A process is `stable` after more than this many runs ... */
 export const STABLE_MIN_RUNS = 5;

@@ -48,27 +48,23 @@
     },
     {
       "name": "loam_find_skill",
-      "description": "Find the skill for a task in your own words: yours, built from your processes, or imported."
-    },
-    {
-      "name": "loam_list_skills",
-      "description": "List all skills with source, permissions and review state."
+      "description": "Find the skill or process for a task in your own words."
     },
     {
       "name": "loam_get_skill",
       "description": "Read one skill. Imported skills come wrapped in a warning frame."
     },
     {
+      "name": "loam_create_skill",
+      "description": "Create a skill from a process or its steps, when you ask. It can be used in other agents."
+    },
+    {
       "name": "loam_import_skill",
-      "description": "Add a skill from outside after a safety scan that blocks dangerous ones."
+      "description": "Add a skill from outside. The scan points out what looks risky; high-risk items need your confirmation."
     },
     {
       "name": "loam_review_skill",
-      "description": "Get a skill inside a protective frame with a safety checklist to review it."
-    },
-    {
-      "name": "loam_set_skill_review",
-      "description": "Record a review verdict on an imported skill (information only)."
+      "description": "Review an imported skill inside a protective frame, and record the verdict (information only)."
     },
     {
       "name": "loam_init",
@@ -92,7 +88,7 @@
     },
     {
       "name": "loam_add_process",
-      "description": "Add one recurring task as a process, and build its skill, when you ask."
+      "description": "Save or update a recurring piece of your work as a process: a pipeline of steps."
     },
     {
       "name": "loam_upsert_context",
@@ -107,16 +103,12 @@
       "description": "Save a finished result as an example of what good looks like."
     },
     {
-      "name": "loam_generate_skill",
-      "description": "Rebuild a process skill from its description, examples and corrections."
-    },
-    {
       "name": "loam_log_run",
       "description": "Count one run of a process."
     },
     {
       "name": "loam_lint",
-      "description": "Check the health of the knowledge base: size, repeats, gaps, cost."
+      "description": "Check the health of the knowledge base: size, repeats and gaps."
     }
   ],
   "user_config": {

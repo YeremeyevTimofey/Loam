@@ -21,7 +21,7 @@ export function lintText(r: LintReport): string {
   const s = r.savings;
   lines.push('', `Before / after: ${n(s.beforeTokens)} → ${n(s.afterTokens)} tokens (${s.percent}% less) if the suggestions are applied.`);
   for (const i of s.items) lines.push(`  - ${i.label}: ${n(i.tokens)} tokens`);
-  lines.push('', 'The Health screen of the Loam app can apply the safe fixes, each one with a preview.');
+  lines.push('', 'Tell the user in plain words what you found and what would help. Change files only if they ask.');
   return lines.join('\n');
 }
 

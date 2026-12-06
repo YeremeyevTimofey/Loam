@@ -56,7 +56,7 @@ export function registerInterviewTools(server: McpServer, ctx: Ctx): void {
     name: 'loam_save_interview',
     title: 'Save the interview results',
     description:
-      'Saves what the interview found: creates profile.md, a folder for each process (description, empty corrections, a first skill), the people, goals and metrics the user named (one short line each), the glossary and the entities list. Safe to call several times: existing processes are updated by slug and keep their runs, corrections and examples. Call it with complete: true only after the user confirmed the process map. If the user gets tired, call it with what you have and the stage you reached.',
+      'Saves what the interview found: creates profile.md, a folder for each process (its pipeline of steps and empty corrections; no skill), the people, goals and metrics the user named (one short line each), the glossary and the clients, projects and systems. Names stay as the person says them, with a Latin alias. Safe to call several times: existing processes are updated and keep their runs, corrections, examples and skills. Call it with complete: true only after the user confirmed the process map. If the user gets tired, call it with what you have and the stage you reached.',
     input: InterviewInput.shape,
     kind: 'write',
     handler: async (args, ready) => {
@@ -71,7 +71,8 @@ export function registerInterviewTools(server: McpServer, ctx: Ctx): void {
       if (saved.length) {
         lines.push('', 'Processes:');
         for (const s of saved) {
-          lines.push(`- ${s.slug}: ${s.title} — ${s.hours === null ? 'hours per year unknown' : `~${s.hours} h/year`}, ${AUTOMATION_LABEL[s.automation].toLowerCase()} (${s.created ? 'new' : 'updated'})`);
+          const shape = s.percent === null ? AUTOMATION_LABEL[s.automation].toLowerCase() : `${s.percent}% automatable`;
+          lines.push(`- ${s.slug}: ${s.title} — ${s.hours === null ? 'hours per year unknown' : `~${s.hours} h/year`}, ${s.steps} step${s.steps === 1 ? '' : 's'}, ${shape} (${s.created ? 'new' : 'updated'})`);
         }
       }
       const counts = [
@@ -86,7 +87,7 @@ export function registerInterviewTools(server: McpServer, ctx: Ctx): void {
           '',
           skillsIntroForAgent(saved),
           '',
-          'Tell them they can press Refresh in the Loam app (Chrome or Edge) to see their profile and processes.',
+          'Tell them they can press Refresh in the Loam app (Chrome or Edge) to see their profile map and their processes as pipelines.',
         );
       }
       return lines.join('\n');

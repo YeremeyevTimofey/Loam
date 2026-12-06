@@ -1,4 +1,4 @@
-import { BUDGET_WORDS, FILE, NO_INVENTING, PLACEHOLDER, PRICE_PER_MTOK_USD, STALE_DAYS } from './constants';
+import { BUDGET_WORDS, FILE, NO_INVENTING, PLACEHOLDER, STALE_DAYS } from './constants';
 import { CONTEXT_FILE, CONTEXT_KINDS, CONTEXT_WORD_BUDGET, MAX_ENTRY_WORDS } from './context';
 import { daysBetween } from './dates';
 import { countWords, parseDoc } from './frontmatter';
@@ -62,7 +62,7 @@ export interface LintReport {
   generated: string;
   files: { path: string; tokens: number; words: number }[];
   totalTokens: number;
-  typical: { files: string[]; tokens: number; runsPerMonth: number | null; monthlyUsd: number | null };
+  typical: { files: string[]; tokens: number };
   checks: LintCheck[];
   findings: LintFinding[];
   savings: {
@@ -280,8 +280,6 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
       if (t.total > typical.total) typical = t;
     }
   }
-  const monthlyRuns = snap.processes.reduce((sum, p) => sum + (runsPerYear(p.fm) ?? 0) / 12, 0);
-  const monthlyUsd = monthlyRuns > 0 ? (typical.total * monthlyRuns * PRICE_PER_MTOK_USD) / 1_000_000 : null;
 
   // 2. budget ----------------------------------------------------------
   for (const f of fileInfo) {
@@ -472,7 +470,7 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
       rule: 'cost',
       name: 'What a typical task costs',
       status: costHigh ? 'attention' : 'ok',
-      summary: `A typical task (instructions, profile, one skill, one example) reads about ${n(typical.total)} tokens${monthlyUsd !== null ? ` — roughly $${monthlyUsd < 0.01 ? '<0.01' : monthlyUsd.toFixed(2)} a month at your usage (at $${PRICE_PER_MTOK_USD} per million tokens)` : ''}.`,
+      summary: `A typical task (instructions, profile, one skill, one example) reads about ${n(typical.total)} tokens.`,
     },
     check('budget', 'File size limits', 'Every file is within its limit.', (c) => `${c} file${c === 1 ? ' is' : 's are'} longer than recommended.`),
     check('duplicates', 'Repeated text', 'No repeated paragraphs.', (c) => `${c} paragraph${c === 1 ? ' is' : 's are'} repeated.`),
@@ -534,7 +532,7 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
     generated: today,
     files: fileInfo,
     totalTokens,
-    typical: { files: typical.paths, tokens: typical.total, runsPerMonth: monthlyRuns > 0 ? Math.round(monthlyRuns * 10) / 10 : null, monthlyUsd },
+    typical: { files: typical.paths, tokens: typical.total },
     checks,
     findings,
     savings: {
