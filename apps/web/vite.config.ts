@@ -196,9 +196,6 @@ function siteValues(): Plugin {
   const n = (x: number) => x.toLocaleString('en-US');
   const demo = '/app?demo=1';
   const values: Record<string, string> = {
-    typicalPercent: String(summary.numbers.typicalPercent),
-    typicalBefore: n(summary.numbers.typicalBefore),
-    typicalAfter: n(summary.numbers.typicalAfter),
     siteUrl: site.siteUrl,
     githubUrl: site.githubUrl,
     issuesUrl: site.issuesUrl,
@@ -212,7 +209,7 @@ function siteValues(): Plugin {
     npmPackage: site.npmPackage,
     llmsInstallUrl: site.llmsInstallUrl,
     agentSetupMessage: site.agentSetupMessage,
-    sarah: renderSarah(summary, { demo, processBase: `${demo}&process=`, skills: `${demo}&screen=skills`, health: `${demo}&screen=health` }),
+    sarah: renderSarah(summary, { demo, processBase: `${demo}&process=`, skills: `${demo}&screen=skills` }),
     installAgents: renderInstallAgents(site.npmPackage, `${site.appUrl}`),
   };
   return {

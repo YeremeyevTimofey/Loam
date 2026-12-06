@@ -3,7 +3,6 @@ import {
   FREQUENCY_LABEL,
   planDeleteCorrection,
   planDeleteExample,
-  planGenerateProcessSkill,
   planUpdateSection,
   SECTION_HEADINGS,
   SECTION_KEYS,
@@ -11,11 +10,13 @@ import {
   type SectionKey,
   getSection,
 } from '@loam/core';
-import { ArrowLeft, ClipboardCopy, Eye, FilePlus, FolderTree, Pencil, RefreshCw, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { ArrowLeft, ClipboardCopy, Eye, FilePlus, Lightbulb, ListOrdered, Pencil, SlidersHorizontal, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { ChatCopyDialog } from '../components/ChatCopyDialog';
 import { CopyField } from '../components/CopyField';
-import { AddExampleDialog, EditDetailsDialog, ViewFilesDialog } from '../components/ProcessDialogs';
+import { Pipeline, PercentBar } from '../components/Pipeline';
+import { AddExampleDialog, EditDetailsDialog } from '../components/ProcessDialogs';
+import { StepsEditorDialog } from '../components/StepsEditorDialog';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
@@ -23,7 +24,7 @@ import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from '..
 import { Textarea } from '../components/ui/input';
 import { useApp } from '../context';
 import { runCommand } from '../lib/links';
-import { hoursText } from './Overview';
+import { hoursText } from './Profile';
 
 const AUTOMATION_TONE = { ready: 'success', 'needs-access': 'warning', 'manual-only': 'muted' } as const;
 const longDate = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -85,12 +86,12 @@ function SectionEditor({ proc, sectionKey }: { proc: ProcessInfo; sectionKey: Se
   );
 }
 
-/** Screen 3 (§12B): one process: description by section, examples, corrections, and the line to say to your agent. */
+/** Screen 3: one process as a pipeline of steps, what a good result looks like, examples and corrections, and the skills that cover it. */
 export function ProcessScreen({ slug }: { slug: string }) {
   const { snap, store, today, go, propose } = useApp();
   const [adding, setAdding] = useState(false);
   const [details, setDetails] = useState(false);
-  const [files, setFiles] = useState(false);
+  const [stepsOpen, setStepsOpen] = useState(false);
   const [chat, setChat] = useState(false);
   const [viewing, setViewing] = useState<{ name: string; text: string } | null>(null);
   const proc = snap?.processes.find((p) => p.slug === slug);
@@ -98,8 +99,8 @@ export function ProcessScreen({ slug }: { slug: string }) {
   if (!proc) {
     return (
       <div className="measure">
-        <Button variant="ghost" onClick={() => go({ screen: 'overview' })} className="mb-4 -ml-2">
-          <ArrowLeft size={20} aria-hidden /> All processes
+        <Button variant="ghost" onClick={() => go({ screen: 'profile' })} className="mb-4 -ml-2">
+          <ArrowLeft size={20} aria-hidden /> Back to your profile
         </Button>
         <h1 className="t-h1 mb-3">That process isn’t here</h1>
         <p>There is no process called “{slug}” in this folder. It may have been renamed or removed, or the folder hasn’t been refreshed.</p>
@@ -108,26 +109,23 @@ export function ProcessScreen({ slug }: { slug: string }) {
   }
 
   const extra = proc.doc.sections.filter((s) => !SECTION_KEYS.some((k) => SECTION_HEADINGS[k].toLowerCase() === s.heading.toLowerCase()));
-
-  const rebuild = async () => {
-    const plan = await planGenerateProcessSkill(store, slug, today);
-    if (plan.changes.length === 0) return;
-    await propose(plan, { title: 'Rebuild the skill for this process', description: 'The skill is built from this description, your examples and every correction, newest first.' });
-  };
+  const whole = proc.suggestions.find((s) => s.scope === 'process');
+  const toSkills = () => go({ screen: 'skills' });
 
   return (
     <div>
-      <Button variant="ghost" onClick={() => go({ screen: 'overview' })} className="mb-4 -ml-2">
-        <ArrowLeft size={20} aria-hidden /> All processes
+      <Button variant="ghost" onClick={() => go({ screen: 'profile' })} className="mb-4 -ml-2">
+        <ArrowLeft size={20} aria-hidden /> Back to your profile
       </Button>
 
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h1 className="t-h1">{proc.fm.title}</h1>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Badge tone={AUTOMATION_TONE[proc.fm.automation]}>{AUTOMATION_LABEL[proc.fm.automation]}</Badge>
-            {proc.stable ? <Badge tone="success">Stable</Badge> : null}
+          <div className="mt-3 flex flex-wrap items-center gap-2">
             <Badge tone="muted">{FREQUENCY_LABEL[proc.fm.frequency]}</Badge>
+            {proc.percent === null ? <Badge tone={AUTOMATION_TONE[proc.fm.automation]}>{AUTOMATION_LABEL[proc.fm.automation]}</Badge> : <PercentBar percent={proc.percent} />}
+            {proc.percent !== null ? <span className="t-secondary">of it an agent can do</span> : null}
+            {proc.stable ? <Badge tone="success">Stable</Badge> : null}
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -137,13 +135,10 @@ export function ProcessScreen({ slug }: { slug: string }) {
           <Button variant="secondary" onClick={() => setDetails(true)}>
             <SlidersHorizontal size={20} aria-hidden /> Edit numbers
           </Button>
-          <Button variant="secondary" onClick={() => setFiles(true)}>
-            <FolderTree size={20} aria-hidden /> View files
-          </Button>
         </div>
       </div>
 
-      <Card className="mb-6">
+      <Card className="mb-8">
         <p className="mb-2 font-medium">To run it, tell your agent:</p>
         <CopyField text={runCommand(proc.fm.title)} />
         <p className="t-secondary mt-3">No agent connected? Use “Copy for any chat” to paste this process, your latest example and your corrections into ChatGPT, Gemini or claude.ai.</p>
@@ -165,8 +160,46 @@ export function ProcessScreen({ slug }: { slug: string }) {
         ) : null}
       </Card>
 
+      <section className="mb-10" aria-labelledby="steps-h">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <h2 id="steps-h" className="t-h2">
+            Steps
+          </h2>
+          <Button variant="secondary" onClick={() => setStepsOpen(true)}>
+            <ListOrdered size={20} aria-hidden /> Edit steps
+          </Button>
+        </div>
+        <Card>
+          <Pipeline proc={proc} onSkill={toSkills} />
+        </Card>
+        {whole ? (
+          <Card className="mt-4">
+            <p className="mb-1 flex items-center gap-2 font-medium">
+              <Lightbulb size={16} aria-hidden /> A skill for the whole process
+            </p>
+            <p>{whole.text}</p>
+            <p className="t-secondary mb-1 mt-3">If you want it, tell your agent:</p>
+            <CopyField text={`Make a skill for my ${proc.fm.title.charAt(0).toLowerCase()}${proc.fm.title.slice(1)}`} />
+          </Card>
+        ) : null}
+        {proc.linkedSkills.length > 0 ? (
+          <p className="t-secondary mt-4">
+            Skills for this process:{' '}
+            {proc.linkedSkills.map((name, i) => (
+              <span key={name}>
+                {i > 0 ? ', ' : ''}
+                <button type="button" onClick={toSkills} className="min-h-0 underline">
+                  {name}
+                </button>
+              </span>
+            ))}
+            .
+          </p>
+        ) : null}
+      </section>
+
       <div className="mb-10 space-y-4">
-        {SECTION_KEYS.map((key) => (
+        {SECTION_KEYS.filter((k) => k !== 'steps').map((key) => (
           <SectionEditor key={`${proc.slug}-${key}-${proc.fm.updated}`} proc={proc} sectionKey={key} />
         ))}
         {extra.length > 0 ? (
@@ -278,30 +311,9 @@ export function ProcessScreen({ slug }: { slug: string }) {
         )}
       </section>
 
-      <section aria-labelledby="skill-h">
-        <h2 id="skill-h" className="t-h2 mb-4">
-          Skill for this process
-        </h2>
-        <Card className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="font-medium">
-              {!proc.hasSkill ? 'No skill built yet' : proc.skillStale ? 'The skill is out of date' : 'The skill is up to date'}
-            </p>
-            <p className="t-secondary">
-              {proc.skillStale
-                ? 'Examples or corrections changed since it was built. Your agent still reads the corrections directly, so nothing is lost; rebuilding folds them into the skill.'
-                : 'Your agent follows this skill whenever you ask it to do this process.'}
-            </p>
-          </div>
-          <Button variant={proc.skillStale || !proc.hasSkill ? 'primary' : 'secondary'} onClick={() => void rebuild()}>
-            <RefreshCw size={20} aria-hidden /> {proc.hasSkill ? 'Rebuild skill' : 'Build skill'}
-          </Button>
-        </Card>
-      </section>
-
       <AddExampleDialog proc={proc} open={adding} onOpenChange={setAdding} />
       <EditDetailsDialog proc={proc} open={details} onOpenChange={setDetails} />
-      <ViewFilesDialog slug={slug} open={files} onOpenChange={setFiles} />
+      <StepsEditorDialog proc={proc} open={stepsOpen} onOpenChange={setStepsOpen} />
       <ChatCopyDialog target={chat ? { kind: 'process', slug } : null} onClose={() => setChat(false)} />
       <Dialog open={viewing !== null} onOpenChange={(o) => !o && setViewing(null)}>
         <DialogContent wide>

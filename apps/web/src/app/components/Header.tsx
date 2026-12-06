@@ -8,20 +8,19 @@ import { Wordmark } from './Logo';
 import { cn } from '../lib/cn';
 
 const TABS: { label: string; route: Route }[] = [
-  { label: 'Overview', route: { screen: 'overview' } },
+  { label: 'Profile', route: { screen: 'profile' } },
   { label: 'Skills', route: { screen: 'skills' } },
-  { label: 'Health', route: { screen: 'health' } },
 ];
 
 export function Header({ route }: { route: Route }) {
   const { store, loading, refresh, go } = useApp();
   const [historyOpen, setHistoryOpen] = useState(false);
-  const current = route.screen === 'process' ? 'overview' : route.screen;
+  const current = route.screen === 'process' ? 'profile' : route.screen;
 
   return (
     <header className="border-b border-line bg-bg">
       <div className="wide gutter flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
-        <button type="button" onClick={() => go({ screen: 'overview' })} className="inline-flex h-11 items-center rounded-md" aria-label="Loam, go to the overview">
+        <button type="button" onClick={() => go({ screen: 'profile' })} className="inline-flex h-11 items-center rounded-md" aria-label="Loam, go to your profile">
           <Wordmark />
         </button>
         <nav aria-label="Main" className="order-last flex w-full items-center gap-1 md:order-none md:w-auto">

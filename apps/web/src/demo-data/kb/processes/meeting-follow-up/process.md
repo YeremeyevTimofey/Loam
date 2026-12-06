@@ -9,6 +9,7 @@ inputs: [meeting notes]
 output: email
 runs: 4
 corrections: 1
+automation_percent: 94
 updated: 2026-10-02
 ---
 
@@ -20,10 +21,10 @@ After almost every client or internal call I send a short follow-up: what we dec
 
 ## Steps
 
-1. Take my raw notes from the call.
-2. List decisions, then actions with an owner and a date.
-3. Add anything still open and who will answer it.
-4. Send within an hour of the call.
+1. Take my raw notes from the call. [manual]
+2. List decisions, then actions with an owner and a date. [auto] [idea: Same shape after every call; saves about ten minutes a day]
+3. Add anything still open and who will answer it. [auto]
+4. Send within an hour of the call. [partial]
 
 ## What a good result looks like
 

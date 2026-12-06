@@ -5,10 +5,57 @@ import { useApp } from '../context';
 import { Button } from './ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog';
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-/** The change log (§12B): every saved copy in .loam/history, newest first, with a restore that shows a diff first. */
+/** Copies for agents and Loam's own bookkeeping are not what the person changed; they follow along. */
+const hidden = (path: string) => /^(\.claude|\.agents|\.loam)\//.test(path);
+
+/** A path as a person would say it. */
+function label(path: string): string {
+  const process = /^processes\/([^/]+)\/(process|corrections)\.md$/.exec(path);
+  if (process) return process[2] === 'corrections' ? `Corrections of “${process[1]}”` : `Process “${process[1]}”`;
+  const example = /^processes\/([^/]+)\/examples\//.exec(path);
+  if (example) return `An example of “${example[1]}”`;
+  const skill = /^(?:skills|processes)\/([^/]+)\/SKILL\.md$/.exec(path);
+  if (skill) return `Skill “${skill[1]}”`;
+  const context = /^context\/(people|entities|goals|metrics|glossary)\.md$/.exec(path);
+  if (context) return { people: 'People', entities: 'Clients, projects and systems', goals: 'Goals', metrics: 'Metrics', glossary: 'Terms' }[context[1] as 'people'];
+  if (path === 'profile.md') return 'Your profile';
+  if (path === 'AGENTS.md') return 'The instructions for your agent';
+  return path;
+}
+
+interface Change {
+  time: string;
+  /** The earliest copy of each file in the change: the version from before it. */
+  entries: HistoryEntry[];
+}
+
+/** One thing your agent or you did often touches several files within a moment: they are one change. */
+function group(entries: HistoryEntry[]): Change[] {
+  const changes: { time: string; at: number; entries: HistoryEntry[] }[] = [];
+  for (const e of entries.filter((x) => !hidden(x.originalPath))) {
+    const at = new Date(e.timestamp).getTime();
+    const last = changes[changes.length - 1];
+    if (last && last.at - at <= 5000) last.entries.push(e);
+    else changes.push({ time: e.timestamp, at, entries: [e] });
+  }
+  return changes.map((c) => {
+    const oldest = new Map<string, HistoryEntry>();
+    for (const e of c.entries) {
+      const have = oldest.get(e.originalPath);
+      if (!have || e.timestamp < have.timestamp) oldest.set(e.originalPath, e);
+    }
+    return { time: c.time, entries: [...oldest.values()] };
+  });
+}
+
+const title = (c: Change): string => {
+  const names = [...new Set(c.entries.map((e) => label(e.originalPath)))];
+  return names.length <= 2 ? names.join(' and ') : `${names[0]}, ${names[1]} and ${names.length - 2} more`;
+};
+
+/** The change log: what changed, when, and a way back that shows a diff first. */
 export function HistoryDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { store, propose } = useApp();
   const [entries, setEntries] = useState<HistoryEntry[] | null>(null);
@@ -19,11 +66,18 @@ export function HistoryDialog({ open, onOpenChange }: { open: boolean; onOpenCha
     void store.listHistory().then(setEntries);
   }, [open, store]);
 
-  const restore = async (entry: HistoryEntry) => {
-    const old = await store.readFile(entry.path);
-    const current = (await store.exists(entry.originalPath)) ? await store.readFile(entry.originalPath) : null;
+  const changes = entries ? group(entries) : null;
+
+  const restore = async (change: Change) => {
+    const files = await Promise.all(
+      change.entries.map(async (entry) => ({
+        path: entry.originalPath,
+        before: (await store.exists(entry.originalPath)) ? await store.readFile(entry.originalPath) : null,
+        after: await store.readFile(entry.path),
+      })),
+    );
     const plan: Plan = {
-      changes: effectiveChanges([{ path: entry.originalPath, before: current, after: old, reason: `Go back to the version from ${when(entry.timestamp)}` }]),
+      changes: effectiveChanges(files.map((f) => ({ ...f, reason: `Go back to the version from ${when(change.time)}` }))),
       audit: [],
       notes: [],
     };
@@ -40,32 +94,32 @@ export function HistoryDialog({ open, onOpenChange }: { open: boolean; onOpenCha
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Change history</DialogTitle>
-          <DialogDescription>Before Loam changes a file, it keeps a copy of the old version. Pick one to go back to it.</DialogDescription>
+          <DialogDescription>Before Loam changes a file, it keeps a copy of the old version. Pick a change to go back to how things were before it.</DialogDescription>
         </DialogHeader>
         <DialogBody>
-          {entries === null ? (
+          {changes === null ? (
             <p className="t-secondary">Reading the history…</p>
-          ) : entries.length === 0 ? (
-            <p className="t-secondary">Nothing here yet. Once you change a file, the version before the change shows up here.</p>
+          ) : changes.length === 0 ? (
+            <p className="t-secondary">Nothing here yet. Once something changes, the version before the change shows up here.</p>
           ) : (
             <>
-              <Button className="mb-4" onClick={() => void restore(entries[0]!)}>
+              <Button className="mb-4" onClick={() => void restore(changes[0]!)}>
                 <RotateCcw size={20} aria-hidden /> Undo the last change
               </Button>
               <ul className="divide-y divide-line">
-                {entries.slice(0, 60).map((entry) => (
-                  <li key={entry.id} className="flex items-center justify-between gap-3 py-2">
+                {changes.slice(0, 40).map((c) => (
+                  <li key={c.time} className="flex items-center justify-between gap-3 py-2">
                     <div className="min-w-0">
-                      <div className="break-all text-[15px] font-medium">{entry.originalPath}</div>
-                      <div className="t-secondary">Version from before the change at {when(entry.timestamp)}</div>
+                      <div className="break-words text-[15px] font-medium">{title(c)}</div>
+                      <div className="t-secondary">Before the change at {when(c.time)}</div>
                     </div>
-                    <Button variant="secondary" onClick={() => void restore(entry)}>
+                    <Button variant="secondary" onClick={() => void restore(c)}>
                       Restore
                     </Button>
                   </li>
                 ))}
               </ul>
-              {entries.length > 60 ? <p className="t-secondary mt-3">Showing the 60 most recent of {entries.length}.</p> : null}
+              {changes.length > 40 ? <p className="t-secondary mt-3">Showing the 40 most recent of {changes.length} changes.</p> : null}
             </>
           )}
         </DialogBody>

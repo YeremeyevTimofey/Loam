@@ -135,6 +135,18 @@ export function buildReviewPrompt(rawSkillText: string): string {
   ].join('\n');
 }
 
+// ---------------------------------------------------------------- taking a skill to another agent
+
+/**
+ * A skill as other agents want it: a folder named after the skill with one SKILL.md in it, whose header holds only the fields
+ * every agent knows (name, description, and the licence when there is one). The text is the person's own: an imported skill is
+ * not wrapped here, because this file leaves Loam. Nothing from the Loam folder is needed to use it.
+ */
+export function exportSkillFiles(skill: Skill): { path: string; text: string }[] {
+  const header: Record<string, unknown> = { name: skill.name, description: skill.fm.description, license: skill.fm.license };
+  return [{ path: `${skill.name}/SKILL.md`, text: stringifyDoc(header, skill.body) }];
+}
+
 // ---------------------------------------------------------------- agent layout (.claude/skills, .agents/skills)
 
 /**

@@ -6,7 +6,7 @@ import { SiteFooter } from '../components/SiteFooter';
 import { Button } from '../components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { FsStore } from '../store/FsStore';
-import { describePickerError, folderAccess, forgetFolder, pickFolder, recallFolder, rememberFolder, requestFolderAccess, type Folder } from '../store/folder';
+import { describePickerError, folderAccess, forgetFolder, pickFolder, recallFolder, rememberFolder, requestFolderAccess, withinTime, type Folder } from '../store/folder';
 
 type Remembered = { handle: Folder; access: 'granted' | 'prompt' | 'denied' };
 
@@ -22,7 +22,7 @@ export function StartScreen({ onOpen }: { onOpen: (store: KbStore) => void }) {
     let alive = true;
     void (async () => {
       const handle = await recallFolder();
-      if (alive && handle) setRemembered({ handle, access: await folderAccess(handle) });
+      if (alive && handle) setRemembered({ handle, access: await withinTime(folderAccess(handle), 'prompt') });
       if (alive) setChecked(true);
     })();
     return () => {

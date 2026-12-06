@@ -3,7 +3,7 @@ import { type ContextEntry, type ContextKind, isMentioned, parseContextFile, rou
 import { parseDoc } from './frontmatter';
 import { loadProcess, loadProfile } from './kb';
 import { readOrNull } from './plan';
-import { getSection, splitSections, SECTION_HEADINGS, SECTION_KEYS, type ProcessSection } from './process';
+import { getSection, parseSteps, splitSections, SECTION_HEADINGS, SECTION_KEYS, type ProcessSection } from './process';
 import { findSecretLike } from './scanner';
 import { newestFirstUnique } from './skillgen';
 import { IMPORTED_NOTICE_CHAT, loadSkills, wrapImported } from './skills';
@@ -178,7 +178,11 @@ export async function buildProcessChatBundle(store: KbStore, slug: string, today
   const processText = [
     `## How I do “${title}”`,
     ...facts,
-    ...wanted.flatMap((k) => (getSection(proc.doc, k) ? [`### ${SECTION_HEADINGS[k]}\n\n${getSection(proc.doc, k)}`] : [])),
+    ...wanted.flatMap((k) => {
+      // The steps are written with tags for Loam (how much an agent can do, skill links); a chat only needs the steps.
+      const text = k === 'steps' ? parseSteps(getSection(proc.doc, k)).map((st, i) => `${i + 1}. ${st.title}`).join('\n') : getSection(proc.doc, k);
+      return text ? [`### ${SECTION_HEADINGS[k]}\n\n${text}`] : [];
+    }),
     ...extra.map((s) => `### ${s.heading}\n\n${s.body}`),
   ].join('\n\n');
 

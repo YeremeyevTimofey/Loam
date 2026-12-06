@@ -31,7 +31,7 @@ Most people have an AI assistant and still paste the same background into every 
 2. **Shows what is worth automating.** Your recurring work becomes a map of processes with minutes per run and hours per year, and an honest note on what each one needs.
 3. **Keeps everything as plain files you own.** A folder on your disk: your profile, the people, goals and metrics around your work, your processes, examples of good results, corrections, skills.
 4. **Learns from your examples and corrections.** Say "remember this correction" once and the next result is right. After a few runs a process is marked stable.
-5. **Checks skills from other people before they are added.** Anything that deletes files, uses the network, sends data out, asks for passwords or tries to change how your AI behaves is refused, with no override.
+5. **Scans skills from other people before they are added.** It points out anything that deletes files, sends data out, asks for passwords or tries to change how your AI behaves, and you decide. Whatever an imported skill says, it can never write to your folder or use the network.
 
 No server, no account, nothing leaves your computer.
 
@@ -67,7 +67,7 @@ That button is for Mac and Linux with your folder at `~/Loam`. For another folde
 
 </details>
 
-> **Chats in a browser** (ChatGPT, Gemini, claude.ai) cannot run a local server. Open a process or a skill in the app and press **Copy for any chat**: you see exactly what will be copied, tick what to include, and paste it into the chat. It is a one-way copy; the text contains your latest example and corrections, and imported skills are wrapped as data. Any agent that opens the folder can also read it: `AGENTS.md` is read natively by Codex, Cursor, Copilot and Windsurf, and Loam adds `GEMINI.md` for Gemini CLI and copies your skills to `.claude/skills` and `.agents/skills`, where Claude Code, Cursor, Codex, Gemini CLI, Copilot and others look for them.
+> **Chats in a browser** (ChatGPT, Gemini, claude.ai) cannot run a local server. Open a process or a skill in the app and press **Copy for any chat**: you see exactly what will be copied and how long it is, and paste it into the chat. It is a one-way copy; the text contains your latest example and corrections, and imported skills are wrapped as data. Any agent that opens the folder can also read it: `AGENTS.md` is read natively by Codex, Cursor, Copilot and Windsurf, and Loam adds `GEMINI.md` for Gemini CLI and copies your skills to `.claude/skills` and `.agents/skills`, where Claude Code, Cursor, Codex, Gemini CLI, Copilot and others look for them.
 
 <details>
 <summary>Verify the download</summary>
@@ -85,10 +85,10 @@ gh attestation verify loam.mcpb --repo {{githubOwner}}/{{githubRepo}}
 
 The demo is a fictional account manager, Sarah, at a 20-person marketing agency. [Open her knowledge base]({{siteUrl}}/app?demo=1) to see:
 
-- **{{processCount}} processes** found by the interview, {{readyCount}} ready to automate: about **{{readyHours}} hours a year**.
+- **{{processCount}} processes** as pipelines of steps, about **{{totalHours}} hours a year** in all, with how much of each an agent can do.
 - A weekly report refined by **4 corrections** until it was marked *stable*.
-- A skill built from each of her processes, one imported skill with a safety scan and an agent review, and one skill the safety check **refused**.
-- A health check: a typical task reads **{{typicalBefore}} tokens** in this deliberately messy sample, **{{typicalAfter}}** after the suggested clean-up (**{{typicalPercent}}% less**).
+- Two skills made on request from one process (one for all of it, one for two steps), and one imported skill with a safety scan and an agent review.
+- A profile map: the people, clients, goals and terms around her work.
 
 ## Private and safe by design
 
@@ -96,7 +96,7 @@ The demo is a fictional account manager, Sarah, at a 20-person marketing agency.
 |---|---|
 | Your data never leaves your machine | The app page ships a Content-Security-Policy with `connect-src 'none'`; tests record every request; a static audit ([`scripts/check-rules.mjs`](scripts/check-rules.mjs)) finds no network calls in the app, the server or the core |
 | No account, no server | The site is static files; there is no backend dependency |
-| Other people's skills are checked | One scanner ([`scanner.ts`](packages/loam-core/src/scanner.ts)), shared by the app and the server, tested against [malicious skills](packages/loam-core/test/fixtures/malicious) for every red category, look-alike letters, hidden characters and more |
+| Other people's skills are checked | One scanner ([`scanner.ts`](packages/loam-core/src/scanner.ts)), shared by the app and the server, tested against [malicious skills](packages/loam-core/test/fixtures/malicious) for every high-risk category, look-alike letters, hidden characters and more |
 | A review never grants anything | The agent's verdict is information only; it is not used in any access decision |
 | "Copy for any chat" is one-way | It shows the exact text first, flags anything that looks like a key or a password, wraps imported skills as data, and a static rule forbids any write in that code ([`chat-context.ts`](packages/loam-core/src/chat-context.ts)) |
 | The extension only touches your folder | Paths are normalised and checked again through symlinks ([`node-store.ts`](apps/mcp-server/src/node-store.ts)); tests try `../`, absolute paths and links |
@@ -109,7 +109,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#privacy-each-claim-and-how-
 |---|---|
 | [`apps/web/`](apps/web) | landing page, install guide, the app (React), [sample knowledge base](apps/web/src/demo-data/kb) |
 | [`apps/mcp-server/`](apps/mcp-server) | the MCP server, packed as `loam.mcpb` (Claude Desktop) and as the npm package [`{{npmPackage}}`]({{npmUrl}}) |
-| [`packages/loam-core/`](packages/loam-core) | schema, scanner, lint, skill generation: shared by the app and the server |
+| [`packages/loam-core/`](packages/loam-core) | schema, scanner, processes and skills, context: shared by the app and the server |
 | [`e2e/`](e2e) · [`scripts/`](scripts) | browser tests (Chromium, Firefox, WebKit) and build tooling |
 | [`docs/`](docs) | architecture, development, publishing, acceptance criteria |
 | [`site.config.json`](site.config.json) | every address (domain, repository, package name) in one place |

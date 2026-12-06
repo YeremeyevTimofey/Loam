@@ -8,8 +8,7 @@ import { Button } from './components/ui/button';
 import { FsStore } from './store/FsStore';
 import { requestFolderAccess } from './store/folder';
 import { useRoute, type Route } from './nav';
-import { HealthScreen } from './screens/Health';
-import { OverviewScreen } from './screens/Overview';
+import { ProfileScreen } from './screens/Profile';
 import { ProcessScreen } from './screens/Process';
 import { SkillsScreen } from './screens/Skills';
 import { StartScreen } from './screens/Start';
@@ -48,10 +47,8 @@ function Shell({ route }: { route: Route }) {
           <ProcessScreen slug={route.process} />
         ) : route.screen === 'skills' ? (
           <SkillsScreen />
-        ) : route.screen === 'health' ? (
-          <HealthScreen />
         ) : (
-          <OverviewScreen />
+          <ProfileScreen />
         )}
       </main>
       <SiteFooter />
@@ -71,7 +68,7 @@ export function App({ initialStore }: { initialStore: KbStore | null }) {
       closeFolder={() => {
         if (store.mode === 'demo') window.location.assign('/app');
         else {
-          go({ screen: 'overview' });
+          go({ screen: 'profile' });
           setStore(null);
         }
       }}
