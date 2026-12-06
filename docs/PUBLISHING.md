@@ -13,7 +13,7 @@ From this folder to a public GitHub repository, a live website, a one-click down
 
 ## 1. Put your real addresses in one file
 
-Edit [`site.config.json`](../site.config.json): the domain (`siteUrl`), the GitHub `owner` and `repo`, the `npmPackage` name, the contact address and the analytics domain. Then:
+Edit [`site.config.json`](../site.config.json): the domain (`siteUrl`), the GitHub `owner` and `repo`, the `npmPackage` name and the analytics domain. Then:
 
 ```bash
 npm install

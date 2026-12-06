@@ -9,8 +9,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (p) => path.relative(root, p).split(path.sep).join('/');
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {
-    // `.claude` holds other sessions' working copies of the repository, which are not part of it
-    if (['node_modules', 'dist', '.vite', 'coverage', '.claude'].includes(name)) return [];
+    // `.claude` holds other sessions' working copies of the repository, and `private` the maintainer's own notes (ignored by
+    // git): neither is part of the repository
+    if (['node_modules', 'dist', '.vite', 'coverage', '.claude', 'private'].includes(name)) return [];
     const full = path.join(dir, name);
     return statSync(full).isDirectory() ? walk(full) : [full];
   });
