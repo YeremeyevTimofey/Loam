@@ -201,7 +201,6 @@ function siteValues(): Plugin {
     issuesUrl: site.issuesUrl,
     releasesUrl: site.releasesUrl,
     securityUrl: site.securityUrl,
-    contactEmail: site.contactEmail,
     author: site.author,
     analyticsDomain: site.analytics.domain,
     analyticsScript: site.analytics.script,

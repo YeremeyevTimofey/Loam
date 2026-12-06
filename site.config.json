@@ -7,7 +7,6 @@
     "branch": "main"
   },
   "npmPackage": "loam-mcp",
-  "contactEmail": "hello@loam.dev",
   "author": "the Loam team",
   "analytics": {
     "domain": "loam-ai.pages.dev",
