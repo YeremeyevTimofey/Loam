@@ -20,8 +20,8 @@ Run in a clone of the repository (needs the GitHub CLI signed in as the owner):
 
 ```bash
 gh repo edit \
-  --description "Work context for AI agents: your processes, examples and corrections as plain files you own. Works with Claude, Cursor, Codex, Gemini and any MCP agent. Local-first, no account." \
-  --homepage "https://loam.dev" \
+  --description "Work context for AI agents: your processes, examples and corrections as plain files you own. Made for MCP agents such as Claude, Cursor, Codex and Gemini. Local-first, no account." \
+  --homepage "https://loam-ai.pages.dev" \
   --enable-discussions \
   --add-topic mcp --add-topic mcp-server --add-topic model-context-protocol \
   --add-topic ai-agents --add-topic agents-md --add-topic agent-skills \

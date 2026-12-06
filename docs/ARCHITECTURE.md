@@ -203,7 +203,7 @@ Things the spec did not settle, or where an installed dependency or a later requ
 | Tailwind | v4 (`@theme`) instead of a `theme.extend` config; same single source of tokens. |
 | More than Claude | The spec connected only Claude Desktop (`.mcpb`). Other agents are connected through the `loam-mcp` npm package, skills are copied to `.agents/skills` as well, `GEMINI.md` is added, and `AGENTS.md` got a read-only mode. |
 | Download link | `/download/loam.mcpb` on our own domain redirects (302, in `_redirects`) to GitHub's `releases/latest/download/loam.mcpb`, which GitHub serves directly as a download: the person never sees a GitHub page. |
-| Addresses | All in `site.config.json` (domain, repository, npm package, contact, analytics) and substituted into the pages, `_headers`, `_redirects`, the manifest, the npm package and the README. |
+| Addresses | All in `site.config.json` (domain, repository, npm package, analytics) and substituted into the pages, `_headers`, `_redirects`, the manifest, the npm package and the README. |
 | Full folder path | Browsers never reveal a folder's path, so “Connect your agent” shows the folder **name** and, for agents started by command, asks for the path once (kept in this browser only). |
 | `runs_per_year` | New optional front-matter field for `ad-hoc` processes, so their hours can be computed (§9 says “by the user's estimate”). |
 | `review_verdict` | New field next to `reviewed`, to store safe / suspicious / unsafe (§14.5 needs somewhere to put it). |

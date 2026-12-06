@@ -371,9 +371,9 @@ describe('the install page covers every agent', () => {
     const page = await context.newPage();
     await page.goto(`${site.origin}/`, { waitUntil: 'networkidle' });
     const text = await page.locator('body').innerText();
-    expect(text).toContain('Works with Claude, Cursor, Codex, Gemini, VS Code and any MCP-capable agent');
+    expect(text).toContain('Made for AI agents that run MCP servers, such as Claude, Cursor, Codex, Gemini and VS Code');
     expect(text).not.toMatch(/Claude Desktop to connect your agent/);
-    expect(text).toContain('Works with the agent you already use');
+    expect(text).toContain('Made for the agent you already use');
     for (const agent of ['Cursor', 'Codex', 'Gemini CLI', 'Windsurf', 'VS Code (Copilot)']) expect(text, agent).toContain(agent);
     await context.close();
   });

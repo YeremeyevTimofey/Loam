@@ -57,7 +57,6 @@ describe('the website points to the repository and its files', () => {
         ['Install guide', '/install'],
         ['Report a problem', cfg.issuesUrl],
         ['Licence', cfg.fileUrl('LICENSE')],
-        [cfg.contactEmail, `mailto:${cfg.contactEmail}`],
       ]);
       for (const l of links) expectRealRepoLink(l.href);
       expect(foreign.every((u) => u.includes('plausible.io'))).toBe(true); // the analytics script is the only thing the page reaches for

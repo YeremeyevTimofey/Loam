@@ -11,7 +11,7 @@ Loam's promises are specific: your data stays on your computer, the app and the 
 
 ## How to report
 
-Please use GitHub's private vulnerability reporting ([report a vulnerability](https://github.com/YeremeyevTimofey/Loam/security/advisories/new)), or email the address in [`site.config.json`](site.config.json) (`contactEmail`). Do not open a public issue for something that is exploitable. We aim to acknowledge a report within three working days.
+Please use GitHub's private vulnerability reporting ([report a vulnerability](https://github.com/YeremeyevTimofey/Loam/security/advisories/new)). Do not open a public issue for something that is exploitable. For anything else, use [Issues](https://github.com/YeremeyevTimofey/Loam/issues). We aim to acknowledge a report within three working days.
 
 ## Scope notes
 

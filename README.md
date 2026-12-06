@@ -5,7 +5,7 @@
 # Loam
 
 **Work context for AI agents.**<br>
-Answer four short questions about your work. Get a knowledge base on your own computer that Claude, Cursor, Codex, Gemini and other AI agents can actually use.
+Answer four short questions about your work. Get a knowledge base on your own computer that your AI agents can actually use, through MCP: any agent that runs MCP servers, such as Claude, Cursor, Codex or Gemini.
 
 [**Download for Claude Desktop**](https://github.com/YeremeyevTimofey/Loam/releases/latest/download/loam.mcpb) &nbsp;·&nbsp; [Try the live demo](https://loam-ai.pages.dev/app?demo=1) &nbsp;·&nbsp; [Set up another agent](https://loam-ai.pages.dev/install) &nbsp;·&nbsp; [Report a problem](https://github.com/YeremeyevTimofey/Loam/issues)
 

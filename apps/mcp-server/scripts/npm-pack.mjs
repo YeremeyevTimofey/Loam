@@ -30,7 +30,7 @@ writeFileSync(
     {
       name: site.npmPackage,
       version,
-      description: 'MCP server for your Loam knowledge base: gives Claude, Cursor, Codex, Gemini CLI, VS Code and any MCP-capable agent your work context.',
+      description: 'MCP server for your Loam knowledge base: gives MCP-capable agents such as Claude, Cursor, Codex, Gemini CLI and VS Code your work context.',
       keywords: ['mcp', 'model-context-protocol', 'ai-agents', 'knowledge-base', 'claude', 'cursor', 'codex', 'gemini', 'agents-md', 'skills', 'local-first'],
       license: 'MIT',
       author: site.author,
