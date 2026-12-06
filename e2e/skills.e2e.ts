@@ -209,6 +209,7 @@ describe('importing skills: the scan points things out, the person decides (acce
       await dialog.waitFor({ state: 'hidden' });
       await page.getByText(/^Added “/).waitFor();
       const card = page.locator('section', { has: page.getByRole('heading', { name: 'Your skills' }) });
+      await card.getByText('Flagged').waitFor(); // the list refreshes a moment after the notice
       expect(await card.getByText('Flagged').count()).toBe(1);
       expect(await card.getByText('Read only').count()).toBe(1);
       const files = await readFolder(page);
