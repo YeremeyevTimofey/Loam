@@ -201,6 +201,10 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
         await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
         const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`), name).toEqual([]);
+        // the guide must not send anyone to a button that no longer exists, and must say which Gemini works
+        const text = await page.locator('main').innerText();
+        expect(text, name).not.toContain('Sync to agents');
+        expect(text, name).not.toMatch(/Gemini(?! CLI)(?!.*app)/);
       }
     } finally {
       await context.close();
@@ -371,7 +375,7 @@ describe('the install page covers every agent', () => {
     const page = await context.newPage();
     await page.goto(`${site.origin}/`, { waitUntil: 'networkidle' });
     const text = await page.locator('body').innerText();
-    expect(text).toContain('Made for AI agents that run MCP servers, such as Claude, Cursor, Codex, Gemini and VS Code');
+    expect(text).toContain('Made for AI agents that run MCP servers, such as Claude, Cursor, Codex, Gemini CLI and VS Code');
     expect(text).not.toMatch(/Claude Desktop to connect your agent/);
     expect(text).toContain('Made for the agent you already use');
     for (const agent of ['Cursor', 'Codex', 'Gemini CLI', 'Windsurf', 'VS Code (Copilot)']) expect(text, agent).toContain(agent);

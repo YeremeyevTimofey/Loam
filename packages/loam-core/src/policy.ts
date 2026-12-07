@@ -15,7 +15,7 @@ export function assertAgentNotePath(input: string): string {
   if (!/\.md$/i.test(path)) refuse('only markdown (.md) notes can be written this way.');
   if (path.startsWith('.loam/') || path.startsWith('.claude/') || path.startsWith('.agents/')) refuse("this folder belongs to Loam and is managed by the app.");
   if (path === 'AGENTS.md' || path === 'CLAUDE.md' || path === 'GEMINI.md') refuse('the agent protocol is managed by Loam. Ask the user to change it in the app.');
-  if (path.startsWith('skills/') || /(^|\/)SKILL\.md$/i.test(path)) refuse('skills are added through the safety scan (loam_import_skill) or rebuilt with loam_generate_skill.');
+  if (path.startsWith('skills/') || /(^|\/)SKILL\.md$/i.test(path)) refuse('skills are added through the safety scan (loam_import_skill) or made on request with loam_create_skill.');
   if (/^processes\/[^/]+\/examples\//.test(path)) refuse('examples are never edited. Use loam_add_example to add a new one.');
   if (/^processes\/[^/]+\/corrections\.md$/.test(path)) refuse('use loam_record_correction to add a correction.');
   return path;

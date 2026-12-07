@@ -110,7 +110,7 @@ export function StartScreen({ onOpen }: { onOpen: (store: KbStore) => void }) {
           ) : null}
 
           <p className="t-secondary mt-8">
-            Works in Chrome and Edge on a computer. To connect your AI agent (Claude, Cursor, Codex, VS Code, Gemini and others) you also need that agent; the{' '}
+            Works in Chrome and Edge on a computer. To connect your AI agent (Claude, Cursor, Codex, VS Code, Gemini CLI and others) you also need that agent; the{' '}
             <a href="/install">install guide</a> shows how. Just looking?{' '}
             <a href="/app?demo=1">See a filled example instead</a>.
           </p>

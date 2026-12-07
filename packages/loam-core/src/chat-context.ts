@@ -11,7 +11,7 @@ import { LoamError, NotFoundError, type KbStore } from './types';
 
 /**
  * "Copy for any chat": the context of one process or skill as one piece of text a person pastes into a chat that
- * cannot run Loam (ChatGPT, Gemini or claude.ai in a browser). It is built from the sources, not from SKILL.md: a
+ * cannot run Loam (ChatGPT, Gemini or claude.ai, on a website or in an app). It is built from the sources, not from SKILL.md: a
  * chat cannot open files, so the text carries what the files say instead of pointing at them.
  *
  * Read-only by construction: nothing in this file writes to the base (a static rule checks that), and the text
@@ -93,7 +93,7 @@ async function aboutParts(store: KbStore): Promise<{ parts: ChatPart[]; notices:
     const text = ['## About me', ...(who ? [who] : []), ...core.map((s) => `### ${s.heading}\n\n${s.body}`)].join('\n\n');
     parts.push({ id: 'about', label: 'About me', hint: 'Your role, tone and what good work looks like, from your profile.', text, on: true });
   } else {
-    notices.push({ tone: 'warning', text: 'Your profile is still empty, so the chat will not know your role or how you like to write. Fill it in on the Overview screen, or run the onboarding interview with an agent.' });
+    notices.push({ tone: 'warning', text: 'Your profile is still empty, so the chat will not know your role or how you like to write. Fill it in on the Profile screen, or run the onboarding interview with an agent.' });
   }
   if (rest.length) {
     const text = ['## More about me', ...rest.map((s) => `### ${s.heading}\n\n${s.body}`)].join('\n\n');
@@ -151,7 +151,7 @@ const FRAME_RULES = [
 ];
 
 const outro = (inputs: string[]) =>
-  `---\n\nThat is all of it. Wait for my next message with the task. If something you need is missing${inputs.length ? ` (usually: ${inputs.join('; ')})` : ''}, ask me for it, one question at a time, instead of guessing.`;
+  `---\n\nThat is all of it. Wait for my next message with the task and work with what I give you. If something that is usually needed${inputs.length ? ` (${inputs.join('; ')})` : ''} is missing, do not stop: finish the task, say in one line at the end what you did not have, and ask only if you cannot do it without. Steps that need an app or a person, such as sending a message or checking a tracker, stay with me: list them in that line. Do not guess.`;
 
 // ---------------------------------------------------------------- a process
 
@@ -172,7 +172,7 @@ export async function buildProcessChatBundle(store: KbStore, slug: string, today
   const known = new Set(SECTION_KEYS.map((k) => SECTION_HEADINGS[k].toLowerCase()));
   const extra = proc.doc.sections.filter((s) => !known.has(s.heading.toLowerCase()) && s.body.trim() !== '');
   const facts = [
-    proc.fm.inputs.length ? `What I give you each time: ${proc.fm.inputs.join('; ')}.` : '',
+    proc.fm.inputs.length ? `What I usually give you: ${proc.fm.inputs.join('; ')}.` : '',
     proc.fm.output && proc.fm.output !== 'document' ? `What you hand back: ${proc.fm.output}.` : '',
   ].filter(Boolean);
   const processText = [

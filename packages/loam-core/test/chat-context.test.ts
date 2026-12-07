@@ -98,7 +98,11 @@ describe('a process for a chat', () => {
     expect(at('## Corrections')).toBeLessThan(at('That is all of it'));
     expect(out).toContain('Sarah Chen, Account manager at Northlight (Marketing agency). Tools I use: HubSpot, Google Sheets.');
     expect(out).toContain('I look after six accounts at Northlight.');
-    expect(out).toContain('What I give you each time: CRM export; last week’s numbers.');
+    expect(out).toContain('What I usually give you: CRM export; last week’s numbers.');
+    // a chat cannot fetch a missing input or send anything: it must finish the task and say what it did not have
+    expect(out).toContain('do not stop: finish the task, say in one line at the end what you did not have');
+    expect(out).toContain('Steps that need an app or a person');
+    expect(out).not.toMatch(/ask me for it|one question at a time/);
   });
 
   it('leaves out what a chat cannot use: file paths, the skill file, and the automation notes', async () => {
