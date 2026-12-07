@@ -53,6 +53,14 @@ rule('File System Access API only inside store/', '4', scan(
   (code) => grep(stripComments(code), /showDirectoryPicker|FileSystemDirectoryHandle|FileSystemFileHandle|getDirectoryHandle|getFileHandle|createWritable|requestPermission|queryPermission/g),
 ));
 
+// --- texts must not point at a button, screen or tool that no longer exists (found by testing real agents: the connect screen still
+// told people to press "Sync to agents" and an error named a removed tool). Tests and the changelog-like docs may mention history.
+const REMOVED = /Sync to agents|View audit log|Rebuild skill|Check health|Health screen|Overview screen|loam_generate_skill|loam_list_skills|loam_set_skill_review/g;
+rule('no text names a button, screen or tool that was removed', '0.2.0', scan(
+  [...allProductCode, ...['index.html', 'install.html'].map((f) => path.join(root, 'apps/web', f)), ...under('docs/templates', ['.tmpl']), path.join(root, 'apps/mcp-server/manifest.json')],
+  (code) => grep(code, REMOVED),
+));
+
 // --- §15 / acceptance 28: no outgoing network calls anywhere in the product
 // scanner.ts is exempt: it lists these words as patterns to detect in other people's skills; it calls none of them.
 rule('no network calls in the app, the MCP server or the core', '28', scan(

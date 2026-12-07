@@ -205,7 +205,7 @@ export function skillStatus(s: Skill): string {
   return parts.join('; ');
 }
 
-/** The listing `loam_list_skills` returns. Kept short on purpose: it is read at the start of most tasks. */
+/** The listing of skills an agent reads. Kept short on purpose: it is read at the start of most tasks. */
 export function renderSkillList(skills: Skill[]): string {
   if (skills.length === 0) return 'No skills yet.';
   return [...skills]

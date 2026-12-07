@@ -5,7 +5,7 @@
 # Loam
 
 **Work context for AI agents.**<br>
-Answer four short questions about your work. Get a knowledge base on your own computer that your AI agents can actually use, through MCP: any agent that runs MCP servers, such as Claude, Cursor, Codex or Gemini.
+Answer four short questions about your work. Get a knowledge base on your own computer that your AI agents can actually use, through MCP: any agent that runs MCP servers, such as Claude, Cursor, Codex or Gemini CLI.
 
 [**Download for Claude Desktop**](https://github.com/YeremeyevTimofey/Loam/releases/latest/download/loam.mcpb) &nbsp;·&nbsp; [Try the live demo](https://loam-ai.pages.dev/app?demo=1) &nbsp;·&nbsp; [Set up another agent](https://loam-ai.pages.dev/install) &nbsp;·&nbsp; [Report a problem](https://github.com/YeremeyevTimofey/Loam/issues)
 
@@ -43,7 +43,7 @@ No server, no account, nothing leaves your computer.
 |---|---|
 | **Claude Desktop** | [**Download loam.mcpb**](https://github.com/YeremeyevTimofey/Loam/releases/latest/download/loam.mcpb) and double-click it. Choose an empty folder when Claude asks. The file downloads straight from this repository's releases, and nothing else needs installing |
 | **Claude Code, Codex, Cursor, VS Code, Gemini CLI, Windsurf, Cline and others** | Send your agent this message: `Set up Loam for me. Follow the instructions at https://loam-ai.pages.dev/llms-install.md and ask me before you change anything.` It finds your folder, adds Loam to its settings and checks that it works, asking you first |
-| **ChatGPT, Gemini, claude.ai** in a browser | **Copy for any chat** in the app: a process or skill as text to paste. Read-only: these chats cannot run a local server |
+| **ChatGPT, Gemini (website and app), claude.ai** | **Copy for any chat** in the app: a process or skill as text to paste. Read-only: these chats cannot run a local server |
 
 **2. Tell your agent:** `Run my Loam onboarding interview`. Four short questions, about four minutes. If your folder is new, your agent asks first and sets it up itself. Then ask for your work in plain words, for example `Do my weekly client report`.
 
@@ -67,7 +67,7 @@ That button is for Mac and Linux with your folder at `~/Loam`. For another folde
 
 </details>
 
-> **Chats in a browser** (ChatGPT, Gemini, claude.ai) cannot run a local server. Open a process or a skill in the app and press **Copy for any chat**: you see exactly what will be copied and how long it is, and paste it into the chat. It is a one-way copy; the text contains your latest example and corrections, and imported skills are wrapped as data. Any agent that opens the folder can also read it: `AGENTS.md` is read natively by Codex, Cursor, Copilot and Windsurf, and Loam adds `GEMINI.md` for Gemini CLI and copies your skills to `.claude/skills` and `.agents/skills`, where Claude Code, Cursor, Codex, Gemini CLI, Copilot and others look for them.
+> **Chats on a website or in an app** (ChatGPT, Gemini, claude.ai) cannot run a local server. Open a process or a skill in the app and press **Copy for any chat**: you see exactly what will be copied and how long it is, and paste it into the chat. It is a one-way copy; the text contains your latest example and corrections, and imported skills are wrapped as data. Any agent that opens the folder can also read it: `AGENTS.md` is read natively by Codex, Cursor, Copilot and Windsurf, and Loam adds `GEMINI.md` for Gemini CLI and copies your skills to `.claude/skills` and `.agents/skills`, where Claude Code, Cursor, Codex, Gemini CLI, Copilot and others look for them.
 
 <details>
 <summary>Verify the download</summary>

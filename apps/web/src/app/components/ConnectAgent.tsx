@@ -207,7 +207,7 @@ export function ConnectAgent({ className }: { className?: string }) {
         </ul>
       ) : null}
       <p className="t-secondary mt-4">
-        A chat in a web browser (ChatGPT, Gemini or claude.ai) cannot run a local server, so it cannot save to Loam. You can still give it a process or a skill: open it in Loam and press “Copy for any chat”. Any agent that opens this folder can also read it by following AGENTS.md.
+        A chat on a website or in an app (ChatGPT, the Gemini app or claude.ai) cannot run a local server, so it cannot save to Loam. You can still give it a process or a skill: open it in Loam and press “Copy for any chat”. Any agent that opens this folder can also read it by following AGENTS.md.
       </p>
       <p className="t-secondary mt-2">
         Something not working? <NewTabLink inline href={ISSUES_URL}>Tell us on GitHub</NewTabLink> which agent and which computer you use.
