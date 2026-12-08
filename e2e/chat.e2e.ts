@@ -68,6 +68,7 @@ describe('copy a process for any chat', () => {
 
       // what the chat gets: who I am, the process, the example, the correction (with was / should be), and how to use it
       expect(text).toContain('# Loam context: Weekly client report');
+      expect(text).toContain('Use only names, dates, numbers and promises that are in my task or this text');
       expect(text).toContain('Sarah Chen, Account manager at Northlight');
       expect(text).toContain('## How I do “Weekly client report”');
       expect(text).toContain('Pull numbers');

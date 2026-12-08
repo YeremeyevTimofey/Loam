@@ -87,6 +87,14 @@ export const PLACEHOLDER = 'Not filled in yet';
 export const NO_INVENTING =
   'Do not invent facts, names or numbers that are not in the knowledge base or in the user\'s message.';
 
+/**
+ * The one rule that keeps a draft to what the person gave: no invented people, dates, numbers or promises. Found by testing real
+ * agents (they gave a colleague work nobody had given them, and wrote "I'll check" for the user). Said once for a pasted chat text
+ * (first person) and once for the MCP server's instructions (an agent). Short on purpose: it is read on every request.
+ */
+export const SOURCE_RULE_CHAT = 'Use only names, dates, numbers and promises that are in my task or this text; otherwise leave them out. Never promise or assign work for me.';
+export const SOURCE_RULE_AGENT = "Use only names, dates, numbers and promises that are in the user's task or in the files you read; otherwise leave them out. Never promise or assign work for the user.";
+
 /** Where people open the app. Used in messages for people and agents. */
 export const APP_URL = 'https://loam-ai.pages.dev/app';
 
