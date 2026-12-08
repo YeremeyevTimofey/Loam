@@ -19,6 +19,8 @@ import {
   planSaveInterview,
   planUpdateProfile,
   renderChatText,
+  SOURCE_RULE_AGENT,
+  SOURCE_RULE_CHAT,
   type ChatBundle,
   type KbStore,
   type Plan,
@@ -349,5 +351,29 @@ describe('size', () => {
     const tokens = countTokens(text(bundle));
     expect(tokens).toBeGreaterThan(100);
     expect(tokens).toBeLessThan(CHAT_TOKENS_WARN / 2);
+  });
+});
+
+describe('the rule against made-up names, dates, numbers and promises', () => {
+  it('is in every pasted text, once, in the same words, and costs a handful of tokens', async () => {
+    const store = await baseWithProcess();
+    await addSampleSkill(store, 'meeting-prep');
+    const process = text(await buildProcessChatBundle(store, SLUG, TODAY));
+    const skill = text(await buildSkillChatBundle(store, 'meeting-prep', TODAY));
+    for (const out of [process, skill]) {
+      expect(out.split(SOURCE_RULE_CHAT).length - 1).toBe(1);
+      expect(out).not.toContain('Do not invent facts, names or numbers that are not in this text');
+    }
+    // read on every request, so it stays short
+    expect(countTokens(SOURCE_RULE_CHAT)).toBeLessThanOrEqual(40);
+    expect(countTokens(SOURCE_RULE_AGENT)).toBeLessThanOrEqual(45);
+  });
+
+  it('names the two things that testing real agents found made up: work given to people, and promises for the reader', () => {
+    for (const rule of [SOURCE_RULE_CHAT, SOURCE_RULE_AGENT]) {
+      expect(rule).toMatch(/names, dates, numbers and promises/);
+      expect(rule).toMatch(/otherwise leave them out/);
+      expect(rule).toMatch(/Never promise or assign work for (me|the user)/);
+    }
   });
 });
