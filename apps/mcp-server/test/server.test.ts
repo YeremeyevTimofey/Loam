@@ -4,7 +4,7 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { applyPlan, planScaffold, APP_URL, DEFAULT_INTERVIEW, countWords } from '@loam/core';
+import { applyPlan, planScaffold, APP_URL, DEFAULT_INTERVIEW, SOURCE_RULE_AGENT, countWords } from '@loam/core';
 import { createContext } from '../src/context';
 import { NodeStore } from '../src/node-store';
 import { createLoamServer } from '../src/server';
@@ -238,6 +238,19 @@ describe('finding the skill for a task (loam_find_skill)', () => {
       } finally {
         await empty.close();
       }
+    } finally {
+      await s.close();
+    }
+  });
+
+  it('the instructions carry the rule against made-up names, dates, numbers and promises, and stay short', async () => {
+    const s = await open();
+    try {
+      const instructions = s.client.getInstructions() ?? '';
+      expect(instructions).toContain(SOURCE_RULE_AGENT);
+      expect(instructions.split(SOURCE_RULE_AGENT).length - 1).toBe(1);
+      // sent with every session: the whole text stays under 250 words
+      expect(countWords(instructions)).toBeLessThan(250);
     } finally {
       await s.close();
     }
