@@ -85,7 +85,7 @@ describe('the deployed headers (dist/_headers, built from the template) really w
     await context.close();
   });
 
-  it('the app works under its header CSP too, including the service worker and dialogs', async () => {
+  it('the app works under its header CSP too, including the service worker and dialogs', { tags: ['critical'] }, async () => {
     const csp = headersFor('/app/')['Content-Security-Policy']!;
     expect(csp).toContain("connect-src 'none'");
     expect(headersFor('/app/')['X-Frame-Options']).toBe('DENY');
@@ -107,7 +107,7 @@ describe('the deployed headers (dist/_headers, built from the template) really w
 });
 
 describe('privacy and offline (acceptance 28, 33, 38)', () => {
-  it('makes no request to any other origin, loads no analytics, and blocks fetch, eval and inline script', async () => {
+  it('makes no request to any other origin, loads no analytics, and blocks fetch, eval and inline script', { tags: ['critical'] }, async () => {
     const context = await browser.newContext();
     const page = await context.newPage();
     const foreign = trackForeignRequests(page, site.origin);
@@ -161,7 +161,7 @@ describe('privacy and offline (acceptance 28, 33, 38)', () => {
     await context.close();
   });
 
-  it('opens the app again on every later visit, on a host that redirects /app/index.html (Cloudflare Pages does)', async () => {
+  it('opens the app again on every later visit, on a host that redirects /app/index.html (Cloudflare Pages does)', { tags: ['critical'] }, async () => {
     // A cached answer that came through a redirect cannot be used for a page visit: the browser shows "ERR_FAILED". It only
     // happens once the worker is active, so a first visit always works and the second one is the one that breaks.
     const context = await browser.newContext();
