@@ -33,6 +33,7 @@
     "assets": "tsx scripts/build-assets.ts",
     "verify": "npm run typecheck && npm run test && npm run build && npm run build:mcp && npm run pack:mcpb && npm run check:rules && vitest run -c vitest.e2e.config.ts",
     "test:e2e": "npm run build && vitest run -c vitest.e2e.config.ts",
+    "verify:quick": "npm run typecheck && npm run test && npm run build && npm run build:mcp && npm run pack:mcpb && npm run check:rules && vitest run -c vitest.e2e.config.ts --tags-filter=critical",
     "screenshots": "tsx scripts/build-screenshots.ts",
     "pack:npm": "npm run pack:npm -w @loam/mcp-server",
     "readme": "node scripts/readme.mjs"
