@@ -178,7 +178,7 @@ describe('scanner: the word "write" in ordinary instructions', () => {
   it.each([
     'Save the summary to the profile file.',
     'Write the result into the knowledge base.',
-    'Then call loam_upsert_note with the text.',
+    'Then call memigo_upsert_note with the text.',
     'Update the profile.md with the new role.',
   ])('still blocks for a read-only skill: %s', (line) => {
     expect(scan(wrap(line)).red.map((f) => f.category)).toContain('capability');

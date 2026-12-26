@@ -16,7 +16,7 @@ export function lintText(r: LintReport): string {
   if (attention) {
     lines.push('', 'What to look at (most important first):');
     for (const f of r.findings.slice(0, 12)) lines.push(`- ${f.title}. ${f.detail}`);
-    if (attention > 12) lines.push(`… and ${attention - 12} more in the Loam app.`);
+    if (attention > 12) lines.push(`… and ${attention - 12} more in the Memigo app.`);
   }
   const s = r.savings;
   lines.push('', `Before / after: ${n(s.beforeTokens)} → ${n(s.afterTokens)} tokens (${s.percent}% less) if the suggestions are applied.`);
@@ -27,7 +27,7 @@ export function lintText(r: LintReport): string {
 
 export function registerLintTool(server: McpServer, ctx: Ctx): void {
   defineTool(server, ctx, {
-    name: 'loam_lint',
+    name: 'memigo_lint',
     title: 'Check the health of the knowledge base',
     description:
       'Runs the Context Lint: what a typical task costs in tokens, files over their size limit, repeated text, possible contradictions, outdated processes, unfilled templates, processes without examples, unreviewed imported skills, skills without a description, and whether the agent copies of the skills are in sync. Returns a plain-language report with a before/after estimate.',

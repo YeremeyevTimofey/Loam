@@ -37,7 +37,7 @@ export function AddExampleDialog({ proc, open, onOpenChange }: { proc: ProcessIn
     setError(null);
     if (file.size > MAX_UPLOAD) return setError('That file is larger than 200 KB. Paste the part that matters instead.');
     const content = await file.text();
-    if (content.includes('\u0000')) return setError('That looks like a Word, PDF or image file. Loam reads text files only: copy the text and paste it here.');
+    if (content.includes('\u0000')) return setError('That looks like a Word, PDF or image file. Memigo reads text files only: copy the text and paste it here.');
     setText(content);
   };
 

@@ -24,13 +24,13 @@ const ctx = createContext(cli.folder);
 
 if (cli.kind === 'check') {
   const major = Number(process.versions.node.split('.')[0]);
-  const lines = [`Loam MCP server ${SERVER_VERSION}`, `Node ${process.versions.node} ${major >= 22 ? '(ok)' : '(too old: Node 22 or newer is needed)'}`];
+  const lines = [`Memigo MCP server ${SERVER_VERSION}`, `Node ${process.versions.node} ${major >= 22 ? '(ok)' : '(too old: Node 22 or newer is needed)'}`];
   let ok = major >= 22;
   if (ctx.ready) {
     lines.push(`Folder ${ctx.ready.store.root} (found)`);
     const base = await isKnowledgeBase(ctx.ready.store);
     const older = await needsMigration(ctx.ready.store);
-    lines.push(older ? 'Loam knowledge base: yes, made by an older version. Your agent will ask you to update it when you first use it.' : base ? 'Loam knowledge base: yes' : 'Loam knowledge base: NOT yet. That is fine: your agent can set it up when you first ask (it will ask you), or open the Loam app in Chrome or Edge and choose this same folder.');
+    lines.push(older ? 'Memigo knowledge base: yes, made by an older version. Your agent will ask you to update it when you first use it.' : base ? 'Memigo knowledge base: yes' : 'Memigo knowledge base: NOT yet. That is fine: your agent can set it up when you first ask (it will ask you), or open the Memigo app in Chrome or Edge and choose this same folder.');
     ok = ok && (base || older);
     await ctx.ready.search.sync().catch(() => undefined);
     // The index is only opened in an up-to-date base, so before the update there is nothing to say about it.
@@ -45,13 +45,13 @@ if (cli.kind === 'check') {
   process.exit(ok ? 0 : 1);
 }
 
-if (ctx.problem) process.stderr.write(`[loam] ${ctx.problem}\n`);
+if (ctx.problem) process.stderr.write(`[memigo] ${ctx.problem}\n`);
 
 const server = createLoamServer(ctx);
 await server.connect(new StdioServerTransport());
-process.stderr.write(`[loam] ready${ctx.ready ? ` — ${ctx.ready.store.root}` : ''}\n`);
+process.stderr.write(`[memigo] ready${ctx.ready ? ` — ${ctx.ready.store.root}` : ''}\n`);
 // Build the search index in the background so the first search is fast.
-ctx.ready?.search.sync().catch((error: Error) => process.stderr.write(`[loam] indexing failed: ${error.message}\n`));
+ctx.ready?.search.sync().catch((error: Error) => process.stderr.write(`[memigo] indexing failed: ${error.message}\n`));
 
 const shutdown = () => {
   ctx.ready?.search.close();

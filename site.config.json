@@ -1,20 +1,20 @@
 {
-  "name": "Loam",
-  "siteUrl": "https://loam-ai.pages.dev",
+  "name": "Memigo",
+  "siteUrl": "https://memigo.org",
   "github": {
     "owner": "YeremeyevTimofey",
-    "repo": "Loam",
+    "repo": "Memigo",
     "branch": "main"
   },
-  "npmPackage": "loam-mcp",
-  "author": "the Loam team",
+  "npmPackage": "memigo-mcp",
+  "author": "the Memigo team",
   "analytics": {
-    "domain": "loam-ai.pages.dev",
+    "domain": "memigo.org",
     "origin": "https://plausible.io",
     "script": "https://plausible.io/js/script.tagged-events.js"
   },
   "download": {
-    "path": "/download/loam.mcpb",
-    "asset": "loam.mcpb"
+    "path": "/download/memigo.mcpb",
+    "asset": "memigo.mcpb"
   }
 }

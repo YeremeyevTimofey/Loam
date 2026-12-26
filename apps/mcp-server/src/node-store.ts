@@ -27,7 +27,7 @@ export class NodeStore extends BackedStore {
       if (!statSync(real).isDirectory()) throw new Error('not a directory');
     } catch {
       throw new LoamError(
-        `The knowledge base folder "${folder}" does not exist or is not a folder. Check the folder in your agent's Loam settings (Claude Desktop: the extension's folder setting; other agents: the --folder path in the MCP configuration) and choose or type it again.`,
+        `The knowledge base folder "${folder}" does not exist or is not a folder. Check the folder in your agent's Memigo settings (Claude Desktop: the extension's folder setting; other agents: the --folder path in the MCP configuration) and choose or type it again.`,
       );
     }
     this.root = real;
@@ -50,7 +50,7 @@ export class NodeStore extends BackedStore {
         const real = await fs.realpath(probe);
         if (!this.inside(real)) {
           throw new LoamError(
-            `"${rel}" leads outside the knowledge base folder (through a link). If you did not make a link, the folder path in your agent's Loam settings may be written differently from the folder's real name (capital letters count): choose the folder again with the folder picker.`,
+            `"${rel}" leads outside the knowledge base folder (through a link). If you did not make a link, the folder path in your agent's Memigo settings may be written differently from the folder's real name (capital letters count): choose the folder again with the folder picker.`,
           );
         }
         return target;

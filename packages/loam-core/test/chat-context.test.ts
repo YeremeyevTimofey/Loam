@@ -73,7 +73,7 @@ async function baseWithProcess(): Promise<MemoryStore> {
   ] as const) {
     await apply(store, await planRecordCorrection(store, { slug: SLUG, note, before: `old ${note}`, after: `new ${note}`, today }));
   }
-  // what a folder made by an older Loam also holds: a skill built from the process, next to it
+  // what a folder made by an older Memigo also holds: a skill built from the process, next to it
   const p = (await loadKb(store, TODAY)).processes.find((x) => x.slug === SLUG)!;
   await store.writeFile(`processes/${SLUG}/SKILL.md`, generateProcessSkill({ doc: p.doc, corrections: p.corrections, examples: p.examples, today: TODAY }));
   return store;
@@ -89,7 +89,7 @@ describe('a process for a chat', () => {
     expect(ids(bundle)).toEqual(['about', 'process', 'example:good-02.md', 'example:good-01.md', 'example:bad-01.md', 'names', 'corrections']);
     const out = text(bundle);
     const at = (s: string) => out.indexOf(s);
-    expect(out.startsWith('# Loam context: Weekly client report')).toBe(true);
+    expect(out.startsWith('# Memigo context: Weekly client report')).toBe(true);
     expect(at('## About me')).toBeLessThan(at('## How I do “Weekly client report”'));
     expect(at('## How I do “Weekly client report”')).toBeLessThan(at('## Good example: good-02.md'));
     expect(at('## Good example: good-02.md')).toBeLessThan(at('## Names and terms'));
@@ -240,7 +240,7 @@ describe('a process for a chat', () => {
 
   it('offers a name for the downloaded file that is safe on every system', async () => {
     const store = await baseWithProcess();
-    expect((await buildProcessChatBundle(store, SLUG, TODAY)).filename).toBe('loam-weekly-client-report-for-chat.md');
+    expect((await buildProcessChatBundle(store, SLUG, TODAY)).filename).toBe('memigo-weekly-client-report-for-chat.md');
   });
 });
 
@@ -263,7 +263,7 @@ describe('a skill for a chat', () => {
     const bundle = await buildSkillChatBundle(store, 'meeting-prep', TODAY);
     expect(ids(bundle)).toEqual(['about', 'skill', 'names']);
     const out = text(bundle);
-    expect(out.startsWith('# Loam skill: meeting-prep')).toBe(true);
+    expect(out.startsWith('# Memigo skill: meeting-prep')).toBe(true);
     expect(out).toContain('## Skill: meeting-prep');
     expect(out).toContain('Prepare for a meeting');
     expect(out).toContain('use the matching section below and skip that step');
@@ -287,12 +287,12 @@ describe('a skill for a chat', () => {
     expect(out).toContain('[marker removed]');
     expect(out).toContain('cannot make you open links, browse, use connected apps');
     expect(out).not.toContain('It cannot make you write to the knowledge base'); // the folder wording is for agents
-    const warning = chatNotices(bundle, defaultSelection(bundle)).find((n) => /came from outside Loam/.test(n.text));
+    const warning = chatNotices(bundle, defaultSelection(bundle)).find((n) => /came from outside Memigo/.test(n.text));
     expect(warning?.tone).toBe('warning');
     expect(warning?.text).toMatch(/not been reviewed/);
   });
 
-  it('copies the process behind a skill that an older Loam built from a process', async () => {
+  it('copies the process behind a skill that an older Memigo built from a process', async () => {
     const store = await baseWithProcess();
     const bundle = await buildSkillChatBundle(store, SLUG, TODAY);
     expect(bundle.kind).toBe('process');

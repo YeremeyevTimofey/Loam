@@ -6,8 +6,8 @@ import { InterviewScript, type KbState } from './schema';
  * the copy in the base, so the script can change without reinstalling the extension.
  */
 export const DEFAULT_INTERVIEW: InterviewScript = InterviewScript.parse({
-  version: 5,
-  title: 'Loam onboarding interview',
+  version: 7,
+  title: 'Memigo onboarding interview',
   minutes: '3–5',
   rules: [
     'Before the first question tell the person, once: "Talking is faster than typing: use voice input if you can, and answer as fully as you like, in any order."',
@@ -45,7 +45,7 @@ export const DEFAULT_INTERVIEW: InterviewScript = InterviewScript.parse({
       ],
       instructions: [
         'If they do not choose, take the one with the most hours a year. Note inputs, outputs and where mistakes creep in.',
-        'After the final save, save a good example with loam_add_example. Documents they only work from: note their names in the process inputs.',
+        'After the final save, save a good example with memigo_add_example. Documents they only work from: note their names in the process inputs.',
       ],
     },
     {
@@ -59,11 +59,11 @@ export const DEFAULT_INTERVIEW: InterviewScript = InterviewScript.parse({
       title: 'Confirm and save',
       goal: 'Draft the map, let the user correct it, save it.',
       instructions: [
-        'Draft the map yourself: per process the fields loam_save_interview asks for, steps in order, manual / partial / auto per step, and automation_percent. Mark guesses. Say what automating each takes.',
+        'Draft the map yourself: per process the fields memigo_save_interview asks for, steps in order, manual / partial / auto per step, and automation_percent. Mark guesses. Say what automating each takes.',
         'Show the map, biggest ready process first, with people, projects, goals and metrics; let the user correct all of it in one reply.',
-        'Call loam_save_interview with everything and complete: true, then save any example. No skill is made now.',
+        'Call memigo_save_interview with everything and complete: true, then save any example. No skill is made now.',
         'Tell them what you remembered, that it is a folder on their computer, and that they can say "change X" or ask "what do you remember about me?". Then explain skills as the save result says.',
-        'Offer a first win: the top process now, on this week\'s real input (never invent it). Ask what to fix and remember each fix (loam_record_correction).',
+        'Offer a first win: the top process now, on this week\'s real input (never invent it). Ask what to fix and remember each fix (memigo_record_correction).',
       ],
     },
   ],
@@ -75,7 +75,7 @@ export function parseInterview(text: string): InterviewScript {
   return InterviewScript.parse(JSON.parse(text));
 }
 
-/** Text the agent receives from loam_get_interview_script. */
+/** Text the agent receives from memigo_get_interview_script. */
 export function renderInterview(
   script: InterviewScript,
   stageId: string | undefined,
@@ -99,7 +99,7 @@ export function renderInterview(
     lines.push('', '## Stages (in order)');
     script.stages.forEach((s, i) => lines.push(`${i + 1}. ${s.id} — ${s.title}: ${s.goal}`));
     const next = progress?.stage ? script.stages[script.stages.findIndex((s) => s.id === progress.stage) + 1] : script.stages[0];
-    lines.push('', `Start with stage "${(next ?? script.stages[0])?.id}": call loam_get_interview_script with that stage to get its questions.`);
+    lines.push('', `Start with stage "${(next ?? script.stages[0])?.id}": call memigo_get_interview_script with that stage to get its questions.`);
     return lines.join('\n');
   }
 

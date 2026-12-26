@@ -21,7 +21,7 @@ export function Header({ route }: { route: Route }) {
   return (
     <header className="border-b border-line bg-bg">
       <div className="wide gutter flex flex-wrap items-center gap-x-2 gap-y-1 py-2 sm:gap-x-4">
-        <button type="button" onClick={() => go({ screen: 'profile' })} className="inline-flex h-11 items-center rounded-md" aria-label="Loam, go to your profile">
+        <button type="button" onClick={() => go({ screen: 'profile' })} className="inline-flex h-11 items-center rounded-md" aria-label="Memigo, go to your profile">
           <Wordmark />
         </button>
         {demo ? (

@@ -1,5 +1,5 @@
 /**
- * A tiny zip reader and writer, so a skill can leave Loam as a folder in a .zip file and come back the same way, with no library.
+ * A tiny zip reader and writer, so a skill can leave Memigo as a folder in a .zip file and come back the same way, with no library.
  * The writer stores files without compressing them (skills are small text). The reader also opens zips made by other tools,
  * which compress with deflate: the browser's own DecompressionStream does that.
  */
@@ -132,7 +132,7 @@ export async function readZip(bytes: Uint8Array): Promise<ZipFile[]> {
     const raw = bytes.subarray(dataAt, dataAt + size);
     if (method === 0) files.push({ path, bytes: raw });
     else if (method === 8) files.push({ path, bytes: await inflateRaw(raw) });
-    else throw new Error('This zip file uses a kind of compression Loam does not read. Make a new one with the usual “Compress” of your computer.');
+    else throw new Error('This zip file uses a kind of compression Memigo does not read. Make a new one with the usual “Compress” of your computer.');
   }
   return files;
 }

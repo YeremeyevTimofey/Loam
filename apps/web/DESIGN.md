@@ -1,5 +1,5 @@
 ---
-name: Loam
+name: Memigo
 description: Work context for AI agents: a quiet paper-and-ink surface with one lime sprout.
 colors:
   paper: "#fafaf9"
@@ -125,13 +125,13 @@ components:
     rounded: "{rounded.lg}"
 ---
 
-# Design System: Loam
+# Design System: Memigo
 
 ## Overview
 
 **Creative North Star: "The Sprout in the Soil"**
 
-Loam is fertile ground: the product prepares it, the person's agent brings in the harvest. The surface is therefore quiet paper and ink, plain enough that a non-technical person reads it like a well-set document, with one living colour on top: a lime sprout. Lime marks only what is alive on a screen: the logo's top layer, the one action to take, the phrase that carries the promise, the current place in the app, and the text the visitor selects.
+Memigo prepares the ground, a clear record of how a person works, and their agent brings in the harvest. The surface is therefore quiet paper and ink, plain enough that a non-technical person reads it like a well-set document, with one living colour on top: a lime sprout. Lime marks only what is alive on a screen: the logo's top layer, the one action to take, the phrase that carries the promise, the current place in the app, and the text the visitor selects.
 
 Density is calm. Long text sits in a column of about 70 characters on the same left edge as the logo; pictures and tables are allowed the full width. Nothing is decorative: no gradients, no glass, no glow. Motion is quick feedback plus one short moment on the landing page.
 
@@ -146,7 +146,7 @@ The system is light only (a dark theme was considered and declined) and lives in
 
 ## Colors
 
-Neutral paper and near-black ink with a single high-energy yellow-green, chosen because it is what grows out of loam and because it stands apart from the blue of most software.
+Neutral paper and near-black ink with a single high-energy yellow-green, chosen because it is the colour of a fresh sprout and because it stands apart from the blue of most software.
 
 ### Primary
 - **Sprout Lime** (#b4e41c): the logo's top layer, primary buttons, the highlighter, text selection, the timeline dots in the example. Always a fill, always with Ink on it (11.9:1).

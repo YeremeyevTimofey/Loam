@@ -42,7 +42,7 @@ await app('step-2-processes.png', '/app?demo=1');
 {
   const install = readFileSync(path.join(REPO, 'scripts/assets/mocks/install.html'), 'utf8');
   const tree = [
-    ['Loam/', ''],
+    ['Memigo/', ''],
     ['  profile.md', 'who you are'],
     ['  context/', 'people, clients, goals, terms'],
     ['    people.md  entities.md  goals.md  …', ''],
@@ -57,7 +57,7 @@ await app('step-2-processes.png', '/app?demo=1');
   await mock(
     'step-3-folder.png',
     fill(install, {
-      __TITLE__: 'Finder · Loam',
+      __TITLE__: 'Finder · Memigo',
       __BODY__: `<div class="main" style="padding:36px 48px"><h1>A folder on your computer</h1><p>Plain files you can read, back up and move.</p><div style="margin-top:28px;font:16px/1.9 ui-monospace,Menlo,monospace">${tree}</div></div>`,
     }),
   );
@@ -67,7 +67,7 @@ await app('step-2-processes.png', '/app?demo=1');
   const context = await browser.newContext({ viewport: { width: 1200, height: 800 } });
   await context.addInitScript(() => {
     (window as unknown as { showDirectoryPicker: () => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker = async () =>
-      (await navigator.storage.getDirectory()).getDirectoryHandle('Loam', { create: true });
+      (await navigator.storage.getDirectory()).getDirectoryHandle('Memigo', { create: true });
   });
   const page = await context.newPage();
   await page.goto(`${origin}/app`, { waitUntil: 'networkidle' });
@@ -86,21 +86,21 @@ await mock(
   'install-1-download.png',
   fill(install, {
     __TITLE__: 'Downloads',
-    __BODY__: `<div class="main" style="padding:40px 48px"><h1>Download the extension</h1><p>One small file. It lets Claude read your folder.</p><div class="row" style="margin-top:28px"><span class="btn">Download loam.mcpb</span></div><div class="row" style="margin-top:56px"><span class="file"><span class="doc"></span>loam.mcpb<span class="tag">4.8 MB</span></span></div></div>`,
+    __BODY__: `<div class="main" style="padding:40px 48px"><h1>Download the extension</h1><p>One small file. It lets Claude read your folder.</p><div class="row" style="margin-top:28px"><span class="btn">Download memigo.mcpb</span></div><div class="row" style="margin-top:56px"><span class="file"><span class="doc"></span>memigo.mcpb<span class="tag">4.8 MB</span></span></div></div>`,
   }),
 );
 await mock(
   'install-2-drag.png',
   fill(install, {
     __TITLE__: 'Claude Desktop · Settings',
-    __BODY__: `<div class="side"><div>General</div><div>Connectors</div><div class="on">Extensions</div><div>Developer</div></div><div class="main"><h1>Extensions</h1><p>Drag a .mcpb file here to install it.</p><div class="drop"><span class="file" style="margin-right:18px"><span class="doc"></span>loam.mcpb</span>→ drop it in this window</div></div>`,
+    __BODY__: `<div class="side"><div>General</div><div>Connectors</div><div class="on">Extensions</div><div>Developer</div></div><div class="main"><h1>Extensions</h1><p>Drag a .mcpb file here to install it.</p><div class="drop"><span class="file" style="margin-right:18px"><span class="doc"></span>memigo.mcpb</span>→ drop it in this window</div></div>`,
   }),
 );
 await mock(
   'install-3-folder.png',
   fill(install, {
-    __TITLE__: 'Claude Desktop · Extensions · Loam',
-    __BODY__: `<div class="side"><div>General</div><div>Connectors</div><div class="on">Extensions</div><div>Developer</div></div><div class="main"><h1>Loam</h1><p>Choose the folder you set up in the Loam app. It has a file called AGENTS.md inside.</p><div class="field"><span class="folder"></span>Loam<span class="tag" style="margin-left:auto">Knowledge base folder</span></div><div class="row"><span class="btn">Save</span><span class="tag">Turned on</span></div></div>`,
+    __TITLE__: 'Claude Desktop · Extensions · Memigo',
+    __BODY__: `<div class="side"><div>General</div><div>Connectors</div><div class="on">Extensions</div><div>Developer</div></div><div class="main"><h1>Memigo</h1><p>Choose the folder you set up in the Memigo app. It has a file called AGENTS.md inside.</p><div class="field"><span class="folder"></span>Memigo<span class="tag" style="margin-left:auto">Knowledge base folder</span></div><div class="row"><span class="btn">Save</span><span class="tag">Turned on</span></div></div>`,
   }),
 );
 

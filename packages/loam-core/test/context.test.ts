@@ -155,7 +155,7 @@ describe('the digest in the overview', () => {
     expect(digest).toMatch(/Context: 4 people, 2 clients, projects or systems, 2 goals, 1 metric, 1 term\./);
     expect(digest).toMatch(/Goals: Keep the three biggest accounts; Cut report time in half\./);
     expect(digest).toMatch(/Metrics: Reports sent on time\./);
-    expect(digest).toMatch(/call loam_get_context with the task text/);
+    expect(digest).toMatch(/call memigo_get_context with the task text/);
   });
 
   it('stays small however much is saved: three goals and four metrics at most, names cut short', () => {
@@ -168,7 +168,7 @@ describe('the digest in the overview', () => {
   });
 });
 
-describe('remembering one entry (loam_upsert_context)', () => {
+describe('remembering one entry (memigo_upsert_context)', () => {
   it('the first entry creates the file, with an explanation and no template text', async () => {
     const store = await freshBase();
     expect(await store.exists(FILE.people)).toBe(false);
@@ -338,8 +338,8 @@ describe('budgets and the protocol file', () => {
 
   it('AGENTS.md points the agent at the lookup, tells it how to remember, and stays within its budget', () => {
     const text = agentsMd({ name: 'Sarah Chen', role: 'Account manager' });
-    expect(text).toMatch(/`loam_get_context` with the task text/);
-    expect(text).toMatch(/`loam_upsert_context` \(one person, client, goal, metric or term\)/);
+    expect(text).toMatch(/`memigo_get_context` with the task text/);
+    expect(text).toMatch(/`memigo_upsert_context` \(one person, client, goal, metric or term\)/);
     expect(countWords(text)).toBeLessThanOrEqual(500);
   });
 

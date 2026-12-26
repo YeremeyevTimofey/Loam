@@ -9,9 +9,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (p) => path.relative(root, p).split(path.sep).join('/');
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {
-    // `.claude` holds other sessions' working copies of the repository, and `private` the maintainer's own notes (ignored by
-    // git): neither is part of the repository
-    if (['node_modules', 'dist', '.vite', 'coverage', '.claude', 'private'].includes(name)) return [];
+    // `.claude` holds other sessions' working copies of the repository, `private`, `memigo-docs` and `Materials` the maintainer's own
+    // notes (never committed): none of them is part of the repository
+    if (['node_modules', 'dist', '.vite', 'coverage', '.claude', 'private', 'memigo-docs', 'Materials'].includes(name)) return [];
     const full = path.join(dir, name);
     return statSync(full).isDirectory() ? walk(full) : [full];
   });
@@ -55,7 +55,7 @@ rule('File System Access API only inside store/', '4', scan(
 
 // --- texts must not point at a button, screen or tool that no longer exists (found by testing real agents: the connect screen still
 // told people to press "Sync to agents" and an error named a removed tool). Tests and the changelog-like docs may mention history.
-const REMOVED = /Sync to agents|View audit log|Rebuild skill|Check health|Health screen|Overview screen|loam_generate_skill|loam_list_skills|loam_set_skill_review/g;
+const REMOVED = /Sync to agents|View audit log|Rebuild skill|Check health|Health screen|Overview screen|memigo_generate_skill|memigo_list_skills|memigo_set_skill_review/g;
 rule('no text names a button, screen or tool that was removed', '0.2.0', scan(
   [...allProductCode, ...['index.html', 'install.html'].map((f) => path.join(root, 'apps/web', f)), ...under('docs/templates', ['.tmpl']), path.join(root, 'apps/mcp-server/manifest.json')],
   (code) => grep(code, REMOVED),
@@ -121,10 +121,10 @@ rule('the service worker stores no page address that ends in index.html (a host 
 })());
 
 // --- acceptance 12: tool names
-rule('every MCP tool is called loam_*', '12', scan(under('apps/mcp-server/src', ['.ts']), (code) =>
-  [...code.matchAll(/\bname:\s*'([a-z_]+)',\s*\n\s*title:/g)].map((m) => m[1]).filter((n) => !n.startsWith('loam_')),
+rule('every MCP tool is called memigo_*', '12', scan(under('apps/mcp-server/src', ['.ts']), (code) =>
+  [...code.matchAll(/\bname:\s*'([a-z_]+)',\s*\n\s*title:/g)].map((m) => m[1]).filter((n) => !n.startsWith('memigo_')),
 ));
-rule('the manifest advertises only loam_* tools', '12', JSON.parse(read(path.join(root, 'apps/mcp-server/manifest.json'))).tools.map((t) => t.name).filter((n) => !n.startsWith('loam_')));
+rule('the manifest advertises only memigo_* tools', '12', JSON.parse(read(path.join(root, 'apps/mcp-server/manifest.json'))).tools.map((t) => t.name).filter((n) => !n.startsWith('memigo_')));
 
 // --- acceptance 25 / §14.5: a review verdict never decides access
 const VERDICT_OK = new Set([
@@ -200,6 +200,15 @@ rule('README.md and llms-install.md are generated from their templates and up to
     return [String(error.stderr ?? error.message).trim()];
   }
 })());
+// The product was called Loam before version 0.2. The old name may only be left in the internal code names and where an old
+// folder or configuration is read.
+{
+  const INTERNAL = /@loam\/|loam-core|LoamError|createLoamServer|__loamRequire|(?<![\w)\]!?])\.loam(?![a-z])/g;
+  const READS_OLD = new Set(['packages/loam-core/src/constants.ts', 'packages/loam-core/src/scanner.ts', 'packages/loam-core/test/migrate.test.ts', 'apps/mcp-server/src/cli.ts', 'apps/mcp-server/test/cli.test.ts', 'apps/web/src/app/screens/Start.tsx', 'docs/ARCHITECTURE.md', 'e2e/app.e2e.ts', 'scripts/check-rules.mjs', 'packages/loam-core/src/migrate.ts', 'package-lock.json']);
+  const text = walk(root).filter((f) => /\.(m?[jt]sx?|json|md|tmpl|html|css|yml|svg|webmanifest)$|LICENSE$/.test(f) && !READS_OLD.has(rel(f)) && !/^(test-results|playwright-report)\//.test(rel(f)));
+  rule('the old product name is not used in public texts', '§0', scan(text, (code) => grep(code.replace(INTERNAL, ''), /.{0,30}loam.{0,30}/gi)));
+}
+
 rule('the server package name is the one in site.config.json', '§0', JSON.parse(read(path.join(root, 'apps/mcp-server/scripts/npm-pack.mjs').replace('npm-pack.mjs', '../package.json'))).name === '@loam/mcp-server' && /site\.npmPackage/.test(read(path.join(root, 'apps/mcp-server/scripts/npm-pack.mjs'))) ? [] : ['npm-pack.mjs does not use site.npmPackage']);
 
 // --- links into the repository: they point at this repository, and at files that exist

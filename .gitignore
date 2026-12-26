@@ -148,7 +148,7 @@ vite.config.ts.timestamp-*
 # Turbo Repo
 .turbo
 
-# ---- Loam ----
+# ---- Memigo ----
 # dependencies and build output
 node_modules
 dist

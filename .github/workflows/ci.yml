@@ -34,5 +34,5 @@ jobs:
         with:
           name: packages
           path: |
-            apps/mcp-server/dist/loam.mcpb
+            apps/mcp-server/dist/memigo.mcpb
             apps/mcp-server/dist/npm-out/*.tgz

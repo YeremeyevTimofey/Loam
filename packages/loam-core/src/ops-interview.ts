@@ -166,7 +166,7 @@ export async function planUpsertProcess(
   const corrPath = `processes/${slug}/corrections.md`;
   const corrExisting = await readOrNull(store, corrPath);
   if (corrExisting === null) await stage(plan, store, corrPath, emptyCorrections(item.title));
-  // Processes made by older versions of Loam have a skill built from them; keep that one in step.
+  // Processes made by older versions of Memigo have a skill built from them; keep that one in step.
   if (await store.exists(`processes/${slug}/SKILL.md`)) {
     const examples = sortExamples((await walk(store, `processes/${slug}/examples`)).map((f) => exampleInfo(f.path)));
     await stage(plan, store, `processes/${slug}/SKILL.md`, generateProcessSkill({ doc, corrections: parseCorrections(corrExisting ?? ''), examples, today }), `Rebuild the skill for "${item.title}"`);
@@ -192,7 +192,7 @@ export function skillsIntroForAgent(saved: { title: string; hours: number | null
       : `- ${ready.map((p) => `"${p.title}" (about ${p.percent}% automatable${p.hours === null ? '' : `, ~${p.hours} h/year`})`).join(' and ')} would suit a skill. Offer it once, in one sentence, and make it only if they say yes.`;
   return [
     'When you explain processes and skills, say it in three or four short sentences, without jargon:',
-    '- A process is a regular piece of their work, broken into steps. They see each one as a pipeline in the Loam app, and it grows as you work together.',
+    '- A process is a regular piece of their work, broken into steps. They see each one as a pipeline in the Memigo app, and it grows as you work together.',
     '- A skill is a saved how-to that an agent reads before it does that kind of work, so they never explain it again. A skill is made only when they ask for it, for a whole process or for one step. It works in other agents too: they can download it on the Skills screen.',
     offer,
     '- They can say: "make a skill for …", "find a skill for …", or bring one someone else made (on the Skills screen or pasted to you). The scan points out anything risky and they decide.',

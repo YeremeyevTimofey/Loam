@@ -7,7 +7,7 @@ import { site } from '../../../scripts/lib/site-node.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const repo = path.resolve(root, '../..');
 const stage = path.join(root, 'dist/mcpb');
-const out = path.join(root, 'dist/loam.mcpb');
+const out = path.join(root, 'dist/memigo.mcpb');
 const run = (cmd, args, cwd = root) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
 
 run('node', [path.join(root, 'scripts/build.mjs')]);
@@ -31,7 +31,7 @@ manifest.long_description = manifest.long_description.replaceAll('{{githubUrl}}'
 if (/\{\{\w+\}\}/.test(manifest.long_description)) throw new Error('manifest.json: an address placeholder in long_description was not filled');
 if (existsSync(icon)) manifest.icon = 'icon.png';
 writeFileSync(path.join(stage, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-writeFileSync(path.join(stage, 'package.json'), `${JSON.stringify({ name: 'loam', version: manifest.version, private: true, type: 'module', license: 'MIT' }, null, 2)}\n`);
+writeFileSync(path.join(stage, 'package.json'), `${JSON.stringify({ name: 'memigo', version: manifest.version, private: true, type: 'module', license: 'MIT' }, null, 2)}\n`);
 
 // better-sqlite3 13 uses N-API and ships a prebuilt binary per platform, so one bundle works everywhere
 // Claude Desktop runs. Only the desktop platforms are included to keep the download small.

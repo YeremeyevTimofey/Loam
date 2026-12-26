@@ -13,11 +13,11 @@ export const RELEASES_URL = site.releasesUrl;
 export const repoFile = (path: string): string => site.fileUrl(path);
 export const repoDir = (path: string): string => site.dirUrl(path);
 export const NPM_PACKAGE = site.npmPackage;
-export const INTERVIEW_COMMAND = 'Run my Loam onboarding interview';
+export const INTERVIEW_COMMAND = 'Run my Memigo onboarding interview';
 export const LLMS_INSTALL_URL = site.llmsInstallUrl;
-/** The one message a person sends their agent. It reads the instructions at that address and sets Loam up, asking first. */
+/** The one message a person sends their agent. It reads the instructions at that address and sets Memigo up, asking first. */
 export const AGENT_SETUP_MESSAGE = site.agentSetupMessage;
 
 /** "Weekly client report" → "Do my weekly client report" */
 export const runCommand = (title: string): string => `Do my ${title.charAt(0).toLowerCase()}${title.slice(1)}`;
-export const reviewCommand = (name: string): string => `Review the imported skill ${name} in my Loam base`;
+export const reviewCommand = (name: string): string => `Review the imported skill ${name} in my Memigo base`;

@@ -7,7 +7,7 @@ import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
 
-export const SOURCE_LABEL = { starter: 'From an older Loam', imported: 'Imported', generated: 'From an older Loam', created: 'Created' } as const;
+export const SOURCE_LABEL = { starter: 'From an older Memigo', imported: 'Imported', generated: 'From an older Memigo', created: 'Created' } as const;
 const CATEGORY_LABEL: Record<string, string> = {
   delete: 'Deletes files',
   network: 'Sends something out',
@@ -55,7 +55,7 @@ export function ScanPanel({ result }: { result: Pick<ImportResult, 'scan' | 'err
           <p className="flex items-center gap-2 font-medium text-danger">
             <ShieldAlert size={20} aria-hidden /> High risk: look before you add it
           </p>
-          <p className="mt-1 text-danger">Loam does not block it, the decision is yours. Read the lines below and add it only if you trust where it came from. Whatever it says, an imported skill can never write to your folder, read outside it or use the network.</p>
+          <p className="mt-1 text-danger">Memigo does not block it, the decision is yours. Read the lines below and add it only if you trust where it came from. Whatever it says, an imported skill can never write to your folder, read outside it or use the network.</p>
           <ul className="mt-3 space-y-2 text-ink">
             {scan.red.map((f, i) => (
               <FindingRow key={i} f={f} />

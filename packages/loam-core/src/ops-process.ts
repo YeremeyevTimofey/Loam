@@ -33,7 +33,7 @@ async function requireProcess(store: KbStore, slug: string, today: string) {
 }
 
 /**
- * Older versions of Loam built a skill for every process. Where one exists it lists the examples and the corrections,
+ * Older versions of Memigo built a skill for every process. Where one exists it lists the examples and the corrections,
  * so changing either rebuilds it in the same plan. New processes have no such file: skills are made on request.
  */
 async function stageSkillRebuild(plan: Plan, store: KbStore, proc: ProcessInfo, examplePaths: string[], today: string, corrections = proc.corrections, doc = proc.doc) {
@@ -63,7 +63,7 @@ export async function planAddExample(
   const plan = newPlan();
   await stage(plan, store, path, input.content.endsWith('\n') ? input.content : `${input.content}\n`, `Add a ${input.kind} example to "${proc.fm.title}"`);
   await stageSkillRebuild(plan, store, proc, [...proc.examples.map((e) => e.path), path], input.today);
-  plan.notes.push(`Saved ${path}.${proc.linkedSkills.length ? ` The skill ${proc.linkedSkills.map((n) => `"${n}"`).join(', ')} was made before this example: offer to update it (loam_create_skill with replace: true) so it carries the example.` : ''}`);
+  plan.notes.push(`Saved ${path}.${proc.linkedSkills.length ? ` The skill ${proc.linkedSkills.map((n) => `"${n}"`).join(', ')} was made before this example: offer to update it (memigo_create_skill with replace: true) so it carries the example.` : ''}`);
   return { plan, path };
 }
 
@@ -99,7 +99,7 @@ export async function planRecordCorrection(
   await stageSkillRebuild(plan, store, proc, proc.examples.map((e) => e.path), input.today, entries, doc);
   const made = (await loadSkills(store)).skills.filter((s) => s.fm.source === 'created' && s.fm.process === input.slug).map((s) => `"${s.name}"`);
   if (made.length && fm.corrections % REGENERATE_EVERY === 0) {
-    plan.notes.push(`That is correction number ${fm.corrections}. The skill ${made.join(', ')} was made from this process before these corrections: offer to update it (loam_create_skill with replace: true).`);
+    plan.notes.push(`That is correction number ${fm.corrections}. The skill ${made.join(', ')} was made from this process before these corrections: offer to update it (memigo_create_skill with replace: true).`);
   }
   return plan;
 }

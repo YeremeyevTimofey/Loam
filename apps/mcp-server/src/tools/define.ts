@@ -54,8 +54,8 @@ export function describeError(error: unknown): string {
     return `The input is not valid: ${error.issues.map((i) => `${i.path.join('.') || 'value'} ${i.message}`).join('; ')}.`;
   }
   const message = error instanceof Error ? error.message : String(error);
-  process.stderr.write(`[loam] unexpected error: ${error instanceof Error ? (error.stack ?? message) : message}\n`);
-  return `Something went wrong inside the Loam extension: ${message}. Nothing was lost; try again, and if it keeps happening tell the user.`;
+  process.stderr.write(`[memigo] unexpected error: ${error instanceof Error ? (error.stack ?? message) : message}\n`);
+  return `Something went wrong inside the Memigo extension: ${message}. Nothing was lost; try again, and if it keeps happening tell the user.`;
 }
 
 /** Diffs of every change in a plan, as markdown the agent can show to the user. */

@@ -19,7 +19,7 @@ const manifestTools = new Set((JSON.parse(readFileSync(join(ROOT, 'apps/mcp-serv
 /** What a folder created before version 2 holds: questions by kind of role, a day map, many stages. */
 const VERSION_1 = {
   version: 1,
-  title: 'Loam onboarding interview',
+  title: 'Memigo onboarding interview',
   minutes: '15–20',
   rules: ['Ask about specifics.', 'Ask one question at a time.'],
   branches: [{ id: 'client-work', label: 'Client work', recognise: 'External clients.', questions: ['Which documents do you write for clients?'] }],
@@ -35,13 +35,13 @@ const VERSION_2 = { words: 610, tokens: 808, renderedTokens: 2268 };
 /** A version 2 folder: same shape as today, the words differ. */
 const VERSION_2_SCRIPT = {
   version: 2,
-  title: 'Loam onboarding interview',
+  title: 'Memigo onboarding interview',
   minutes: '3–5',
   rules: ['One question at a time: four questions and one confirmation, about four minutes.'],
   branches: [],
   stages: [
     { id: 'you', title: 'Who you are', goal: 'Role and tools.', questions: ['Who are you at work?'] },
-    { id: 'summary', title: 'Confirm and save', goal: 'Save it.', instructions: ['Call loam_save_interview.'] },
+    { id: 'summary', title: 'Confirm and save', goal: 'Save it.', instructions: ['Call memigo_save_interview.'] },
   ],
 };
 
@@ -57,7 +57,7 @@ describe('the onboarding interview (version 5)', () => {
   const questions = stages.flatMap((s) => s.questions);
 
   it('is short: five minutes at most, four open questions and a confirmation, nothing by kind of role', () => {
-    expect(DEFAULT_INTERVIEW.version).toBe(5);
+    expect(DEFAULT_INTERVIEW.version).toBe(7);
     expect(DEFAULT_INTERVIEW.minutes).toBe('3–5');
     expect(DEFAULT_INTERVIEW.branches).toEqual([]);
     expect(stages.map((s) => s.id)).toEqual(['you', 'tasks', 'focus', 'voice', 'summary']);
@@ -104,7 +104,7 @@ describe('the onboarding interview (version 5)', () => {
   it('asks, once and optionally, for an example of a good result or the documents they work from', () => {
     expect(questions[2]).toMatch(/If you can, share an example of a good result or the documents you work from/);
     const instructions = stages[2]!.instructions.join(' ');
-    expect(instructions).toMatch(/After the final save, save a good example with loam_add_example/);
+    expect(instructions).toMatch(/After the final save, save a good example with memigo_add_example/);
     expect(instructions).toMatch(/Documents they only work from: note their names in the process inputs/);
     // no stage makes it a requirement
     expect(JSON.stringify(DEFAULT_INTERVIEW)).not.toMatch(/must (share|attach|upload)|required example/i);
@@ -145,7 +145,7 @@ describe('the onboarding interview (version 5)', () => {
   it('ends with a receipt: what was remembered, where it lives, and how to change or ask about it', () => {
     const summary = stages.at(-1)!.instructions;
     const receipt = summary.findIndex((s) => /what you remembered/.test(s));
-    expect(receipt).toBeGreaterThan(summary.findIndex((s) => /Call loam_save_interview/.test(s))); // after the save
+    expect(receipt).toBeGreaterThan(summary.findIndex((s) => /Call memigo_save_interview/.test(s))); // after the save
     expect(summary[receipt]).toMatch(/folder on their computer/);
     expect(summary[receipt]).toMatch(/"change X"/);
     expect(summary[receipt]).toMatch(/"what do you remember about me\?"/);
@@ -157,7 +157,7 @@ describe('the onboarding interview (version 5)', () => {
     expect(win).toBe(summary.findIndex((s) => /what you remembered/.test(s)) + 1); // straight after the receipt
     expect(summary[win]).toMatch(/the top process now/);
     expect(summary[win]).toMatch(/this week's real input \(never invent it\)/);
-    expect(summary[win]).toMatch(/Ask what to fix and remember each fix \(loam_record_correction\)/);
+    expect(summary[win]).toMatch(/Ask what to fix and remember each fix \(memigo_record_correction\)/);
   });
 
   it('keeps only work that repeats, in any rhythm, and asks how much of each step an agent can do', () => {
@@ -180,8 +180,8 @@ describe('the onboarding interview (version 5)', () => {
   });
 
   it('names only tools the server really has', () => {
-    const named = [...new Set(JSON.stringify(DEFAULT_INTERVIEW).match(/\bloam_[a-z_]+\b/g) ?? [])];
-    expect(named.sort()).toEqual(['loam_add_example', 'loam_record_correction', 'loam_save_interview']);
+    const named = [...new Set(JSON.stringify(DEFAULT_INTERVIEW).match(/\bmemigo_[a-z_]+\b/g) ?? [])];
+    expect(named.sort()).toEqual(['memigo_add_example', 'memigo_record_correction', 'memigo_save_interview']);
     for (const name of named) expect(manifestTools.has(name), `${name} is not in manifest.json`).toBe(true);
   });
 
@@ -225,7 +225,7 @@ describe('folders created before version 5', () => {
     expect(plan.changes).toHaveLength(1);
     expect(plan.changes[0]!.after).toBe(defaultInterviewJson());
     await applyPlan(store, plan);
-    expect(parseInterview(await store.readFile(FILE.interview)).version).toBe(5);
+    expect(parseInterview(await store.readFile(FILE.interview)).version).toBe(DEFAULT_INTERVIEW.version);
     const history = await store.listHistory();
     expect(history.some((h) => h.originalPath === FILE.interview)).toBe(true);
     // nothing to do the second time

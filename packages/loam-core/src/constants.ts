@@ -14,7 +14,7 @@ export const RUNS_PER_YEAR = { daily: 250, weekly: 50, monthly: 12 } as const;
 export const FREQUENCIES = ['daily', 'weekly', 'monthly', 'ad-hoc'] as const;
 export const AUTOMATIONS = ['ready', 'needs-access', 'manual-only'] as const;
 export const CAPABILITIES = ['read', 'write', 'network'] as const;
-/** `created`: written on the person's command (from a process or from scratch). `generated`: built by older versions of Loam for every process. `starter`: shipped with older versions. */
+/** `created`: written on the person's command (from a process or from scratch). `generated`: built by older versions of Memigo for every process. `starter`: shipped with older versions. */
 export const SKILL_SOURCES = ['starter', 'imported', 'generated', 'created'] as const;
 
 /** How much of one step an agent can do: `manual` (the person), `partial` (the agent helps), `auto` (the agent does it). */
@@ -73,15 +73,15 @@ export const FILE = {
 /**
  * Where agents that read files look for skills. `.claude/skills` is read by Claude Code (and VS Code Copilot, OpenCode);
  * `.agents/skills` is the shared convention read by Codex, Cursor, Gemini CLI, Copilot, Windsurf and others.
- * Loam keeps a copy in both.
+ * Memigo keeps a copy in both.
  */
 export const AGENT_SKILL_ROOTS = ['.claude/skills', '.agents/skills'] as const;
 
-/** Prefix of every folder Loam owns inside the agent skill folders. Other folders there belong to the user. */
+/** Prefix of every folder Memigo owns inside the agent skill folders. Other folders there belong to the user. */
 export const AGENT_SKILL_PREFIX = 'memigo-';
 
 /** Names used by bases made before the product was renamed. Only read: to recognise such a base and to move it (migrate.ts). */
-export const LEGACY = { dir: '.loam', history: '.loam/history', state: '.loam/state.json', skillPrefix: 'loam-' } as const;
+export const LEGACY = { dir: '.loam', history: '.loam/history', state: '.loam/state.json', skillPrefix: 'loam-', toolPrefix: 'loam_', name: 'Loam', repoUrl: 'https://github.com/YeremeyevTimofey/Loam' } as const;
 
 /** Folders the product manages itself, the old service folder included: agents never write there, and lint does not read them. */
 const MANAGED_DIRS = [DIR.service, LEGACY.dir, '.claude', '.agents'] as const;
@@ -95,7 +95,7 @@ export const NO_INVENTING =
   'Do not invent facts, names or numbers that are not in the knowledge base or in the user\'s message.';
 
 /** Where people open the app. Used in messages for people and agents. */
-export const APP_URL = 'https://loam-ai.pages.dev/app';
+export const APP_URL = 'https://memigo.org/app';
 
 /** The public repository: source, documentation and the place to report a problem. Checked against site.config.json by `npm run check:rules`. */
-export const REPO_URL = 'https://github.com/YeremeyevTimofey/Loam';
+export const REPO_URL = 'https://github.com/YeremeyevTimofey/Memigo';
