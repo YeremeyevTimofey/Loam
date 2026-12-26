@@ -137,6 +137,6 @@ From one full run in Codex and one with a separate Claude agent, on made-up data
 | Claim | Status | Evidence |
 |---|---|---|
 | A client saved as “Бета Фитнес (Beta Fitness)” inside the bold part is found by either spelling, with the endings of the language; other words in brackets are not taken for names | ✅ | `packages/loam-core/test/context.test` (“a name written with its Latin alias in brackets”). A short name (“Бета”) is found only if it was saved as an `aka` alias |
-| The agent is reminded not to promise anything for the person next to the process or skill it writes from | ✅ / 🟡 | `apps/mcp-server/test` (“the reminder not to promise for the user”): in `loam_get_process` and `loam_get_skill`, not written into the files. A reminder, not a guarantee |
-| A step the agent made up is saved ending “(guess)”, and confirming it keeps what the step already had | ✅ / 🟡 | `packages/loam-core/test/add-process.test`, `interview.test`. Whether a live agent adds the mark depends on the model |
+| The agent is reminded not to promise anything for the person next to the process or skill it writes from | ✅ / 🟡 | `apps/mcp-server/test` (“the reminder not to promise for the user”): in `loam_get_process` and `loam_get_skill`, not written into the files. A small check with Codex on made-up data: an invented next step or promise sat inside the client draft in 3 of 3 runs before and 0 of 3 after. A reminder, not a guarantee |
+| A step the agent made up is saved ending “(guess)”, and confirming it keeps what the step already had | ✅ / 🟡 | `packages/loam-core/test/add-process.test`, `interview.test`. In 2 of 2 Codex interviews every step the agent proposed itself was saved with the mark, and no described step was. Whether another model does the same is untested |
 
