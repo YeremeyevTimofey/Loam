@@ -23,6 +23,13 @@ export const STEP_AUTOS = ['manual', 'partial', 'auto'] as const;
 /** From this share of a process that can be automated, the agent offers (once, never on its own) to make a skill. */
 export const SKILL_OFFER_PERCENT = 90;
 
+/**
+ * Said next to the process or skill an agent is about to write from. Testing a real agent showed it turning the person's own
+ * deadline ("sent on Friday by 17:00") into a promise to the client ("you will get the next report on Friday").
+ */
+export const NO_PROMISES =
+  'If you write a message or report for the user: deadlines and checks here are their own working rules, not news for the reader. Do not promise or announce anything for them that they did not say. If a next step is needed and they gave none, suggest one below the draft, not inside it.';
+
 /** A process is `stable` after more than this many runs ... */
 export const STABLE_MIN_RUNS = 5;
 /** ... when none of its last this-many runs needed a correction. */
