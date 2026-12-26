@@ -70,7 +70,7 @@ const waitForSavedPath = (page: Page, text: string) =>
 const codeBlocks = (page: Page) => page.locator('pre[aria-label]').allInnerTexts();
 
 describe('Connect your agent works for more than Claude (the new positioning)', () => {
-  it('offers every agent, starting with Claude Desktop and its one-click download', async () => {
+  it('offers every agent, starting with Claude Desktop and its one-click download', { tags: ['critical'] }, async () => {
     const { context, page } = await freshApp();
     try {
       const names = await page.getByRole('radio').allInnerTexts();
@@ -251,7 +251,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
 });
 
 describe('the download link goes straight to the file, not to a GitHub page', () => {
-  it('our address answers with a redirect to the newest release file, and _redirects says the same', async () => {
+  it('our address answers with a redirect to the newest release file, and _redirects says the same', { tags: ['critical'] }, async () => {
     const res = await fetch(`${site.origin}${cfg.download.path}`, { redirect: 'manual' });
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBe(cfg.releaseDownloadUrl);
@@ -430,7 +430,7 @@ describe('agents other than Claude read the folder', () => {
 });
 
 describe('the instructions an agent follows to set Loam up', () => {
-  it('are served by the site as plain text, whole, with the real addresses, and are the same text as on GitHub', async () => {
+  it('are served by the site as plain text, whole, with the real addresses, and are the same text as on GitHub', { tags: ['critical'] }, async () => {
     const res = await fetch(cfg.llmsInstallUrl.replace(cfg.siteUrl, site.origin));
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toMatch(/^text\/(plain|markdown)/);

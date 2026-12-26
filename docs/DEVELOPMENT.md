@@ -25,7 +25,10 @@ The download address `/download/loam.mcpb` goes to GitHub Releases on the real s
 | `npm run demo:build` | Regenerates the derived files of the sample base and `summary.json` (a test fails if they drift) |
 | `npm run readme` | Regenerates `README.md` and `llms-install.md` from `docs/templates/*.tmpl` |
 | `npm run assets` · `npm run screenshots` | Brand files; landing and install images |
-| `npm run verify` | Everything above, in order |
+| `npm run verify` | Everything above, in order. About 2.5 minutes, most of it the browser tests |
+| `npm run verify:quick` | What a pull request runs: the same checks, with only the critical browser tests (Chromium). About 40 seconds |
+
+**Two levels of browser tests.** A test tagged `{ tags: ['critical'] }` covers a flow or a guarantee that must never break: the user's files, the safety scan, the network and CSP rules, the download and the npm package. Keep that list short (about 20). The rest (accessibility, Firefox and WebKit, phone layouts, offline, links) runs after a merge into `main` and on a manual run of the CI workflow, so a failure there shows up after the merge. Run `npm run verify` yourself before a pull request that changes layout, styles or the service worker.
 
 ## Where things are
 
@@ -55,4 +58,4 @@ scripts/                    demo data, assets, screenshots, rules audit, README 
 
 ## CI and deploys
 
-`.github/workflows/ci.yml` runs the full verify on every pull request. `deploy-web.yml` publishes `apps/web/dist` to Cloudflare Pages on every push to `main`. `release-mcpb.yml` publishes a release on a `v*` tag. See [PUBLISHING.md](PUBLISHING.md).
+`.github/workflows/ci.yml` runs the quick level on every pull request, on Linux, and the full one on every push to `main`, on macOS; *Run workflow* on the Actions tab runs the full one, on macOS, on any branch. On Linux the packed extension has no SQLite binary, so that one test is skipped there, and the tests of folder paths spelled with other capitals pass without checking anything: both are real only on macOS and Windows. `deploy-web.yml` publishes `apps/web/dist` to Cloudflare Pages on every push to `main`. `release-mcpb.yml` publishes a release on a `v*` tag. See [PUBLISHING.md](PUBLISHING.md).
