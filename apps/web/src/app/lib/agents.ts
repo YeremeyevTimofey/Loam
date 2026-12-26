@@ -148,7 +148,7 @@ export function connectFor(agent: AgentId, opts: { os: Os; npmPackage: string; f
             note: `“--scope user” makes Loam available in every project. ${firstRun}`,
           },
         ],
-        after: ['Skills are picked up from the .claude/skills folder in your Loam folder after you press “Sync to agents” in the Skills screen.'],
+        after: ['Skills are picked up from the .claude/skills folder in your Loam folder. Loam keeps it up to date by itself whenever a skill changes.'],
       };
 
     case 'cursor': {
@@ -164,7 +164,7 @@ export function connectFor(agent: AgentId, opts: { os: Os; npmPackage: string; f
           },
           { kind: 'file', title: 'Or add it by hand', file: homeFile(os, '~/.cursor/mcp.json', '%USERPROFILE%\\.cursor\\mcp.json'), language: 'json', text: json(mcpServers), note: `If the file already has other servers, add only the “${SERVER_NAME}” entry inside “mcpServers”. ${firstRun}` },
         ],
-        after: ['Cursor reads AGENTS.md from your folder by itself, and skills from .agents/skills after “Sync to agents”.'],
+        after: ['Cursor reads AGENTS.md from your folder by itself, and skills from .agents/skills, which Loam keeps up to date by itself.'],
       };
     }
 
@@ -175,7 +175,7 @@ export function connectFor(agent: AgentId, opts: { os: Os; npmPackage: string; f
           { kind: 'command', title: 'Run this in your terminal', language: 'bash', text: `codex mcp add ${SERVER_NAME} -- ${shellLine}`, note: firstRun },
           { kind: 'file', title: 'Or add it to Codex’s config', file: homeFile(os, '~/.codex/config.toml', '%USERPROFILE%\\.codex\\config.toml'), language: 'toml', text: toml, note: 'The 60 seconds give the first start time to download the server.' },
         ],
-        after: ['Codex reads AGENTS.md from your folder by itself, and skills from .agents/skills after “Sync to agents”.'],
+        after: ['Codex reads AGENTS.md from your folder by itself, and skills from .agents/skills, which Loam keeps up to date by itself.'],
       };
     }
 
@@ -189,7 +189,7 @@ export function connectFor(agent: AgentId, opts: { os: Os; npmPackage: string; f
           { kind: 'command', title: 'Or run this in your terminal', language: 'bash', text: cli, note: firstRun },
           { kind: 'file', title: 'Or add it to a project’s .vscode/mcp.json', file: '.vscode/mcp.json', language: 'json', text: json({ servers: { [SERVER_NAME]: { type: 'stdio', ...server } } }) },
         ],
-        after: ['Copilot reads AGENTS.md from your folder when it is the workspace, and skills from .agents/skills after “Sync to agents”.'],
+        after: ['Copilot reads AGENTS.md from your folder when it is the workspace, and skills from .agents/skills, which Loam keeps up to date by itself.'],
       };
     }
 
@@ -205,7 +205,7 @@ export function connectFor(agent: AgentId, opts: { os: Os; npmPackage: string; f
             note: `If the file already has other servers, add only the “${SERVER_NAME}” entry inside “mcpServers”. ${firstRun}`,
           },
         ],
-        after: ['Gemini CLI reads GEMINI.md from your folder, which points to AGENTS.md, and skills from .agents/skills after “Sync to agents”.'],
+        after: ['Gemini CLI reads GEMINI.md from your folder, which points to AGENTS.md, and skills from .agents/skills, which Loam keeps up to date by itself.'],
       };
 
     case 'windsurf':
@@ -220,7 +220,7 @@ export function connectFor(agent: AgentId, opts: { os: Os; npmPackage: string; f
             note: `Open it from Windsurf’s MCP settings if the path differs in your version. ${firstRun}`,
           },
         ],
-        after: ['Windsurf reads AGENTS.md from your folder when it is the workspace, and skills from .agents/skills after “Sync to agents”.'],
+        after: ['Windsurf reads AGENTS.md from your folder when it is the workspace, and skills from .agents/skills, which Loam keeps up to date by itself.'],
       };
 
     case 'other':

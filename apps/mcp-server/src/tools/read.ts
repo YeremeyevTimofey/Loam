@@ -2,12 +2,17 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   AUTOMATION_LABEL,
   APP_URL,
+  CONTEXT_KINDS,
+  contextDigest,
   FREQUENCY_LABEL,
   LoamError,
+  loadContext,
   loadKb,
   isKnowledgeBase,
   normalizeRelPath,
   parseSkill,
+  roughTokens,
+  selectContext,
   skillStatus,
   wrapImported,
   type KbSnapshot,
@@ -29,10 +34,12 @@ const hoursText = (h: number | null) => (h === null ? 'hours/year unknown' : `~$
 export function processLine(p: ProcessInfo): string {
   const f = p.fm;
   const state = [`${f.runs} run${f.runs === 1 ? '' : 's'}`, `${f.corrections} correction${f.corrections === 1 ? '' : 's'}`, ...(p.stable ? ['stable'] : [])].join(', ');
-  return `- ${p.slug}: ${f.title} | ${FREQUENCY_LABEL[f.frequency].toLowerCase()}, ${f.minutes_per_run} min, ${hoursText(p.hours)} | ${AUTOMATION_LABEL[f.automation].toLowerCase()} | ${state}`;
+  const shape = [`${p.steps.length} step${p.steps.length === 1 ? '' : 's'}`, p.percent !== null ? `${p.percent}% automatable` : AUTOMATION_LABEL[f.automation].toLowerCase()].join(', ');
+  const skill = p.linkedSkills.length ? ` | skill: ${p.linkedSkills.join(', ')}` : p.suggestions.some((x) => x.scope === 'process') ? ' | a skill would pay off' : '';
+  return `- ${p.slug}: ${f.title} | ${FREQUENCY_LABEL[f.frequency].toLowerCase()}, ${f.minutes_per_run} min, ${hoursText(p.hours)} | ${shape} | ${state}${skill}`;
 }
 
-export function overviewText(label: string, snap: KbSnapshot): string {
+export function overviewText(label: string, snap: KbSnapshot, contextLine: string | null = null): string {
   const lines: string[] = [`Loam knowledge base "${label}".`];
   const p = snap.profile;
   if (p && !p.empty) {
@@ -40,18 +47,18 @@ export function overviewText(label: string, snap: KbSnapshot): string {
     lines.push(`Owner: ${who || 'not set'}${p.fm.industry ? ` (${p.fm.industry})` : ''}.`);
     if (p.fm.tools.length) lines.push(`Tools: ${p.fm.tools.join(', ')}.`);
   } else lines.push('Owner: profile not filled in yet.');
+  if (contextLine) lines.push(contextLine);
   const status = snap.state?.interview.status ?? 'not_started';
   lines.push(`Onboarding interview: ${status.replace('_', ' ')}.`);
   if (status === 'not_started') lines.push('If the user wants to start, they say "Run my Loam onboarding interview": call loam_get_interview_script.');
   if (snap.processes.length) {
-    lines.push('', 'Processes (ready to automate first, then by hours per year):');
+    lines.push('', 'Processes (most automatable first, then by hours per year):');
     for (const proc of snap.processes.slice(0, 12)) lines.push(processLine(proc));
     if (snap.processes.length > 12) lines.push(`… and ${snap.processes.length - 12} more. Use loam_search.`);
   } else lines.push('', 'No processes yet.');
-  const library = snap.skills.filter((s) => s.kind === 'library');
-  const imported = library.filter((s) => s.fm.source === 'imported').length;
-  lines.push('', `Skills: ${library.length} in the library${imported ? ` (${imported} imported)` : ''} and ${snap.skills.length - library.length} built from processes. Call loam_list_skills before any task.`);
-  lines.push('Read order: loam_list_skills → loam_get_skill / loam_get_process → profile.md only if needed. Never read the whole folder.');
+  const imported = snap.skills.filter((s) => s.fm.source === 'imported').length;
+  lines.push('', `Skills: ${snap.skills.length}${imported ? ` (${imported} imported)` : ''}. A process gets a skill only when the user asks. Call loam_find_skill with the task before any task.`);
+  lines.push('Read order: loam_find_skill → loam_get_skill / loam_get_process → profile.md only if needed. Never read the whole folder.');
   return lines.join('\n');
 }
 
@@ -60,12 +67,41 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
     name: 'loam_overview',
     title: 'Overview of the knowledge base',
     description:
-      "Start here. Returns a compact picture of the user's knowledge base: who they are, their processes with frequency, minutes and hours per year, run and correction counts, and how many skills exist. Under 500 tokens.",
+      "Start here. Returns a compact picture of the user's knowledge base: who they are, their processes with frequency, minutes, hours per year, steps and how much an agent can do, run and correction counts, and how many skills exist. Under 500 tokens.",
     input: {},
     kind: 'read',
     handler: async (_args, ready) => {
       await requireBase(ready);
-      return overviewText(ready.store.label, await loadKb(ready.store, ready.today()));
+      return overviewText(ready.store.label, await loadKb(ready.store, ready.today()), contextDigest(await loadContext(ready.store)));
+    },
+  });
+
+  defineTool(server, ctx, {
+    name: 'loam_get_context',
+    title: 'Get what the base knows about people, clients, goals and metrics',
+    description:
+      'Call this when a task names a person, client, project, system or term, or depends on the user\'s goals or metrics. Pass the task text (or just the names): it returns only the matching entries from people, clients/projects/systems, goals, metrics and the glossary, which costs far less than reading those files. Add kinds to also get every goal or metric, for example when the task is about priorities. A name that is not returned was never recorded: say so, do not guess.',
+    input: {
+      text: z.string().default('').describe('The request, or just the names to look up'),
+      kinds: z.array(z.enum(CONTEXT_KINDS)).default([]).describe('Also return every entry of these kinds, e.g. ["goals","metrics"]'),
+      max_tokens: z.number().int().min(100).max(3000).default(800).describe('Upper limit for the answer'),
+    },
+    kind: 'read',
+    handler: async ({ text, kinds, max_tokens }, ready) => {
+      await requireBase(ready);
+      const loaded = await loadContext(ready.store);
+      if (loaded.entries.length === 0) {
+        return 'Nothing is saved about people, clients, goals or metrics yet. They are saved by the onboarding interview, or when the user asks you to remember one (loam_upsert_context). Do not guess.';
+      }
+      if (!text.trim() && kinds.length === 0) {
+        return `${contextDigest(loaded) ?? ''}\nPass the task text, or kinds, to get entries.`.trim();
+      }
+      const answer = selectContext(loaded, { text, kinds, maxTokens: max_tokens });
+      if (answer.returned === 0) {
+        return `No entry matches this text. A person, client or term that is not returned was never recorded: say so instead of guessing, and offer to remember it (loam_upsert_context) if the user tells you about it.\n${contextDigest(loaded) ?? ''}`.trim();
+      }
+      const more = answer.left > 0 ? `\n\n${answer.left} more matching entr${answer.left === 1 ? 'y was' : 'ies were'} left out to stay under ${max_tokens} tokens. Name fewer things or raise max_tokens.` : '';
+      return `${answer.returned} entr${answer.returned === 1 ? 'y' : 'ies'}, about ${roughTokens(answer.text)} tokens. This is what the user wrote down; do not add to it.\n\n${answer.text}${more}`;
     },
   });
 
@@ -73,7 +109,7 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
     name: 'loam_get_process',
     title: 'Get a process',
     description:
-      "Everything needed to work on one process: its description, the path of its newest good example (read the example only when you are producing that deliverable), and its corrections, which override everything else. Use the slug from loam_overview.",
+      "Everything needed to work on one process: its description and pipeline of steps (with how much of each an agent can do), the path of its newest good example (read the example only when you are producing that deliverable), its corrections, which override everything else, and the skills that cover it. Use the slug from loam_overview or loam_find_skill.",
     input: { slug: z.string().describe('Process folder name, e.g. weekly-client-report') },
     kind: 'read',
     handler: async ({ slug }, ready) => {
@@ -98,8 +134,11 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
         '## Corrections (they override everything else)',
         proc.corrections.length ? corrections.trim() : 'No corrections yet.',
         '',
-        '## Skill',
-        proc.hasSkill ? `processes/${slug}/SKILL.md: call loam_get_skill with name "${slug}".${proc.skillStale ? ' It is out of date: call loam_generate_skill first if the user asks for a rebuild.' : ''}` : 'No skill yet: call loam_generate_skill.',
+        '## Skills',
+        proc.linkedSkills.length || proc.hasSkill
+          ? `${[...proc.linkedSkills, ...(proc.hasSkill && !proc.linkedSkills.includes(slug) ? [slug] : [])].map((n) => `"${n}"`).join(', ')}: call loam_get_skill with the name.`
+          : 'No skill. Make one only if the user asks (loam_create_skill).',
+        ...proc.suggestions.map((x) => `- ${x.scope === 'process' ? 'Whole process' : `Step ${x.step}`}: ${x.text} Offer a skill once, in one sentence, and only if it fits what the user is doing.`),
       ].join('\n');
     },
   });

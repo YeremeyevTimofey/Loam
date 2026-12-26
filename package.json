@@ -1,6 +1,6 @@
 {
   "name": "loam",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Loam — work context for AI agents",
   "license": "MIT",
@@ -38,13 +38,13 @@
     "readme": "node scripts/readme.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.13.0",
-    "@types/node": "^22.19.0",
+    "@axe-core/playwright": "^4.14.1",
+    "@types/node": "^26.6.11",
     "ajv": "^8.20.0",
-    "playwright": "^1.64.0",
+    "playwright": "^1.65.2",
     "smol-toml": "^1.9.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   }
 }

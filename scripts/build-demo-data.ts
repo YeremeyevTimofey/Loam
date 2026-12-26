@@ -11,6 +11,4 @@ for (const [rel, content] of base) {
   writeFileSync(path.join(KB_DIR, rel), content);
 }
 writeFileSync(SUMMARY_FILE, `${JSON.stringify(await buildDemoSummary(base), null, 2)}\n`);
-const report = JSON.parse(base.get('.loam/lint-report.json') ?? '{}');
 console.log(`Demo base rebuilt: ${base.size} files.`);
-console.log(`Health: ${report.findings?.length} findings; context ${report.savings?.beforeTokens} → ${report.savings?.afterTokens} tokens (${report.savings?.percent}% less).`);

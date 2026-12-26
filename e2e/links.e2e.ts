@@ -57,7 +57,6 @@ describe('the website points to the repository and its files', () => {
         ['Install guide', '/install'],
         ['Report a problem', cfg.issuesUrl],
         ['Licence', cfg.fileUrl('LICENSE')],
-        [cfg.contactEmail, `mailto:${cfg.contactEmail}`],
       ]);
       for (const l of links) expectRealRepoLink(l.href);
       expect(foreign.every((u) => u.includes('plausible.io'))).toBe(true); // the analytics script is the only thing the page reaches for
@@ -129,7 +128,6 @@ describe('the app points to the repository too', () => {
         ['', null],
         ['&process=weekly-client-report', null],
         ['&screen=skills', cfg.fileUrl('docs/ARCHITECTURE.md#skills-and-the-security-model')],
-        ['&screen=health', cfg.fileUrl('docs/ARCHITECTURE.md#context-lint')],
       ] as const) {
         await page.goto(`${site.origin}/app?demo=1${query}`, { waitUntil: 'networkidle' });
         await page.locator('h1').first().waitFor();

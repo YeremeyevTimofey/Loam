@@ -9,7 +9,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rel = (p) => path.relative(root, p).split(path.sep).join('/');
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {
-    if (['node_modules', 'dist', '.vite', 'coverage'].includes(name)) return [];
+    // `.claude` holds other sessions' working copies of the repository, and `private` the maintainer's own notes (ignored by
+    // git): neither is part of the repository
+    if (['node_modules', 'dist', '.vite', 'coverage', '.claude', 'private'].includes(name)) return [];
     const full = path.join(dir, name);
     return statSync(full).isDirectory() ? walk(full) : [full];
   });
@@ -33,7 +35,7 @@ const scan = (files, test) => files.flatMap((f) => {
 const grep = (code, re) => [...code.matchAll(re)].map((m) => m[0].slice(0, 80));
 
 const under = (dir, exts) => (existsSync(path.join(root, dir)) ? walk(path.join(root, dir)).filter((f) => exts.some((e) => f.endsWith(e))) : []);
-const webSrc = under('apps/web/src', ['.ts', '.tsx', '.css']).filter((f) => !/demo-data|starter-skills/.test(f));
+const webSrc = under('apps/web/src', ['.ts', '.tsx', '.css']).filter((f) => !/demo-data/.test(f));
 const appCode = under('apps/web/src/app', ['.ts', '.tsx']);
 const coreCode = under('packages/loam-core/src', ['.ts']);
 const serverCode = under('apps/mcp-server/src', ['.ts']);
@@ -49,6 +51,14 @@ rule('no hard-coded colours outside tokens.css', '6', scan(
 rule('File System Access API only inside store/', '4', scan(
   appCode.filter((f) => !rel(f).startsWith('apps/web/src/app/store/')),
   (code) => grep(stripComments(code), /showDirectoryPicker|FileSystemDirectoryHandle|FileSystemFileHandle|getDirectoryHandle|getFileHandle|createWritable|requestPermission|queryPermission/g),
+));
+
+// --- texts must not point at a button, screen or tool that no longer exists (found by testing real agents: the connect screen still
+// told people to press "Sync to agents" and an error named a removed tool). Tests and the changelog-like docs may mention history.
+const REMOVED = /Sync to agents|View audit log|Rebuild skill|Check health|Health screen|Overview screen|loam_generate_skill|loam_list_skills|loam_set_skill_review/g;
+rule('no text names a button, screen or tool that was removed', '0.2.0', scan(
+  [...allProductCode, ...['index.html', 'install.html'].map((f) => path.join(root, 'apps/web', f)), ...under('docs/templates', ['.tmpl']), path.join(root, 'apps/mcp-server/manifest.json')],
+  (code) => grep(code, REMOVED),
 ));
 
 // --- §15 / acceptance 28: no outgoing network calls anywhere in the product
@@ -168,7 +178,7 @@ rule('writes outside the base are impossible: NodeStore checks real paths', '§7
 
 // --- addresses live in site.config.json only
 const ADDRESS_FILES = [
-  ...under('apps/web/src', ['.ts', '.tsx']).filter((f) => !/demo-data|starter-skills/.test(f)),
+  ...under('apps/web/src', ['.ts', '.tsx']).filter((f) => !/demo-data/.test(f)),
   ...under('apps/mcp-server/src', ['.ts']),
   ...under('apps/mcp-server/scripts', ['.mjs']),
   ...under('packages/loam-core/src', ['.ts']).filter((f) => !f.endsWith('constants.ts')),

@@ -1,5 +1,5 @@
 import { planUpdateProfile, type ProfileInfo } from '@loam/core';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../context';
 import { Button } from './ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
@@ -17,7 +17,7 @@ export function ProfileEditDialog({ profile, open, onOpenChange }: { profile: Pr
   const fm = profile?.fm;
   const [form, setForm] = useState({ name: '', role: '', company: '', industry: '', tools: '', context: '', style: '', quality: '' });
 
-  const reset = () =>
+  const fill = () =>
     setForm({
       name: fm?.name ?? '',
       role: fm?.role ?? '',
@@ -28,6 +28,12 @@ export function ProfileEditDialog({ profile, open, onOpenChange }: { profile: Pr
       style: sectionOf(profile?.body ?? '', 'Style and tone'),
       quality: sectionOf(profile?.body ?? '', 'What good work looks like'),
     });
+  // The parent opens this dialog, so the dialog never asks to open itself: fill the form whenever it opens, from what the file says now.
+  useEffect(() => {
+    if (open) fill();
+    // Only when it opens: the page refreshes by itself when you come back to it, and that must not wipe what you are typing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) => setForm((f) => ({ ...f, [key]: e.target.value }));
 
   const save = async () => {
@@ -43,10 +49,7 @@ export function ProfileEditDialog({ profile, open, onOpenChange }: { profile: Pr
   return (
     <Dialog
       open={open}
-      onOpenChange={(o) => {
-        if (o) reset();
-        onOpenChange(o);
-      }}
+      onOpenChange={onOpenChange}
     >
       <DialogContent>
         <DialogHeader>

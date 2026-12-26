@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Loam — work context for AI agents</title>
-    <meta name="description" content="Answer four short questions about your work. Get a knowledge base on your own computer that your AI agent, Claude, Cursor, Codex, Gemini or any other, can actually use." />
+    <meta name="description" content="Answer four short questions about your work. Get a knowledge base on your own computer that your AI agent (Claude, Cursor, Codex, Gemini CLI or any other) can actually use." />
     <meta name="theme-color" content="#fafaf9" />
     <link rel="canonical" href="{{siteUrl}}/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -43,7 +43,7 @@
             <a id="cta-folder" href="/app" class="plausible-event-name=Hero+Folder inline-flex h-11 items-center justify-center rounded-md border border-line bg-surface px-5 font-medium leading-none text-ink no-underline transition-[border-color,translate] duration-150 ease-calm hover:border-soil hover:no-underline active:translate-y-px aria-disabled:pointer-events-none aria-disabled:opacity-50">Start with my folder</a>
           </div>
           <p id="cta-note" class="t-secondary mt-3" hidden>Works in Chrome or Edge</p>
-          <p class="t-secondary mt-4">Chrome or Edge for folder access · Works with Claude, Cursor, Codex, Gemini, VS Code and any MCP-capable agent · Nothing leaves your computer</p>
+          <p class="t-secondary mt-4">Chrome or Edge for folder access · Made for AI agents that run MCP servers, such as Claude, Cursor, Codex, Gemini CLI and VS Code · Nothing leaves your computer</p>
         </div>
       </section>
 
@@ -51,21 +51,20 @@
       <section class="gutter pb-14 md:pb-24" aria-labelledby="problem-h">
         <div class="column">
           <h2 id="problem-h" class="t-h2 mb-8">Most people have the tool and don’t get the result</h2>
-          <dl class="space-y-6">
-            <div class="flex items-baseline gap-5 border-t border-line pt-5">
-              <dt class="w-28 shrink-0 text-4xl font-semibold tracking-[-0.035em] text-ink tabular-nums md:w-36 md:text-5xl">85%</dt>
-              <dd>of employees have access to AI tools.</dd>
-            </div>
-            <div class="flex items-baseline gap-5 border-t border-line pt-5">
-              <dt class="w-28 shrink-0 text-4xl font-semibold tracking-[-0.035em] text-ink tabular-nums md:w-36 md:text-5xl">25%</dt>
-              <dd>use them regularly, pasting the same background into every prompt and getting generic answers back.</dd>
-            </div>
-            <div class="flex items-baseline gap-5 border-t border-line pt-5">
-              <dt class="w-28 shrink-0 text-4xl font-semibold tracking-[-0.035em] text-ink tabular-nums md:w-36 md:text-5xl">1 in 3</dt>
-              <dd>can say what good use of AI looks like in their own job.</dd>
-            </div>
-          </dl>
-          <p class="t-secondary mt-6">Industry figures, 2026.</p>
+          <ul class="space-y-6">
+            <li class="border-t border-line pt-5">
+              <p class="font-medium">Every chat starts from zero.</p>
+              <p class="t-secondary">You paste the same background into every prompt and get generic answers back.</p>
+            </li>
+            <li class="border-t border-line pt-5">
+              <p class="font-medium">Nobody wrote down how you work.</p>
+              <p class="t-secondary">The people, the clients, the steps and what a good result looks like are in your head, so an agent can only guess.</p>
+            </li>
+            <li class="border-t border-line pt-5">
+              <p class="font-medium">Corrections are forgotten.</p>
+              <p class="t-secondary">You fix the same things again and again, because nothing keeps what you told it last time.</p>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -80,19 +79,19 @@
               <p class="t-secondary">Your own AI agent asks four short questions about your work, one at a time. It takes about four minutes.</p>
             </li>
             <li class="min-w-0">
-              <img src="/shots/step-2-processes.png" width="1200" height="800" alt="Loam’s overview with five processes and the hours each takes per year" class="mb-4 h-auto w-full rounded-lg border border-line" loading="lazy" decoding="async" />
-              <h3 class="t-h3 mb-1">2. See what to automate</h3>
-              <p class="t-secondary">Your recurring work is mapped, with the hours it takes per year and what is worth handing over first.</p>
+              <img src="/shots/step-2-processes.png" width="1200" height="800" alt="Loam’s profile: a map of the people, clients and goals around you, and your regular work as pipelines of steps" class="mb-4 h-auto w-full rounded-lg border border-line" loading="lazy" decoding="async" />
+              <h3 class="t-h3 mb-1">2. See your work as a map</h3>
+              <p class="t-secondary">The people, clients and goals around you, and your regular work as steps, with the hours it takes per year and how much of it an agent can do.</p>
             </li>
             <li class="min-w-0">
-              <img src="/shots/step-3-folder.png" width="1200" height="800" alt="The knowledge base as plain files in a folder on your computer" class="mb-4 h-auto w-full rounded-lg border border-line" loading="lazy" decoding="async" />
+              <img src="/shots/step-3-folder.png" width="1200" height="800" alt="A drawn listing of the plain files in a folder on your computer: profile, context, a process with its corrections and examples, a skill" class="mb-4 h-auto w-full rounded-lg border border-line" loading="lazy" decoding="async" />
               <h3 class="t-h3 mb-1">3. Get files you own</h3>
-              <p class="t-secondary">Everything lands in a folder on your disk, with your examples and corrections kept next to each process.</p>
+              <p class="t-secondary">Everything lands in a folder on your disk, with your examples and corrections kept next to each process. Your agent adds to it as you work.</p>
             </li>
             <li class="min-w-0">
               <img src="/shots/step-4-connect.png" width="1200" height="800" alt="Connecting the folder to your agent in three steps" class="mb-4 h-auto w-full rounded-lg border border-line" loading="lazy" decoding="async" />
               <h3 class="t-h3 mb-1">4. Connect your agent</h3>
-              <p class="t-secondary">One click for Claude Desktop; for Cursor, Codex, VS Code or Gemini, send your agent one message and it sets Loam up for you. Then ask for your weekly report in a single sentence.</p>
+              <p class="t-secondary">One click for Claude Desktop; for Cursor, Codex, VS Code or Gemini CLI, send your agent one message and it sets Loam up for you. Then ask for your weekly report in a single sentence.</p>
             </li>
           </ol>
         </div>
@@ -111,12 +110,12 @@
               <p class="t-secondary">Plain files on your computer. Read them, back them up, move them. No account, no lock-in.</p>
             </li>
             <li class="rounded-lg border border-line bg-surface p-4 md:p-6">
-              <h3 class="t-h3 mb-2">Works with the agent you already use</h3>
-              <p class="t-secondary">Claude, Cursor, Codex, VS Code (Copilot), Gemini CLI, Windsurf and any agent that can run a local MCP server. Your skills are copied where each of them looks. <a href="/install">See the setup for each</a>. Only have a chat in a browser, such as ChatGPT or Gemini? <strong>Copy for any chat</strong> turns a process into text you paste there.</p>
+              <h3 class="t-h3 mb-2">Made for the agent you already use</h3>
+              <p class="t-secondary">Setup guides for Claude, Cursor, Codex, VS Code (Copilot), Gemini CLI, Windsurf and any agent that can run a local MCP server. Your skills are copied where those agents look. <a href="/install">See the setup for each</a>. Only have a chat in a browser, such as ChatGPT or Gemini? <strong>Copy for any chat</strong> turns a process into text you paste there.</p>
             </li>
             <li class="rounded-lg border border-line bg-surface p-4 md:p-6">
-              <h3 class="t-h3 mb-2">{{typicalPercent}}% less context per task</h3>
-              <p class="t-secondary">Less to read means faster, cheaper and more accurate answers. In our sample knowledge base, clean-up cuts a typical task from {{typicalBefore}} to {{typicalAfter}} tokens.</p>
+              <h3 class="t-h3 mb-2">Skills that go with you</h3>
+              <p class="t-secondary">When most of a process can be automated, your agent suggests a skill, once. You decide. A skill downloads as a standard SKILL.md folder and imports back the same way, so you can take it to another agent that reads skills.</p>
             </li>
           </ul>
         </div>
@@ -127,7 +126,7 @@
         <div class="column">
           <h2 id="privacy-h" class="t-h2 mb-5">Private by design, safe by default</h2>
           <p class="mb-4">Your data never leaves your computer. There is no server, no account and no sign-up: the app is a web page that reads and writes the folder you choose, and nothing else. The code is open, so you can check that.</p>
-          <p class="mb-4">Skills from other people are checked before they are added. Anything that deletes files, uses the internet, sends your data out, asks for passwords or tries to change how your AI behaves is refused, with no way to override it. Imported instructions can never write to your folder and can never reach the network.</p>
+          <p class="mb-4">Skills from other people are scanned before they are added. The scan points out anything that deletes files, sends your data out, asks for passwords or tries to change how your AI behaves, and you decide. Whatever an imported skill says, it can never write to your folder and can never reach the network.</p>
           <ul class="flex flex-wrap gap-x-5 gap-y-1" aria-label="Check it yourself">
             <li><a href="{{githubUrl}}" class="inline-flex min-h-11 items-center">Read the code on GitHub</a></li>
             <li><a href="{{file:docs/ARCHITECTURE.md#privacy-each-claim-and-how-it-is-checked}}" class="inline-flex min-h-11 items-center">How each promise is checked</a></li>
@@ -156,7 +155,6 @@
           <a href="/install" class="inline-flex h-11 items-center">Install guide</a>
           <a href="{{issuesUrl}}" class="inline-flex h-11 items-center">Report a problem</a>
           <a href="{{file:LICENSE}}" class="inline-flex h-11 items-center">Licence</a>
-          <a href="mailto:{{contactEmail}}" class="inline-flex h-11 items-center">{{contactEmail}}</a>
         </nav>
       </div>
     </footer>

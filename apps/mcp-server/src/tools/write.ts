@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { isKnowledgeBase, planAddExample, planGenerateProcessSkill, planLogRun, planRecordCorrection, planScaffold, planUpsertNote } from '@loam/core';
+import { AddProcessInput, ContextUpsertInput, FREQUENCY_LABEL, isKnowledgeBase, planAddExample, planAddProcess, planLogRun, planRecordCorrection, planScaffold, planUpsertContext, planUpsertNote } from '@loam/core';
 import { z } from 'zod';
 import type { Ctx } from '../context';
 import { commit, defineTool, renderDiff } from './define';
@@ -60,6 +60,49 @@ export function registerWriteTools(server: McpServer, ctx: Ctx): void {
   });
 
   defineTool(server, ctx, {
+    name: 'loam_upsert_context',
+    title: 'Remember a person, client, goal, metric or term',
+    description:
+      'Adds, updates or removes ONE entry (a line) about a person, a client, project or system, a goal, a metric or a term, ONLY when the user explicitly asks you to remember or change it. Entries are found by name, every other line stays as it was, and the diff is returned. Keep an entry to one or two sentences (up to 60 words); label is what it is to the user ("colleague, creative lead", "client", "goal, by 2026-12-31"); aliases are other names it is called by.',
+    input: { ...ContextUpsertInput.shape, reason: z.string().optional().describe('One short sentence: why this change') },
+    kind: 'write',
+    handler: async ({ reason, ...entry }, ready) => {
+      await requireBase(ready);
+      const result = await planUpsertContext(ready.store, entry, reason);
+      if (result.action === 'missing') return `There is no entry called "${entry.name}" in ${result.file}, so nothing was removed.`;
+      if (result.action === 'unchanged') return `${result.file} already has this entry exactly as given. Nothing to change.`;
+      await commit(ready, result.plan);
+      const verb = { added: 'Added', updated: 'Updated', removed: 'Removed' }[result.action];
+      return `${verb} "${entry.name}" in ${result.file} (${result.fileWords} of ${result.budget} words).\n${result.plan.notes.map((n) => `Note: ${n}\n`).join('')}\n${renderDiff(result.plan)}\n\nShow this diff to the user and say which file changed.`;
+    },
+  });
+
+  defineTool(server, ctx, {
+    name: 'loam_add_process',
+    title: 'Save a recurring task as a process',
+    description:
+      'Saves or updates ONE recurring piece of the user\'s work as a process, a pipeline of steps. You keep processes yourself, without being asked, when the work has happened at least twice (or the user calls it regular, in any rhythm), breaks into steps you can list, and an agent can do part or all of it. Ask how often and how many minutes one run takes; never invent steps or numbers. Say per step how much an agent can do (manual, partial, auto) and estimate automation_percent for the whole. Call it again with the same title to change the process as the work changes: what you leave out is kept, with its runs, corrections, examples and skills. It makes no skill. After saving, say in one line what you saved. Keep guesses and notes to yourself out of the text.',
+    input: AddProcessInput.shape,
+    kind: 'write',
+    handler: async (args, ready) => {
+      await requireBase(ready);
+      const { plan, saved } = await planAddProcess(ready.store, args, ready.today());
+      await commit(ready, plan);
+      const processFile = plan.changes.filter((c) => c.path === `processes/${saved.slug}/process.md`);
+      const hours = saved.hours === null ? 'hours per year unknown' : `~${saved.hours} h/year`;
+      const share = saved.percent === null ? '' : `, ${saved.percent}% automatable`;
+      return [
+        `${saved.created ? 'Saved a new' : 'Updated the'} process "${saved.title}" (${FREQUENCY_LABEL[args.frequency].toLowerCase()}, ${args.minutes_per_run} min, ${hours}, ${saved.steps} step${saved.steps === 1 ? '' : 's'}${share}). It shows in the app, in the profile, after Refresh. No skill was made.`,
+        ...plan.notes.map((n) => `Note: ${n}`),
+        '',
+        renderDiff({ ...plan, changes: processFile }),
+        '',
+        'Tell the user what you saved in one line. If a real finished result exists, offer to save it as an example (loam_add_example).',
+      ].join('\n');
+    },
+  });
+
+  defineTool(server, ctx, {
     name: 'loam_record_correction',
     title: 'Remember a correction',
     description:
@@ -96,21 +139,6 @@ export function registerWriteTools(server: McpServer, ctx: Ctx): void {
       const { plan, path } = await planAddExample(ready.store, { slug, content, kind, today: ready.today() });
       await commit(ready, plan);
       return `Saved the ${kind} example as ${path}. ${plan.notes.join(' ')}`;
-    },
-  });
-
-  defineTool(server, ctx, {
-    name: 'loam_generate_skill',
-    title: 'Rebuild a process skill',
-    description:
-      'Rebuilds processes/<slug>/SKILL.md from the process description, its examples and all its corrections (newest rules first). Deterministic: no model is involved. Suggested after every third correction.',
-    input: { slug: z.string().describe('Process folder name') },
-    kind: 'write',
-    handler: async ({ slug }, ready) => {
-      await requireBase(ready);
-      const plan = await planGenerateProcessSkill(ready.store, slug, ready.today());
-      await commit(ready, plan);
-      return plan.changes.length ? `Rebuilt the skill for "${slug}".\n\n${renderDiff(plan)}` : `The skill for "${slug}" is already up to date.`;
     },
   });
 

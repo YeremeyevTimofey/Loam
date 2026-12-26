@@ -5,7 +5,6 @@ import {
   FREQUENCY_LABEL,
   planAddExample,
   planUpdateProcessMeta,
-  walk,
   type ProcessInfo,
 } from '@loam/core';
 import { useEffect, useState } from 'react';
@@ -103,14 +102,16 @@ export function AddExampleDialog({ proc, open, onOpenChange }: { proc: ProcessIn
 /** Frequency, minutes, automation and runs per year: the numbers behind the hours estimate. */
 export function EditDetailsDialog({ proc, open, onOpenChange }: { proc: ProcessInfo; open: boolean; onOpenChange: (o: boolean) => void }) {
   const { store, today, propose } = useApp();
-  const [form, setForm] = useState({ title: '', frequency: 'weekly' as ProcessInfo['fm']['frequency'], minutes: '', automation: 'ready' as ProcessInfo['fm']['automation'], perYear: '' });
+  const [form, setForm] = useState({ title: '', frequency: 'weekly' as ProcessInfo['fm']['frequency'], minutes: '', automation: 'ready' as ProcessInfo['fm']['automation'], perYear: '', percent: '' });
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
     setError(null);
-    setForm({ title: proc.fm.title, frequency: proc.fm.frequency, minutes: String(proc.fm.minutes_per_run), automation: proc.fm.automation, perYear: proc.fm.runs_per_year === undefined ? '' : String(proc.fm.runs_per_year) });
-  }, [open, proc]);
+    setForm({ title: proc.fm.title, frequency: proc.fm.frequency, minutes: String(proc.fm.minutes_per_run), automation: proc.fm.automation, perYear: proc.fm.runs_per_year === undefined ? '' : String(proc.fm.runs_per_year), percent: proc.fm.automation_percent === undefined ? '' : String(proc.fm.automation_percent) });
+    // Only when it opens: a refresh of the page must not wipe what you are typing.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const save = async () => {
     const minutes = Number(form.minutes);
@@ -118,9 +119,11 @@ export function EditDetailsDialog({ proc, open, onOpenChange }: { proc: ProcessI
     if (!Number.isFinite(minutes) || minutes <= 0) return setError('Minutes per run must be a number above zero.');
     const perYear = form.perYear.trim() === '' ? undefined : Number(form.perYear);
     if (perYear !== undefined && (!Number.isFinite(perYear) || perYear < 0)) return setError('Runs per year must be a number.');
+    const percent = form.percent.trim() === '' ? undefined : Number(form.percent);
+    if (percent !== undefined && (!Number.isFinite(percent) || percent < 0 || percent > 100)) return setError('The share an agent can do is a number from 0 to 100.');
     const plan = await planUpdateProcessMeta(store, {
       slug: proc.slug,
-      patch: { title: form.title.trim(), frequency: form.frequency, minutes_per_run: minutes, automation: form.automation, runs_per_year: perYear },
+      patch: { title: form.title.trim(), frequency: form.frequency, minutes_per_run: minutes, automation: form.automation, runs_per_year: perYear, automation_percent: percent },
       today,
     });
     onOpenChange(false);
@@ -165,6 +168,10 @@ export function EditDetailsDialog({ proc, open, onOpenChange }: { proc: ProcessI
                 ))}
               </select>
             </div>
+            <div className="space-y-1">
+              <Label htmlFor="d-percent">Share an agent can do, % (your estimate)</Label>
+              <Input id="d-percent" inputMode="numeric" value={form.percent} onChange={(e) => setForm({ ...form, percent: e.target.value })} placeholder="from the steps" />
+            </div>
             {form.frequency === 'ad-hoc' ? (
               <div className="space-y-1">
                 <Label htmlFor="d-year">Times a year (your estimate)</Label>
@@ -184,59 +191,6 @@ export function EditDetailsDialog({ proc, open, onOpenChange }: { proc: ProcessI
           </Button>
           <Button onClick={() => void save()}>Review changes</Button>
         </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
-/** "View files": what is in this process's folder, read-only. */
-export function ViewFilesDialog({ slug, open, onOpenChange }: { slug: string; open: boolean; onOpenChange: (o: boolean) => void }) {
-  const { store } = useApp();
-  const [files, setFiles] = useState<string[] | null>(null);
-  const [selected, setSelected] = useState<{ path: string; text: string } | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    setSelected(null);
-    void walk(store, `processes/${slug}`).then((list) => setFiles(list.map((f) => f.path)));
-  }, [open, slug, store]);
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent wide>
-        <DialogHeader>
-          <DialogTitle>Files for this process</DialogTitle>
-          <DialogDescription>These are plain files in your folder. Look, but change them in the app so every edit is kept in history.</DialogDescription>
-        </DialogHeader>
-        <DialogBody>
-          {files === null ? (
-            <p className="t-secondary">Reading…</p>
-          ) : (
-            <div className="grid gap-4 md:grid-cols-[minmax(0,16rem)_1fr]">
-              <ul className="space-y-1">
-                {files.map((path) => (
-                  <li key={path}>
-                    <button
-                      type="button"
-                      onClick={async () => setSelected({ path, text: await store.readFile(path) })}
-                      aria-current={selected?.path === path}
-                      className={cn('min-h-11 w-full break-all rounded-md px-3 py-2 text-left text-[15px] hover:bg-bg', selected?.path === path && 'bg-accent-soft text-accent-ink')}
-                    >
-                      {path.replace(`processes/${slug}/`, '')}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <div className="min-w-0">
-                {selected ? (
-                  <pre className="max-h-[60dvh] overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-bg p-3">{selected.text}</pre>
-                ) : (
-                  <p className="t-secondary">Pick a file to read it.</p>
-                )}
-              </div>
-            </div>
-          )}
-        </DialogBody>
       </DialogContent>
     </Dialog>
   );

@@ -1,6 +1,6 @@
 {
   "name": "@loam/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Shared schema, parsing, scoring, lint, skill generation and the skill security scanner",
@@ -12,8 +12,8 @@
   "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json" },
   "dependencies": {
     "diff": "^9.0.0",
-    "gpt-tokenizer": "^4.0.0",
+    "gpt-tokenizer": "^4.1.2",
     "gray-matter": "^4.0.3",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   }
 }

@@ -9,7 +9,7 @@ import { createContext } from '../../apps/mcp-server/src/context';
 import { createLoamServer } from '../../apps/mcp-server/src/server';
 import { buildDemoBase } from '../lib/demo';
 
-/** The size promises of §7, measured with a real tokenizer on the sample base (5 processes, 9 skills). */
+/** The size promises of §7, measured with a real tokenizer on the sample base (5 processes, 3 skills). */
 describe('MCP tool sizes on the sample base (acceptance 26)', () => {
   let dir: string;
   let client: Client;
@@ -42,12 +42,15 @@ describe('MCP tool sizes on the sample base (acceptance 26)', () => {
     expect(text).toContain('weekly-client-report');
   });
 
-  it('loam_list_skills is under 400 tokens and tells imported skills apart', async () => {
-    const text = await call('loam_list_skills');
+  it('loam_find_skill answers in few tokens, tells imported skills apart and points at the process when there is no skill', async () => {
+    const text = await call('loam_find_skill', { task: 'make a snapshot of a competitor' });
     expect(countTokens(text), text).toBeLessThan(400);
-    expect(text).toContain('competitor-snapshot');
     expect(text).toMatch(/competitor-snapshot — .*\[imported; read; reviewed: safe; scanner warn\]/);
-    expect(text).toContain('weekly-client-report');
+    const weekly = await call('loam_find_skill', { task: 'write the weekly client report' });
+    expect(weekly).toMatch(/weekly-client-report — .*\[created; read; ~33\.3 h\/year\]/);
+    const idea = await call('loam_find_skill', { task: 'send the follow-up after my call' });
+    expect(idea).toContain('process "Meeting follow-up" (meeting-follow-up)');
+    expect(idea).toMatch(/A skill would pay off here: say so once/);
   });
 
   it('serves an imported skill inside the frame, and the stable process with its corrections', async () => {
@@ -59,9 +62,9 @@ describe('MCP tool sizes on the sample base (acceptance 26)', () => {
     expect(await call('loam_search', { query: 'exclamation marks' })).toContain('weekly-client-report');
   });
 
-  it('lint through the tool agrees with the report that ships with the demo', async () => {
+  it('lint through the tool still reports on the sample', async () => {
     const text = await call('loam_lint');
-    const { beforeTokens, afterTokens, percent } = JSON.parse(readFileSync(path.join(dir, '.loam/lint-report.json'), 'utf8')).savings;
-    expect(text).toContain(`Before / after: ${beforeTokens.toLocaleString('en-US')} → ${afterTokens.toLocaleString('en-US')} tokens (${percent}% less)`);
+    expect(text).toMatch(/^Context health: /);
+    expect(text.match(/^[✓!] /gm)).toHaveLength(10);
   });
 });

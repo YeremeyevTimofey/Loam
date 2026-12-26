@@ -1,6 +1,6 @@
 {
   "name": "@loam/mcp-server",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Loam MCP server (stdio). Packed into loam.mcpb",
@@ -12,9 +12,9 @@
   },
   "dependencies": {
     "@loam/core": "*",
-    "@modelcontextprotocol/sdk": "^1.32.1",
-    "better-sqlite3": "^13.0.3",
-    "zod": "^4.6.5"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "better-sqlite3": "^13.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@anthropic-ai/mcpb": "^2.1.2",

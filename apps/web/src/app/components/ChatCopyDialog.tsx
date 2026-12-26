@@ -11,6 +11,7 @@ import { Check, Copy, Download, Info, TriangleAlert } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context';
 import { copyText } from '../lib/clipboard';
+import { saveBytes } from '../lib/download';
 import { cn } from '../lib/cn';
 import { Button } from './ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './ui/dialog';
@@ -20,19 +21,6 @@ export type ChatTarget = { kind: 'process'; slug: string } | { kind: 'skill'; na
 type Counter = (text: string) => number;
 const fmt = (n: number) => n.toLocaleString('en-GB');
 
-/** Starts the browser's own "save file" for text we hold in memory. Nothing is requested from anywhere. */
-function saveAsFile(name: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
 /**
  * "Copy for any chat": one process or skill as a piece of text for a chat that cannot run Loam (ChatGPT, Gemini or
  * claude.ai in a browser). The person sees exactly what will be copied, ticks what to include, and sees the size.
@@ -41,6 +29,7 @@ function saveAsFile(name: string, text: string): void {
 export function ChatCopyDialog({ target, onClose }: { target: ChatTarget | null; onClose: () => void }) {
   const { store, today } = useApp();
   const [bundle, setBundle] = useState<ChatBundle | null>(null);
+  // What goes into the text is decided once, with sensible defaults: the person only sees the result and its size.
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [count, setCount] = useState<{ fn: Counter } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -77,18 +66,9 @@ export function ChatCopyDialog({ target, onClose }: { target: ChatTarget | null;
 
   const text = useMemo(() => (bundle ? renderChatText(bundle, selected) : ''), [bundle, selected]);
   const notices = useMemo(() => (bundle ? chatNotices(bundle, selected) : []), [bundle, selected]);
-  const partTokens = useMemo(() => (bundle && count ? new Map(bundle.parts.map((p) => [p.id, count.fn(p.text)])) : new Map<string, number>()), [bundle, count]);
   const tokens = useMemo(() => (count && text ? count.fn(text) : 0), [count, text]);
   const hasSecret = notices.some((n) => n.code === 'secret');
   const long = tokens > CHAT_TOKENS_WARN;
-
-  const toggle = (id: string) =>
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
 
   const copy = async () => {
     const ok = await copyText(text);
@@ -104,7 +84,7 @@ export function ChatCopyDialog({ target, onClose }: { target: ChatTarget | null;
         <DialogHeader>
           <DialogTitle>Copy for any chat</DialogTitle>
           <DialogDescription>
-            {bundle ? `“${bundle.title}” as text to paste into ChatGPT, Gemini, claude.ai or any chat.` : 'Text to paste into ChatGPT, Gemini, claude.ai or any chat.'} It carries your context, so the chat works your way. It is a copy: nothing is saved back.
+            {bundle ? `“${bundle.title}” as text to paste into ChatGPT, Gemini, Grok, DeepSeek or any chat.` : 'Text to paste into ChatGPT, Gemini, Grok, DeepSeek or any chat.'} It carries your context, so the chat works your way. It is a copy: nothing is saved back.
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="space-y-5">
@@ -117,36 +97,10 @@ export function ChatCopyDialog({ target, onClose }: { target: ChatTarget | null;
 
           {bundle ? (
             <>
-              <fieldset>
-                <legend className="mb-2 block text-[15px] font-medium">What to include</legend>
-                <ul className="space-y-1">
-                  {bundle.parts.map((p) => {
-                    const on = p.required || selected.has(p.id);
-                    const n = partTokens.get(p.id);
-                    return (
-                      <li key={p.id}>
-                        <label className={cn('flex min-h-11 items-start gap-3 rounded-md border px-3 py-2', p.required ? 'border-line bg-bg' : 'cursor-pointer border-line hover:bg-bg', on && !p.required && 'border-accent-ink bg-accent-soft')}>
-                          <input type="checkbox" checked={on} disabled={p.required} onChange={() => toggle(p.id)} className="mt-1 size-4 shrink-0 accent-[var(--accent-ink)]" aria-describedby={p.hint ? `part-hint-${p.id}` : undefined} />
-                          <span className="min-w-0 flex-1">
-                            <span className="block break-words font-medium">{p.label}</span>
-                            {p.hint ? (
-                              <span id={`part-hint-${p.id}`} className="t-secondary block">
-                                {p.hint}
-                              </span>
-                            ) : null}
-                          </span>
-                          {n !== undefined ? <span className="t-secondary shrink-0 tabular-nums">{fmt(n)} tokens</span> : null}
-                        </label>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </fieldset>
-
               <div aria-live="polite" className={cn('flex flex-wrap items-baseline gap-x-3 rounded-md px-3 py-2', long ? 'bg-warning-soft text-warning-ink' : 'bg-bg')}>
                 <span className="font-medium tabular-nums">About {fmt(tokens)} tokens</span>
                 <span className="text-[15px]">
-                  {long ? 'That is long. Some chats cut long text or use up their limit fast: untick what you do not need, or attach the file instead.' : 'Fine for any chat.'}
+                  {long ? 'That is long. Some chats cut long text or use up their limit fast: download the file and attach it instead.' : 'Fine for any chat.'}
                 </span>
               </div>
 
@@ -191,7 +145,7 @@ export function ChatCopyDialog({ target, onClose }: { target: ChatTarget | null;
           <Button variant="secondary" onClick={onClose}>
             Close
           </Button>
-          <Button variant="secondary" disabled={!bundle} onClick={() => bundle && saveAsFile(bundle.filename, text)}>
+          <Button variant="secondary" disabled={!bundle} onClick={() => bundle && saveBytes(bundle.filename, text, 'text/markdown;charset=utf-8')}>
             <Download size={20} aria-hidden /> Download .md
           </Button>
           <Button disabled={!bundle} onClick={() => void copy()}>

@@ -30,11 +30,8 @@ const values = {
   npmPackage: site.npmPackage,
   npmUrl: site.npmUrl,
   processCount: String(summary.processes.length),
-  readyCount: String(summary.numbers.readyCount),
-  readyHours: String(summary.numbers.readyHours),
-  typicalBefore: n(summary.numbers.typicalBefore),
-  typicalAfter: n(summary.numbers.typicalAfter),
-  typicalPercent: String(summary.numbers.typicalPercent),
+  totalHours: n(summary.numbers.totalHours),
+  skillIdeas: String(summary.numbers.skillIdeas),
 };
 
 const FILES = [

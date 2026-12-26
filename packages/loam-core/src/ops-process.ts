@@ -1,4 +1,5 @@
 import { FILE, MAX_NOTE_BYTES, REGENERATE_EVERY } from './constants';
+import { loadSkills } from './skills';
 import { parseDoc, stringifyDoc } from './frontmatter';
 import { loadProcess, type ProcessInfo } from './kb';
 import { newPlan, readOrNull, stage, type Plan } from './plan';
@@ -31,16 +32,14 @@ async function requireProcess(store: KbStore, slug: string, today: string) {
   return loadProcess(store, slug, today);
 }
 
-/** Examples are listed in the process skill, so adding or removing one rebuilds it in the same plan. */
-async function stageSkillRebuild(plan: Plan, store: KbStore, proc: ProcessInfo, examplePaths: string[], today: string) {
+/**
+ * Older versions of Loam built a skill for every process. Where one exists it lists the examples and the corrections,
+ * so changing either rebuilds it in the same plan. New processes have no such file: skills are made on request.
+ */
+async function stageSkillRebuild(plan: Plan, store: KbStore, proc: ProcessInfo, examplePaths: string[], today: string, corrections = proc.corrections, doc = proc.doc) {
+  if (!(await store.exists(`processes/${proc.slug}/SKILL.md`))) return;
   const examples = sortExamples(examplePaths.map(exampleInfo));
-  await stage(
-    plan,
-    store,
-    `processes/${proc.slug}/SKILL.md`,
-    generateProcessSkill({ doc: proc.doc, corrections: proc.corrections, examples, today }),
-    `Rebuild the skill for "${proc.fm.title}"`,
-  );
+  await stage(plan, store, `processes/${proc.slug}/SKILL.md`, generateProcessSkill({ doc, corrections, examples, today }), `Rebuild the skill for "${proc.fm.title}"`);
 }
 
 const tooBig = (text: string) => new TextEncoder().encode(text).length > MAX_NOTE_BYTES;
@@ -64,7 +63,7 @@ export async function planAddExample(
   const plan = newPlan();
   await stage(plan, store, path, input.content.endsWith('\n') ? input.content : `${input.content}\n`, `Add a ${input.kind} example to "${proc.fm.title}"`);
   await stageSkillRebuild(plan, store, proc, [...proc.examples.map((e) => e.path), path], input.today);
-  plan.notes.push(`Saved ${path} and rebuilt the process skill so it points to the new example.`);
+  plan.notes.push(`Saved ${path}.${proc.linkedSkills.length ? ` The skill ${proc.linkedSkills.map((n) => `"${n}"`).join(', ')} was made before this example: offer to update it (loam_create_skill with replace: true) so it carries the example.` : ''}`);
   return { plan, path };
 }
 
@@ -95,9 +94,12 @@ export async function planRecordCorrection(
   const fm: ProcessFrontmatter = { ...proc.fm, corrections: entries.length, updated: input.today };
   const plan = newPlan();
   await stage(plan, store, `processes/${input.slug}/corrections.md`, renderCorrections(proc.fm.title, entries), `Remember a correction for "${proc.fm.title}"`);
-  await stage(plan, store, proc.path, buildProcess({ ...proc.doc, fm }), 'Update the corrections counter');
-  if (fm.corrections % REGENERATE_EVERY === 0) {
-    plan.notes.push(`That is correction number ${fm.corrections}. Call loam_generate_skill with slug "${input.slug}" to fold the latest corrections into the process skill.`);
+  const doc = { ...proc.doc, fm };
+  await stage(plan, store, proc.path, buildProcess(doc), 'Update the corrections counter');
+  await stageSkillRebuild(plan, store, proc, proc.examples.map((e) => e.path), input.today, entries, doc);
+  const made = (await loadSkills(store)).skills.filter((s) => s.fm.source === 'created' && s.fm.process === input.slug).map((s) => `"${s.name}"`);
+  if (made.length && fm.corrections % REGENERATE_EVERY === 0) {
+    plan.notes.push(`That is correction number ${fm.corrections}. The skill ${made.join(', ')} was made from this process before these corrections: offer to update it (loam_create_skill with replace: true).`);
   }
   return plan;
 }
@@ -108,7 +110,9 @@ export async function planDeleteCorrection(store: KbStore, slug: string, index: 
   const entries = proc.corrections.filter((_, i) => i !== index);
   const plan = newPlan();
   await stage(plan, store, `processes/${slug}/corrections.md`, renderCorrections(proc.fm.title, entries), 'Delete a correction');
-  await stage(plan, store, proc.path, buildProcess({ ...proc.doc, fm: { ...proc.fm, corrections: entries.length, updated: today } }), 'Update the corrections counter');
+  const doc = { ...proc.doc, fm: { ...proc.fm, corrections: entries.length, updated: today } };
+  await stage(plan, store, proc.path, buildProcess(doc), 'Update the corrections counter');
+  await stageSkillRebuild(plan, store, proc, proc.examples.map((e) => e.path), today, entries, doc);
   return plan;
 }
 
@@ -119,14 +123,6 @@ export async function planLogRun(store: KbStore, slug: string, today: string): P
   const plan = newPlan();
   await stage(plan, store, proc.path, buildProcess({ ...proc.doc, fm: { ...proc.fm, runs: proc.fm.runs + 1 } }), 'Count a run');
   plan.notes.push(`"${proc.fm.title}" has now run ${proc.fm.runs + 1} time${proc.fm.runs + 1 === 1 ? '' : 's'}.`);
-  return plan;
-}
-
-export async function planGenerateProcessSkill(store: KbStore, slug: string, today: string): Promise<Plan> {
-  const proc = await requireProcess(store, slug, today);
-  const text = generateProcessSkill({ doc: proc.doc, corrections: proc.corrections, examples: sortExamples(proc.examples), today });
-  const plan = newPlan();
-  await stage(plan, store, `processes/${slug}/SKILL.md`, text, `Rebuild the skill for "${proc.fm.title}"`);
   return plan;
 }
 
@@ -142,7 +138,7 @@ export async function planUpdateSection(
 }
 
 export type ProcessMetaPatch = Partial<
-  Pick<ProcessFrontmatter, 'title' | 'frequency' | 'minutes_per_run' | 'automation' | 'inputs' | 'output' | 'runs_per_year'>
+  Pick<ProcessFrontmatter, 'title' | 'frequency' | 'minutes_per_run' | 'automation' | 'inputs' | 'output' | 'runs_per_year' | 'automation_percent'>
 >;
 
 export async function planUpdateProcessMeta(

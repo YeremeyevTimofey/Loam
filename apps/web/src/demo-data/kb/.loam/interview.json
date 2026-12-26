@@ -1,60 +1,61 @@
 {
-  "version": 2,
+  "version": 5,
   "title": "Loam onboarding interview",
   "minutes": "3–5",
   "rules": [
-    "One question at a time: four questions and one confirmation, about four minutes. No hour-by-hour walk-throughs of a day.",
-    "Short answers are enough. Offer your guess and let the person correct it (\"weekly, about 40 minutes: right?\") instead of asking again.",
-    "Every task needs two numbers: how often and how many minutes per run. Ask once, in one message, for what is missing. A task without both does not go on the map.",
-    "No files during the interview. After saving, offer to add a real finished result for the top process (loam_add_example).",
+    "Before the first question tell the person, once: \"Talking is faster than typing: use voice input if you can, and answer as fully as you like, in any order.\"",
+    "Four open questions and a confirmation, one at a time. Never ask for a structured answer. After each answer, say in one line what you noted.",
+    "Guess what is missing (\"weekly, about 40 minutes: right?\") rather than ask again. Mark guesses when you say them, never when you save.",
     "Do not sell AI. If a process automates badly, say so and why.",
-    "If the person is tired, save progress with loam_save_interview (pass the stage) and offer to continue later.",
-    "Answers may be in any language: keep their words, and keep folder names (slugs) and field names in English."
+    "If the person is tired, save progress and offer to continue later.",
+    "Any language is fine. Save names as the person says them, with a Latin alias; folder and field names stay in English."
   ],
   "branches": [],
   "stages": [
     {
       "id": "you",
       "title": "Who you are",
-      "goal": "Role, workplace and everyday tools, in one answer.",
+      "goal": "Role, tools, people and aims.",
       "questions": [
-        "Who are you at work? Tell me your role, where you work, and the apps you open every day (email, spreadsheets, CRM, chat, documents)."
+        "Tell me about your work: who you are, where you work, the apps and services you use daily, who you work with most, the projects that come up, and what you aim for or are measured on."
       ],
       "uses_branch": false,
-      "instructions": []
+      "instructions": [
+        "Note people (relation, what to keep in mind), clients and projects, goals and metrics: a sentence or two each."
+      ]
     },
     {
       "id": "tasks",
       "title": "What repeats",
-      "goal": "The recurring tasks, with how often and how long. This is the core of the map.",
+      "goal": "Recurring tasks: how often, how long.",
       "questions": [
-        "Which tasks do you repeat every week or month? List three to six, with roughly how often and how many minutes each takes. Short notes are fine."
+        "Which tasks repeat every week or month? For each: roughly how often, how long it takes, and what it involves."
       ],
       "uses_branch": false,
       "instructions": [
-        "If a task lacks how often or how many minutes, ask for the missing numbers once, for all of them in one message.",
-        "Skip one-off work. Only repeating tasks belong on the map."
+        "Keep what repeats at least twice, in any rhythm; skip one-offs. Ask once, in one message, for missing frequency or minutes.",
+        "Then say about how many hours a year they add up to: minutes × runs per year ÷ 60 (daily 250, weekly 50, monthly 12; ad-hoc: ask for runs_per_year)."
       ]
     },
     {
       "id": "focus",
       "title": "The one that costs most",
-      "goal": "Steps, what a good result looks like, and what must never happen, for the task that costs the most.",
+      "goal": "Steps, a good result, what must never happen.",
       "questions": [
-        "Which of these costs you the most time, or irritates you most? Walk me through its steps, tell me what a good result looks like, and name anything that must never happen."
+        "Which of these costs you the most time or irritates you most? Walk me through it: the steps in order, what a good result looks like, what must never happen. If you can, share an example of a good result or the documents you work from."
       ],
       "uses_branch": false,
       "instructions": [
-        "If the user does not say, pick the task with the most hours a year (minutes per run × runs per year). Do a second task only if the user is still happy to continue.",
-        "Note what comes in (inputs), what goes out, and where mistakes creep in."
+        "If they do not choose, take the one with the most hours a year. Note inputs, outputs and where mistakes creep in.",
+        "After the final save, save a good example with loam_add_example. Documents they only work from: note their names in the process inputs."
       ]
     },
     {
       "id": "voice",
       "title": "Voice and names",
-      "goal": "How the user's writing should sound, and the names an outsider would not know.",
+      "goal": "Tone, and names an outsider would not know.",
       "questions": [
-        "How should your texts sound (tone, language, how you sign off)? And which clients, projects, systems or abbreviations should your assistant know by name?"
+        "How should your texts sound (tone, language, sign-off)? And which clients, projects, systems and abbreviations should your assistant know?"
       ],
       "uses_branch": false,
       "instructions": []
@@ -62,16 +63,15 @@
     {
       "id": "summary",
       "title": "Confirm and save",
-      "goal": "Turn the answers into a process map, let the user correct it, then save it.",
+      "goal": "Draft the map, let the user correct it, save it.",
       "questions": [],
       "uses_branch": false,
       "instructions": [
-        "Draft the map yourself from the answers. For each process write: title, frequency (daily, weekly, monthly or ad-hoc), minutes per run, automation (ready, needs-access or manual-only), inputs, output, steps, what a good result looks like, constraints, and what it takes. Use sensible guesses for what the user did not say and mark them as guesses.",
-        "Score each process: annual hours = minutes per run × runs per year ÷ 60. Runs per year: daily 250, weekly 50, monthly 12. For ad-hoc, ask the user to estimate runs per year and pass runs_per_year.",
-        "Be honest per process. Besides the win, say what is needed: access, human review, risk of error. A task of 30 minutes every day (about 125 hours a year) matters more than one of 2 hours once a month (24 hours).",
-        "Show the map, with processes marked ready sorted by annual hours, and let the user confirm or correct it in one reply.",
-        "Call loam_save_interview with the profile, the confirmed processes, the glossary and entities, and complete: true.",
-        "Then offer two next steps: adding one real finished result for the top process (loam_add_example), and the starter skills that fit (meeting-summary, client-bad-news-email, weekly-status-report, incoming-doc-review, meeting-prep, task-handoff), which the Skills screen of the Loam app adds in one click."
+        "Draft the map yourself: per process the fields loam_save_interview asks for, steps in order, manual / partial / auto per step, and automation_percent. Mark guesses. Say what automating each takes.",
+        "Show the map, biggest ready process first, with people, projects, goals and metrics; let the user correct all of it in one reply.",
+        "Call loam_save_interview with everything and complete: true, then save any example. No skill is made now.",
+        "Tell them what you remembered, that it is a folder on their computer, and that they can say \"change X\" or ask \"what do you remember about me?\". Then explain skills as the save result says.",
+        "Offer a first win: the top process now, on this week's real input (never invent it). Ask what to fix and remember each fix (loam_record_correction)."
       ]
     }
   ]

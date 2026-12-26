@@ -1,4 +1,5 @@
-import { BUDGET_WORDS, FILE, NO_INVENTING, PLACEHOLDER, PRICE_PER_MTOK_USD, STALE_DAYS } from './constants';
+import { BUDGET_WORDS, FILE, NO_INVENTING, PLACEHOLDER, STALE_DAYS } from './constants';
+import { CONTEXT_FILE, CONTEXT_KINDS, CONTEXT_WORD_BUDGET, MAX_ENTRY_WORDS } from './context';
 import { daysBetween } from './dates';
 import { countWords, parseDoc } from './frontmatter';
 import { loadKb, type KbSnapshot, type ProcessInfo } from './kb';
@@ -61,7 +62,7 @@ export interface LintReport {
   generated: string;
   files: { path: string; tokens: number; words: number }[];
   totalTokens: number;
-  typical: { files: string[]; tokens: number; runsPerMonth: number | null; monthlyUsd: number | null };
+  typical: { files: string[]; tokens: number };
   checks: LintCheck[];
   findings: LintFinding[];
   savings: {
@@ -96,14 +97,21 @@ const BUDGET: Partial<Record<Kind, number>> = {
 };
 
 const BUDGET_HINT: Partial<Record<Kind, string>> = {
-  profile: 'Keep only your role, tools and tone here. Move details about clients and projects to context/entities.md.',
+  profile: 'Keep only your role, tools and tone here. Move details about people, clients, projects, goals and metrics to the files in context/.',
   process: 'Keep the description short. Move long reference material into a file in context/ and mention it by name.',
   skill: 'Cut repeated rules and long examples. Move reference text into context/ and point to it.',
+  context: `Keep one short line per entry (up to ${MAX_ENTRY_WORDS} words) and remove entries that no longer matter.`,
   'generated-skill': 'Delete older corrections that no longer apply, then rebuild the skill.',
   agents: 'AGENTS.md is written by Loam. Restore it from the app instead of editing it by hand.',
 };
 
 const n = (x: number) => x.toLocaleString('en-US');
+
+/** Word limit of the people, entities, goals, metrics and glossary files. */
+const contextLimit = (path: string): number | undefined => {
+  const kind = CONTEXT_KINDS.find((k) => CONTEXT_FILE[k] === path);
+  return kind ? CONTEXT_WORD_BUDGET[kind] : undefined;
+};
 
 // ---------------------------------------------------------------- paragraphs
 
@@ -272,19 +280,20 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
       if (t.total > typical.total) typical = t;
     }
   }
-  const monthlyRuns = snap.processes.reduce((sum, p) => sum + (runsPerYear(p.fm) ?? 0) / 12, 0);
-  const monthlyUsd = monthlyRuns > 0 ? (typical.total * monthlyRuns * PRICE_PER_MTOK_USD) / 1_000_000 : null;
 
   // 2. budget ----------------------------------------------------------
   for (const f of fileInfo) {
     const kind = kinds.get(f.path)!;
-    const limit = BUDGET[kind];
+    const limit = BUDGET[kind] ?? contextLimit(f.path);
     if (!limit || f.words <= limit) continue;
     add({
       rule: 'budget',
       severity: f.words > limit * 2 ? 'high' : 'medium',
       title: `${f.path} is ${n(f.words)} words — the limit is ${n(limit)}`,
-      detail: `Your AI reads this file in full, so it costs ${n(f.tokens)} tokens each time and buries what matters. ${BUDGET_HINT[kind] ?? ''}`.trim(),
+      detail:
+        kind === 'context'
+          ? `This file costs ${n(f.tokens)} tokens whenever it is read in full, which is what an agent without Loam does. ${BUDGET_HINT[kind] ?? ''}`.trim()
+          : `Your AI reads this file in full, so it costs ${n(f.tokens)} tokens each time and buries what matters. ${BUDGET_HINT[kind] ?? ''}`.trim(),
       files: [f.path],
       goto: kind === 'process' ? { screen: 'process', slug: f.path.split('/')[1], label: 'Open process' } : undefined,
     });
@@ -430,9 +439,9 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
       rule: 'layout',
       severity: 'medium',
       title: `Your agent's copy of the skills is out of date (${drift.length} file${drift.length === 1 ? '' : 's'})`,
-      detail: 'Agents that read files (Claude Code, Cursor, Codex, Gemini CLI, Copilot) use the copies in .claude/skills and .agents/skills, and they no longer match your skills. Sync them.',
+      detail: 'Agents that read files (Claude Code, Cursor, Codex, Gemini CLI, Copilot) use the copies in .claude/skills and .agents/skills, and they no longer match your skills. Loam rewrites them whenever a skill is added, changed or deleted.',
       files: drift,
-      fix: { kind: 'sync', label: 'Sync to agents' },
+      fix: { kind: 'sync', label: 'Rewrite the agent copies' },
       goto: { screen: 'skills', label: 'Go to skills' },
     });
   }
@@ -443,7 +452,7 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
       rule: 'layout',
       severity: 'medium',
       title: 'The instructions for your agents are out of date',
-      detail: `${protocol.map((p) => p.path).join(' and ')} ${protocol.length === 1 ? 'does' : 'do'} not match this version of Loam. Agents like Cursor, Codex and Gemini CLI read these files first, so they may not use your base the way it is meant to be used. Update them (you see the changes first).`,
+      detail: `${protocol.map((p) => p.path).join(' and ')} ${protocol.length === 1 ? 'does' : 'do'} not match this version of Loam. Agents like Cursor, Codex and Gemini CLI read these files first, so they may not use your base the way it is meant to be used. They are written when the folder is set up, so a folder made by an older Loam keeps the older text.`,
       files: protocol.map((p) => p.path),
       fix: { kind: 'protocol', label: 'Update the instructions' },
     });
@@ -461,7 +470,7 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
       rule: 'cost',
       name: 'What a typical task costs',
       status: costHigh ? 'attention' : 'ok',
-      summary: `A typical task (instructions, profile, one skill, one example) reads about ${n(typical.total)} tokens${monthlyUsd !== null ? ` — roughly $${monthlyUsd < 0.01 ? '<0.01' : monthlyUsd.toFixed(2)} a month at your usage (at $${PRICE_PER_MTOK_USD} per million tokens)` : ''}.`,
+      summary: `A typical task (instructions, profile, one skill, one example) reads about ${n(typical.total)} tokens.`,
     },
     check('budget', 'File size limits', 'Every file is within its limit.', (c) => `${c} file${c === 1 ? ' is' : 's are'} longer than recommended.`),
     check('duplicates', 'Repeated text', 'No repeated paragraphs.', (c) => `${c} paragraph${c === 1 ? ' is' : 's are'} repeated.`),
@@ -523,7 +532,7 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
     generated: today,
     files: fileInfo,
     totalTokens,
-    typical: { files: typical.paths, tokens: typical.total, runsPerMonth: monthlyRuns > 0 ? Math.round(monthlyRuns * 10) / 10 : null, monthlyUsd },
+    typical: { files: typical.paths, tokens: typical.total },
     checks,
     findings,
     savings: {

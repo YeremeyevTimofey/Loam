@@ -3,7 +3,6 @@ export interface SiteConfig {
   siteUrl: string;
   github: { owner: string; repo: string; branch?: string };
   npmPackage: string;
-  contactEmail: string;
   author: string;
   analytics: { domain: string; origin: string; script: string };
   download: { path: string; asset: string };

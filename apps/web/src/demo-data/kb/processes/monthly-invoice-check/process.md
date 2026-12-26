@@ -9,6 +9,7 @@ inputs: [timesheet export, accounting export, retainer list]
 output: spreadsheet
 runs: 0
 corrections: 0
+automation_percent: 60
 updated: 2026-09-30
 ---
 
@@ -20,10 +21,10 @@ Before the invoices go out on the first working day, I check that the hours on e
 
 ## Steps
 
-1. Export the timesheets for each of my clients for the month.
-2. Compare the hours with the retainer terms in the contract list.
-3. Flag any client where hours are over or under by more than ten percent.
-4. Send Pieter the list of flags with a one-line reason for each.
+1. Export the timesheets for each of my clients for the month. [manual]
+2. Compare the hours with the retainer terms in the contract list. [auto]
+3. Flag any client where hours are over or under by more than ten percent. [auto]
+4. Send Pieter the list of flags with a one-line reason for each. [manual]
 
 ## What a good result looks like
 

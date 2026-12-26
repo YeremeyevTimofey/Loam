@@ -1,3 +1,4 @@
+import { SKILL_OFFER_PERCENT, type STEP_AUTOS } from './constants';
 import { parseDoc, stringifyDoc } from './frontmatter';
 import { describeIssues, ProcessFrontmatter } from './schema';
 import { LoamError } from './types';
@@ -96,6 +97,8 @@ export function orderProcessFrontmatter(fm: ProcessFrontmatter): Record<string, 
     runs: fm.runs,
     corrections: fm.corrections,
     runs_per_year: fm.runs_per_year,
+    automation_percent: fm.automation_percent,
+    skills: fm.skills.length ? fm.skills : undefined,
     updated: fm.updated,
   };
 }
@@ -107,12 +110,104 @@ export function buildProcess(doc: ProcessDoc): string {
   return stringifyDoc({ ...orderProcessFrontmatter(doc.fm), ...doc.extra }, body);
 }
 
-/** Numbered or bulleted lines → plain step texts. */
+/** Numbered or bulleted lines → plain texts. */
 export function listItems(text: string): string[] {
   return text
     .split('\n')
     .map((l) => l.replace(/^\s*(?:\d+[.)]|[-*+])\s+/, '').trim())
     .filter(Boolean);
+}
+
+// ---------------------------------------------------------------- pipeline (the Steps section)
+
+export type StepAuto = (typeof STEP_AUTOS)[number];
+
+/** One step of a process. In the file it is one numbered line: `2. Write the options [partial] [skill: option-writer] [idea: Same format every time]`. */
+export interface PipelineStep {
+  title: string;
+  /** How much of the step an agent can do. Unknown for steps written by hand without a tag. */
+  auto?: StepAuto;
+  /** Skills that cover this step. */
+  skills: string[];
+  /** A short, concrete reason a skill would help here. Only written by the agent when it suggests one. */
+  idea?: string;
+}
+
+const STEP_TAG = /\s*\[(manual|partial|auto)\]\s*$|\s*\[skills?:\s*([^\]]*)\]\s*$|\s*\[idea:\s*([^\]]*)\]\s*$/i;
+
+/** Reads one line of the Steps section. Tags at the end are taken out of the title; a plain line is a step with no tags. */
+export function parseStep(line: string): PipelineStep {
+  let text = line.replace(/^\s*(?:\d+[.)]|[-*+])\s+/, '').trim();
+  const step: PipelineStep = { title: '', skills: [] };
+  for (let m = STEP_TAG.exec(text); m !== null; m = STEP_TAG.exec(text)) {
+    if (m[1]) step.auto ??= m[1].toLowerCase() as StepAuto;
+    else if (m[2] !== undefined) step.skills = [...new Set([...m[2].split(/[,\s]+/).map((n) => n.trim()).filter(Boolean), ...step.skills])];
+    else if (m[3] !== undefined) step.idea ??= m[3].trim() || undefined;
+    text = text.slice(0, m.index).trimEnd();
+  }
+  step.title = text;
+  return step;
+}
+
+export const parseSteps = (text: string): PipelineStep[] =>
+  text
+    .split('\n')
+    .filter((l) => l.trim() !== '')
+    .map(parseStep)
+    .filter((s) => s.title !== '');
+
+const oneLine = (s: string, n: number) => s.replace(/[\[\]\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+
+/** The Steps section for a list of steps: numbered lines, tags only where there is something to say. */
+export function renderSteps(steps: PipelineStep[]): string {
+  return steps
+    .map((s, i) => {
+      const tags = [
+        s.auto ? `[${s.auto}]` : '',
+        s.skills.length ? `[skill: ${s.skills.join(', ')}]` : '',
+        s.idea ? `[idea: ${oneLine(s.idea, 160)}]` : '',
+      ].filter(Boolean);
+      return `${i + 1}. ${s.title.replace(/[\r\n]+/g, ' ').trim()}${tags.length ? ` ${tags.join(' ')}` : ''}`;
+    })
+    .join('\n');
+}
+
+export const stepsOf = (doc: ProcessDoc): PipelineStep[] => parseSteps(getSection(doc, 'steps'));
+
+/** Share of the process an agent can do, 0-100: the agent's own estimate, or worked out from the steps when all have a level. */
+export function automationPercent(doc: ProcessDoc): number | null {
+  if (doc.fm.automation_percent !== undefined) return Math.round(doc.fm.automation_percent);
+  const steps = stepsOf(doc);
+  if (steps.length === 0 || steps.some((s) => s.auto === undefined)) return null;
+  const score = steps.reduce((n, s) => n + (s.auto === 'auto' ? 1 : s.auto === 'partial' ? 0.5 : 0), 0);
+  return Math.round((100 * score) / steps.length);
+}
+
+export interface SkillSuggestion {
+  scope: 'process' | 'step';
+  /** 1-based, for `step`. */
+  step?: number;
+  /** For `step`: the agent's reason. For `process`: why it is worth it, from the numbers. */
+  text: string;
+}
+
+/**
+ * Where a skill would pay off and does not exist yet: the whole process when 90% of it can be automated, and any step where
+ * the agent left an idea. `covering` are the skills that already cover the process as a whole (made from all of it, or named in
+ * its header); a skill for a few steps leaves the rest of the process, and the suggestion for all of it, as they were.
+ */
+export function skillSuggestions(doc: ProcessDoc, covering: string[] = []): SkillSuggestion[] {
+  const out: SkillSuggestion[] = [];
+  const percent = automationPercent(doc);
+  const steps = stepsOf(doc);
+  const covered = covering.length > 0 || doc.fm.skills.length > 0;
+  if (percent !== null && percent >= SKILL_OFFER_PERCENT && !covered) {
+    out.push({ scope: 'process', text: `About ${percent}% of this can be done by an agent. A skill would do it the same way every time.` });
+  }
+  steps.forEach((s, i) => {
+    if (s.idea && s.skills.length === 0) out.push({ scope: 'step', step: i + 1, text: s.idea });
+  });
+  return out;
 }
 
 // ---------------------------------------------------------------- corrections

@@ -9,6 +9,8 @@ inputs: [HubSpot export, Looker Studio dashboard, last week's notes]
 output: document
 runs: 7
 corrections: 4
+automation_percent: 92
+skills: [weekly-client-report]
 updated: 2026-10-09
 ---
 
@@ -20,11 +22,11 @@ Every Friday I write a one-page report for each tier-one client. It says how the
 
 ## Steps
 
-1. Pull last week's numbers from the Looker Studio dashboard, split by channel.
-2. Check them against the HubSpot export for leads and deals.
-3. Read my notes from the week for anything that explains a change.
-4. Write the report in the usual shape: headline numbers, what changed, recommendation, one ask with a date.
-5. Send it by noon as a short email with the document attached.
+1. Pull last week's numbers from the Looker Studio dashboard, split by channel. [partial] [skill: numbers-checker]
+2. Check them against the HubSpot export for leads and deals. [auto] [skill: numbers-checker]
+3. Read my notes from the week for anything that explains a change. [manual]
+4. Write the report in the usual shape: headline numbers, what changed, recommendation, one ask with a date. [auto]
+5. Send it by noon as a short email with the document attached. [partial]
 
 ## What a good result looks like
 

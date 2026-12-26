@@ -1,8 +1,9 @@
-import { MAX_SKILL_RULES, PLACEHOLDER } from './constants';
+import { FILE, MAX_SKILL_RULES, PLACEHOLDER } from './constants';
+import { type ContextEntry, type ContextKind, isMentioned, parseContextFile, roughTokens } from './context';
 import { parseDoc } from './frontmatter';
 import { loadProcess, loadProfile } from './kb';
 import { readOrNull } from './plan';
-import { getSection, splitSections, SECTION_HEADINGS, SECTION_KEYS, type ProcessSection } from './process';
+import { getSection, parseSteps, splitSections, SECTION_HEADINGS, SECTION_KEYS, type ProcessSection } from './process';
 import { findSecretLike } from './scanner';
 import { newestFirstUnique } from './skillgen';
 import { IMPORTED_NOTICE_CHAT, loadSkills, wrapImported } from './skills';
@@ -10,7 +11,7 @@ import { LoamError, NotFoundError, type KbStore } from './types';
 
 /**
  * "Copy for any chat": the context of one process or skill as one piece of text a person pastes into a chat that
- * cannot run Loam (ChatGPT, Gemini or claude.ai in a browser). It is built from the sources, not from SKILL.md: a
+ * cannot run Loam (ChatGPT, Gemini or claude.ai, on a website or in an app). It is built from the sources, not from SKILL.md: a
  * chat cannot open files, so the text carries what the files say instead of pointing at them.
  *
  * Read-only by construction: nothing in this file writes to the base (a static rule checks that), and the text
@@ -21,9 +22,6 @@ import { LoamError, NotFoundError, type KbStore } from './types';
 export const CHAT_TOKENS_WARN = 6000;
 /** Names and terms files up to this size are copied whole; bigger ones only where the text mentions the name. */
 const NAMES_INLINE_TOKENS = 600;
-
-/** Cheap size estimate for defaults. The dialog shows real token counts from the tokenizer. */
-export const roughTokens = (text: string): number => Math.ceil(text.length / 4);
 
 export interface ChatPart {
   id: string;
@@ -95,7 +93,7 @@ async function aboutParts(store: KbStore): Promise<{ parts: ChatPart[]; notices:
     const text = ['## About me', ...(who ? [who] : []), ...core.map((s) => `### ${s.heading}\n\n${s.body}`)].join('\n\n');
     parts.push({ id: 'about', label: 'About me', hint: 'Your role, tone and what good work looks like, from your profile.', text, on: true });
   } else {
-    notices.push({ tone: 'warning', text: 'Your profile is still empty, so the chat will not know your role or how you like to write. Fill it in on the Overview screen, or run the onboarding interview with an agent.' });
+    notices.push({ tone: 'warning', text: 'Your profile is still empty, so the chat will not know your role or how you like to write. Fill it in on the Profile screen, or run the onboarding interview with an agent.' });
   }
   if (rest.length) {
     const text = ['## More about me', ...rest.map((s) => `### ${s.heading}\n\n${s.body}`)].join('\n\n');
@@ -105,27 +103,15 @@ async function aboutParts(store: KbStore): Promise<{ parts: ChatPart[]; notices:
 }
 
 interface NameEntry {
-  name: string;
+  entry: ContextEntry;
   line: string;
   group: 'Names' | 'Terms';
 }
 
-/** Bullet lines of context/entities.md and context/glossary.md. The template's placeholder is skipped. */
-function parseNames(text: string | null, group: NameEntry['group']): NameEntry[] {
-  if (!text) return [];
-  const entries: NameEntry[] = [];
-  for (const raw of text.replace(/\r\n?/g, '\n').split('\n')) {
-    const m = /^\s*[-*+]\s+(.+?)\s*$/.exec(raw);
-    if (!m?.[1] || m[1].includes(PLACEHOLDER)) continue;
-    const name = /\*\*(.+?)\*\*/.exec(m[1])?.[1] ?? m[1].split(/\s[—–-]\s|:/)[0] ?? m[1];
-    entries.push({ name: name.trim(), line: `- ${m[1]}`, group });
-  }
-  return entries;
+/** Bullet lines of the people, entities and glossary files. The template's placeholder is skipped. */
+function parseNames(kind: ContextKind, text: string | null, group: NameEntry['group']): NameEntry[] {
+  return parseContextFile(kind, text).map((entry) => ({ entry, line: `- ${entry.text}`, group }));
 }
-
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const mentions = (haystack: string, name: string) =>
-  name.length >= 2 && new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRe(name)}(?![\\p{L}\\p{N}])`, 'iu').test(haystack);
 
 function namesText(entries: NameEntry[]): string {
   const groups = (['Names', 'Terms'] as const).map((g) => ({ g, items: entries.filter((e) => e.group === g) })).filter((x) => x.items.length);
@@ -137,14 +123,18 @@ function namesText(entries: NameEntry[]): string {
 }
 
 async function namesParts(store: KbStore, searchIn: string): Promise<ChatPart[]> {
-  const all = [...parseNames(await readOrNull(store, 'context/entities.md'), 'Names'), ...parseNames(await readOrNull(store, 'context/glossary.md'), 'Terms')];
+  const all = [
+    ...parseNames('people', await readOrNull(store, FILE.people), 'Names'),
+    ...parseNames('entities', await readOrNull(store, FILE.entities), 'Names'),
+    ...parseNames('glossary', await readOrNull(store, FILE.glossary), 'Terms'),
+  ];
   if (all.length === 0) return [];
   const count = (n: number) => `${n} entr${n === 1 ? 'y' : 'ies'}`;
   const everything = namesText(all);
   if (roughTokens(everything) <= NAMES_INLINE_TOKENS) {
     return [{ id: 'names', label: 'Names and terms', hint: `Clients, colleagues and terms from your notes (${count(all.length)}).`, text: everything, on: true }];
   }
-  const hit = all.filter((e) => mentions(searchIn, e.name));
+  const hit = all.filter((e) => isMentioned(e.entry, searchIn));
   const rest = all.filter((e) => !hit.includes(e));
   if (hit.length === 0) {
     return [{ id: 'names', label: 'Names and terms', hint: `${count(all.length)}. Off because none of them appears in the text above and the list is long.`, text: everything, on: false }];
@@ -161,7 +151,7 @@ const FRAME_RULES = [
 ];
 
 const outro = (inputs: string[]) =>
-  `---\n\nThat is all of it. Wait for my next message with the task. If something you need is missing${inputs.length ? ` (usually: ${inputs.join('; ')})` : ''}, ask me for it, one question at a time, instead of guessing.`;
+  `---\n\nThat is all of it. Wait for my next message with the task and work with what I give you. If something that is usually needed${inputs.length ? ` (${inputs.join('; ')})` : ''} is missing, do not stop: finish the task, say in one line at the end what you did not have, and ask only if you cannot do it without. Steps that need an app or a person, such as sending a message or checking a tracker, stay with me: list them in that line. Do not guess.`;
 
 // ---------------------------------------------------------------- a process
 
@@ -182,13 +172,17 @@ export async function buildProcessChatBundle(store: KbStore, slug: string, today
   const known = new Set(SECTION_KEYS.map((k) => SECTION_HEADINGS[k].toLowerCase()));
   const extra = proc.doc.sections.filter((s) => !known.has(s.heading.toLowerCase()) && s.body.trim() !== '');
   const facts = [
-    proc.fm.inputs.length ? `What I give you each time: ${proc.fm.inputs.join('; ')}.` : '',
+    proc.fm.inputs.length ? `What I usually give you: ${proc.fm.inputs.join('; ')}.` : '',
     proc.fm.output && proc.fm.output !== 'document' ? `What you hand back: ${proc.fm.output}.` : '',
   ].filter(Boolean);
   const processText = [
     `## How I do “${title}”`,
     ...facts,
-    ...wanted.flatMap((k) => (getSection(proc.doc, k) ? [`### ${SECTION_HEADINGS[k]}\n\n${getSection(proc.doc, k)}`] : [])),
+    ...wanted.flatMap((k) => {
+      // The steps are written with tags for Loam (how much an agent can do, skill links); a chat only needs the steps.
+      const text = k === 'steps' ? parseSteps(getSection(proc.doc, k)).map((st, i) => `${i + 1}. ${st.title}`).join('\n') : getSection(proc.doc, k);
+      return text ? [`### ${SECTION_HEADINGS[k]}\n\n${text}`] : [];
+    }),
     ...extra.map((s) => `### ${s.heading}\n\n${s.body}`),
   ].join('\n\n');
 
@@ -315,6 +309,6 @@ export function chatNotices(bundle: ChatBundle, selected: Iterable<string>): Cha
   const found = bundle.parts
     .filter((p) => p.required || on.has(p.id))
     .filter((p) => findSecretLike(p.text).length > 0)
-    .map((p): ChatNotice => ({ tone: 'warning', code: 'secret', text: `“${p.label}” has text that looks like a password or a key. Remove it from your notes, or untick this part, before you paste.` }));
+    .map((p): ChatNotice => ({ tone: 'warning', code: 'secret', text: `“${p.label}” has text that looks like a password or a key. Remove it from your notes before you paste.` }));
   return [...found, ...bundle.notices];
 }

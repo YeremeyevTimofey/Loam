@@ -7,18 +7,30 @@ const KEY = 'loam:folder';
 
 export const supportsFolders = (): boolean => typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function';
 
-export async function rememberFolder(handle: Folder): Promise<void> {
-  await set(KEY, handle);
+/** How long the page waits for the browser's own storage before it carries on without it. A healthy browser answers in milliseconds. */
+export const STORAGE_PATIENCE_MS = 1500;
+
+/** The value of a promise, or `fallback` when it fails or has not answered in time. Storage that never answers must not freeze the page. */
+export function withinTime<T>(work: Promise<T>, fallback: T, ms: number = STORAGE_PATIENCE_MS): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    work.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(fallback);
+      },
+    );
+  });
 }
 
-export async function recallFolder(): Promise<Folder | null> {
-  try {
-    const handle = await get<Folder>(KEY);
-    return handle ?? null;
-  } catch {
-    return null;
-  }
-}
+/** Remembering the folder is a convenience: if the browser cannot keep it, the page still works, it just asks again next time. */
+export const rememberFolder = (handle: Folder): Promise<void> => withinTime(set(KEY, handle), undefined);
+
+export const recallFolder = (): Promise<Folder | null> => withinTime(get<Folder>(KEY).then((h) => h ?? null), null);
 
 export const forgetFolder = (): Promise<void> => del(KEY);
 

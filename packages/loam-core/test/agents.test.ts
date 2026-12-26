@@ -5,7 +5,7 @@ import {
   InterviewInput,
   loadSkills,
   parseDoc,
-  planAddStarterSkill,
+  planCreateSkill,
   planDeleteSkill,
   planSaveInterview,
   planSyncAgentSkills,
@@ -14,9 +14,7 @@ import {
   countWords,
 } from '../src';
 import { runLint } from '../src/lint';
-import { freshBase, starterSkills, TODAY } from './helpers';
-
-const starter = (name: string) => starterSkills().find((s) => s.name === name)!;
+import { addSampleSkill, freshBase, TODAY } from './helpers';
 
 describe('working with agents other than Claude', () => {
   it('a new base has CLAUDE.md and GEMINI.md that both point to AGENTS.md', async () => {
@@ -29,7 +27,7 @@ describe('working with agents other than Claude', () => {
     const store = await freshBase();
     const agents = await store.readFile('AGENTS.md');
     expect(agents).toContain('## If the loam_* tools are not available');
-    expect(agents).toMatch(/Do not edit files in the base this way/);
+    expect(agents).toMatch(/Do not edit files this way/);
     expect(agents).toContain('Connect your agent');
     expect(countWords(agents)).toBeLessThan(500);
   });
@@ -38,7 +36,7 @@ describe('working with agents other than Claude', () => {
     const store = await freshBase();
     await store.writeFile('.agents/skills/my-own/SKILL.md', '---\nname: my-own\ndescription: Mine\n---\nMine.\n');
     await store.writeFile('.agents/skills/loam-lookalike-but-not-ours/notes.txt', 'keep');
-    await applyPlan(store, await planAddStarterSkill(store, starter('meeting-summary'), TODAY));
+    await addSampleSkill(store, 'meeting-summary');
     await applyPlan(store, await planSyncAgentSkills(store));
     for (const root of ['.claude/skills', '.agents/skills']) {
       const text = await store.readFile(`${root}/loam-meeting-summary/SKILL.md`);
@@ -56,18 +54,23 @@ describe('working with agents other than Claude', () => {
     expect(await store.exists('.agents/skills/my-own/SKILL.md')).toBe(true);
   });
 
-  it('process skills are exported to both folders too, and imported text stays inside its frame', async () => {
+  it('a skill made from a process is exported to both folders too, and the interview alone makes none', async () => {
     const store = await freshBase();
     const input = InterviewInput.parse({ profile: { name: 'Sarah', role: 'AM' }, processes: [{ title: 'Weekly report', frequency: 'weekly', minutes_per_run: 40, automation: 'ready' }], complete: true });
     await applyPlan(store, (await planSaveInterview(store, input, TODAY)).plan);
     await applyPlan(store, await planSyncAgentSkills(store));
+    expect((await loadSkills(store)).skills).toHaveLength(0);
+    expect(await store.exists('.agents/skills/loam-weekly-report/SKILL.md')).toBe(false);
+    await applyPlan(store, (await planCreateSkill(store, { process: 'weekly-report', today: TODAY })).plan);
+    await applyPlan(store, await planSyncAgentSkills(store));
     expect(await store.exists('.agents/skills/loam-weekly-report/SKILL.md')).toBe(true);
+    expect(await store.exists('.claude/skills/loam-weekly-report/SKILL.md')).toBe(true);
     expect((await loadSkills(store)).skills).toHaveLength(1);
   });
 
   it('Health notices a damaged copy in .agents/skills and Sync repairs it', async () => {
     const store = await freshBase();
-    await applyPlan(store, await planAddStarterSkill(store, starter('task-handoff'), TODAY));
+    await addSampleSkill(store, 'task-handoff');
     await applyPlan(store, await planSyncAgentSkills(store));
     await store.writeFile('.agents/skills/loam-task-handoff/SKILL.md', 'tampered');
     const before = await runLint(store, { today: TODAY });

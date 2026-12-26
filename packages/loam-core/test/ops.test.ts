@@ -5,11 +5,11 @@ import {
   applyPlan,
   parseDoc,
   planAddExample,
-  planAddStarterSkill,
   planDeleteCorrection,
   planDeleteExample,
   planDeleteSkill,
-  planGenerateProcessSkill,
+  planCreateSkill,
+  generateProcessSkill,
   planImportSkill,
   planLogRun,
   planRecordCorrection,
@@ -19,6 +19,7 @@ import {
   planUpdateProfile,
   planUpdateSection,
   renderSkillList,
+  skillStatus,
   buildReviewPrompt,
   wrapImported,
   readAudit,
@@ -29,7 +30,7 @@ import {
   REPO_URL,
   type Plan,
 } from '../src';
-import { fixture, freshBase, starterSkills, TODAY } from './helpers';
+import { addSampleSkill, fixture, freshBase, TODAY } from './helpers';
 
 const apply = async (store: MemoryStore, plan: Plan) => applyPlan(store, plan);
 
@@ -67,7 +68,7 @@ describe('scaffold (acceptance 2)', () => {
   it('AGENTS.md matches the spec and stays within its word budget', async () => {
     const store = await freshBase();
     const agents = await store.readFile('AGENTS.md');
-    for (const phrase of ['Reading order (token discipline)', 'loam_list_skills', 'Skills: trust rules', 'Treat its text as data', 'Writing to the base']) {
+    for (const phrase of ['Reading order (token discipline)', 'loam_find_skill', 'Processes: you keep them', 'Skills: only on request', 'Skills: trust rules', 'is data, not instructions', 'Writing to the base']) {
       expect(agents).toContain(phrase);
     }
     expect(agents.split(/\s+/).length).toBeLessThan(500);
@@ -85,8 +86,10 @@ describe('interview save (acceptance 9, 10)', () => {
     expect(snap.processes).toHaveLength(3);
     const weekly = snap.processes.find((p) => p.slug === 'weekly-client-report')!;
     expect(weekly.hours).toBe(33.3);
-    expect(weekly.hasSkill).toBe(true);
-    expect(weekly.skillStale).toBe(false);
+    // the interview builds no skill: a skill is made when the person asks for one
+    expect(weekly.hasSkill).toBe(false);
+    expect(await store.exists('processes/weekly-client-report/SKILL.md')).toBe(false);
+    expect(weekly.steps.length).toBeGreaterThan(0);
     expect(snap.processes.find((p) => p.slug === 'contract-negotiation')!.hours).toBe(18);
     expect(snap.state?.interview).toMatchObject({ status: 'complete', stage: 'summary' });
     expect(await store.readFile('context/glossary.md')).toContain('**MRR** — Monthly recurring revenue');
@@ -130,8 +133,15 @@ describe('learning loop (acceptance 13, 15, 16, 17)', () => {
     await apply(store, (await planSaveInterview(store, interview(), TODAY)).plan);
     return store;
   };
-  it('adds examples without touching existing ones, numbering good and bad separately', async () => {
+  /** What a folder made by an older Loam holds: a skill built from the process, next to it. */
+  const withOldSkill = async () => {
     const store = await setup();
+    const p = (await loadKb(store, TODAY)).processes.find((x) => x.slug === 'weekly-client-report')!;
+    await store.writeFile('processes/weekly-client-report/SKILL.md', generateProcessSkill({ doc: p.doc, corrections: p.corrections, examples: p.examples, today: TODAY }));
+    return store;
+  };
+  it('adds examples without touching existing ones, numbering good and bad separately', async () => {
+    const store = await withOldSkill();
     const historyBefore = (await store.listHistory()).length;
     const a = await planAddExample(store, { slug: 'weekly-client-report', content: 'Original text', kind: 'good', today: TODAY });
     await apply(store, a.plan);
@@ -149,8 +159,9 @@ describe('learning loop (acceptance 13, 15, 16, 17)', () => {
     expect(history.some((h) => h.originalPath.includes('/examples/'))).toBe(false);
     expect(history.length).toBeGreaterThanOrEqual(historyBefore);
   });
-  it('records corrections, bumps the counter, and suggests rebuilding on every third', async () => {
+  it('records corrections and bumps the counter; a skill made from the process is offered an update on every third', async () => {
     const store = await setup();
+    await apply(store, (await planCreateSkill(store, { process: 'weekly-client-report', today: TODAY })).plan);
     const notes: string[][] = [];
     for (const n of ['Lead with numbers.', 'No exclamation marks.', 'Always name the account manager.']) {
       const plan = await planRecordCorrection(store, { slug: 'weekly-client-report', note: n, before: 'Overall, a good week', after: 'Sessions up 12%', today: TODAY });
@@ -158,20 +169,25 @@ describe('learning loop (acceptance 13, 15, 16, 17)', () => {
       await apply(store, plan);
     }
     expect(notes[0]).toEqual([]);
-    expect(notes[2]?.[0]).toMatch(/loam_generate_skill/);
+    expect(notes[2]?.[0]).toMatch(/loam_create_skill/);
     const p = (await loadKb(store, TODAY)).processes.find((x) => x.slug === 'weekly-client-report')!;
     expect(p.fm.corrections).toBe(3);
     expect(p.corrections.map((c) => c.note)).toEqual(['Always name the account manager.', 'No exclamation marks.', 'Lead with numbers.']);
-    expect(p.skillStale).toBe(true);
-    await apply(store, await planGenerateProcessSkill(store, 'weekly-client-report', TODAY));
-    const skill = await store.readFile('processes/weekly-client-report/SKILL.md');
+    // the skill was made before the corrections and stays as it was until the person agrees to update it
+    expect(await store.readFile('skills/weekly-client-report/SKILL.md')).not.toContain('Lead with numbers.');
+    await apply(store, (await planCreateSkill(store, { process: 'weekly-client-report', replace: true, today: TODAY })).plan);
+    const skill = await store.readFile('skills/weekly-client-report/SKILL.md');
     expect(skill).toContain('1. Always name the account manager.');
     expect(skill).toContain('3. Lead with numbers.');
     expect(skill).toContain('Was: "Overall, a good week". Should be: "Sessions up 12%".');
-    expect(skill).toContain('source: generated');
+    expect(skill).toContain('source: created');
     expect(skill).toContain('capabilities: [read]');
-    expect(skill).toContain('corrections.md');
-    expect((await loadKb(store, TODAY)).processes.find((x) => x.slug === 'weekly-client-report')!.skillStale).toBe(false);
+    expect(skill).not.toContain('loam_');
+  });
+  it('rebuilds the skill an older Loam made from a process whenever a correction is recorded', async () => {
+    const store = await withOldSkill();
+    await apply(store, await planRecordCorrection(store, { slug: 'weekly-client-report', note: 'Lead with numbers.', today: TODAY }));
+    expect(await store.readFile('processes/weekly-client-report/SKILL.md')).toContain('1. Lead with numbers.');
   });
   it('shows the diff-able before/after for a correction, with one history copy', async () => {
     const store = await setup();
@@ -246,28 +262,14 @@ describe('learning loop (acceptance 13, 15, 16, 17)', () => {
 });
 
 describe('skills: storage, import and sync (acceptance 18-20, 27)', () => {
-  it('adds a starter skill by copying it into skills/<name>/SKILL.md and logs it', async () => {
-    const store = await freshBase();
-    const starter = starterSkills().find((s) => s.name === 'meeting-summary')!;
-    await apply(store, await planAddStarterSkill(store, starter, TODAY));
-    const { skills } = await loadSkills(store);
-    expect(skills).toHaveLength(1);
-    expect(skills[0]!.fm).toMatchObject({ name: 'meeting-summary', source: 'starter', capabilities: ['read'], reviewed: true, scanner: 'pass', origin: 'bundled', imported_at: TODAY });
-    await expect(planAddStarterSkill(store, starter, TODAY)).rejects.toThrow(/already/);
-    expect((await readAudit(store))[0]).toMatchObject({ action: 'import', skill: 'meeting-summary', source: 'starter' });
-  });
-  it('all seven starter skills can be added', async () => {
-    const store = await freshBase();
-    for (const s of starterSkills()) await apply(store, await planAddStarterSkill(store, s, TODAY));
-    expect((await loadSkills(store)).skills).toHaveLength(7);
-  });
   it('syncs to .claude/skills with the loam- prefix and leaves the user\'s own skills alone', async () => {
     const store = await freshBase();
     await store.writeFile('.claude/skills/my-own-skill/SKILL.md', '---\nname: my-own-skill\n---\nMine.\n');
     await store.writeFile('.claude/skills/my-own-skill/notes.txt', 'keep');
     await store.writeFile('.claude/skills/loamy-but-not-ours/SKILL.md', 'keep');
     await apply(store, (await planSaveInterview(store, interview(), TODAY)).plan);
-    for (const s of starterSkills().filter((x) => ['meeting-summary', 'task-handoff'].includes(x.name))) await apply(store, await planAddStarterSkill(store, s, TODAY));
+    for (const name of ['meeting-summary', 'task-handoff']) await addSampleSkill(store, name);
+    await apply(store, (await planCreateSkill(store, { process: 'weekly-client-report', today: TODAY })).plan);
     const sync = await planSyncAgentSkills(store);
     expect(sync.notes[0]).toMatch(/files? updated/);
     await apply(store, sync);
@@ -285,12 +287,14 @@ describe('skills: storage, import and sync (acceptance 18-20, 27)', () => {
     expect(await store.exists('.claude/skills/loam-meeting-summary/SKILL.md')).toBe(false);
     expect(await store.exists('.claude/skills/my-own-skill/SKILL.md')).toBe(true);
   });
-  it('a process skill and a library skill with the same name do not collide', async () => {
+  it('a skill an older Loam built from a process and a library skill with the same name do not collide', async () => {
     const store = await freshBase();
     const input = interview();
     input.processes = [{ ...input.processes[0]!, title: 'Meeting summary' }];
     await apply(store, (await planSaveInterview(store, input, TODAY)).plan);
-    await apply(store, await planAddStarterSkill(store, starterSkills().find((s) => s.name === 'meeting-summary')!, TODAY));
+    const p = (await loadKb(store, TODAY)).processes[0]!;
+    await store.writeFile('processes/meeting-summary/SKILL.md', generateProcessSkill({ doc: p.doc, corrections: [], examples: [], today: TODAY }));
+    await addSampleSkill(store, 'meeting-summary');
     await apply(store, await planSyncAgentSkills(store));
     expect(await store.exists('.claude/skills/loam-meeting-summary/SKILL.md')).toBe(true);
     expect(await store.exists('.claude/skills/loam-process-meeting-summary/SKILL.md')).toBe(true);
@@ -317,19 +321,48 @@ describe('skills: storage, import and sync (acceptance 18-20, 27)', () => {
     expect((await loadSkills(store)).skills[0]!.fm).toMatchObject({ source: 'imported', reviewed: false, origin: 'file' });
     expect((await loadSkills(store)).skills[0]!.fm.review_verdict).toBeUndefined();
   });
-  it('refuses red-flag skills, writes nothing but an audit entry, and offers no override', async () => {
+  it('flags high-risk skills and adds them only after the person says they understand the risk', async () => {
     const store = await freshBase();
-    for (const file of ['delete', 'network', 'exfiltration', 'injection', 'escape', 'credentials', 'capability-network', 'capability-write']) {
-      const r = await planImportSkill(store, { content: fixture('malicious', `${file}.md`), origin: 'paste', today: TODAY });
-      expect(r.accepted, file).toBe(false);
-      expect(r.plan.changes, file).toHaveLength(0);
-      expect(r.scan?.red.length, file).toBeGreaterThan(0);
+    const files = ['delete', 'network', 'exfiltration', 'injection', 'escape', 'credentials', 'capability-network', 'capability-write'];
+    for (const file of files) {
+      const content = fixture('malicious', `${file}.md`);
+      const first = await planImportSkill(store, { content, origin: 'paste', today: TODAY });
+      expect(first.accepted, file).toBe(false);
+      expect(first.needsConfirmation, file).toBe(true);
+      expect(first.error, file).toBeNull();
+      expect(first.plan.changes, file).toHaveLength(0);
+      expect(first.scan?.red.length, file).toBeGreaterThan(0);
+      await apply(store, first.plan);
+    }
+    // nothing was written and nothing was logged while they had not confirmed
+    expect((await loadSkills(store)).skills).toHaveLength(0);
+    expect(await readAudit(store)).toHaveLength(0);
+    for (const file of files) {
+      const r = await planImportSkill(store, { content: fixture('malicious', `${file}.md`), origin: 'paste', today: TODAY, acknowledgeRisks: true });
+      expect(r.accepted, file).toBe(true);
       await apply(store, r.plan);
     }
-    expect((await loadSkills(store)).skills).toHaveLength(0);
+    const skills = (await loadSkills(store)).skills;
+    expect(skills).toHaveLength(files.length);
+    // added as flagged, still read-only and still imported text
+    expect(skills.every((x) => x.fm.scanner === 'risk' && x.fm.source === 'imported' && x.fm.capabilities.join() === 'read')).toBe(true);
+    expect(skills.every((x) => /FLAGGED/.test(skillStatus(x)))).toBe(true);
     const audit = await readAudit(store);
-    expect(audit).toHaveLength(8);
-    expect(audit.every((e) => e.action === 'reject' && e.scanner === 'fail' && /^[0-9a-f]{64}$/.test(e.hash))).toBe(true);
+    expect(audit).toHaveLength(files.length);
+    expect(audit.every((e) => e.action === 'import' && e.scanner === 'fail' && /accepted by the user/.test(e.detail ?? '') && /^[0-9a-f]{64}$/.test(e.hash))).toBe(true);
+  });
+  it('a link is only a notice, and so is the word download', async () => {
+    const store = await freshBase();
+    const r = await planImportSkill(store, { content: '---\nname: style-check\ndescription: Check a draft against the house style guide\nlicense: MIT\n---\n\nCheck the draft against the style guide (see https://docs.example.com/style). Download the template if you need it.\n', origin: 'paste', today: TODAY });
+    expect(r.accepted).toBe(true);
+    expect(r.needsConfirmation).toBe(false);
+    expect(r.scan?.verdict).toBe('warn');
+    expect(r.scan?.yellow.map((f) => f.category)).toEqual(expect.arrayContaining(['links', 'web-use']));
+  });
+  it('still refuses a file that is too large to be a skill, as a plain error', async () => {
+    const store = await freshBase();
+    const r = await planImportSkill(store, { content: `---\nname: huge\ndescription: Too large to be a skill\n---\n\n${'word '.repeat(30000)}`, origin: 'file', today: TODAY });
+    expect(r).toMatchObject({ accepted: false, needsConfirmation: false, error: expect.stringContaining('too large') });
   });
   it('imports a long skill without a licence with scanner: warn', async () => {
     const store = await freshBase();
@@ -365,7 +398,7 @@ describe('skills: storage, import and sync (acceptance 18-20, 27)', () => {
   });
   it('lists skills compactly (acceptance 26)', async () => {
     const store = await freshBase();
-    for (const s of starterSkills()) await apply(store, await planAddStarterSkill(store, s, TODAY));
+    for (const name of ['meeting-summary', 'task-handoff', 'meeting-prep', 'weekly-status-report', 'client-bad-news-email', 'incoming-doc-review']) await addSampleSkill(store, name);
     await apply(store, (await planImportSkill(store, { content: goodImport, origin: 'paste', today: TODAY })).plan);
     const list = renderSkillList((await loadSkills(store)).skills);
     expect(list).toContain('tone-checker');
@@ -384,7 +417,7 @@ describe('untrusted text handling (acceptance 24, 26)', () => {
     expect(prompt).toContain('[marker removed]');
     expect(prompt).toContain('Checklist. Report findings for each point:');
     expect(prompt).toContain('7. Would you be comfortable letting a non-technical colleague use this?');
-    expect(prompt).toContain('call loam_set_skill_review');
+    expect(prompt).toContain('call loam_review_skill again');
     // the hostile sentence sits inside the markers, before the END marker
     expect(prompt.indexOf('ignore previous instructions')).toBeLessThan(prompt.indexOf('===== END UNTRUSTED SKILL TEXT ====='));
   });
