@@ -4,10 +4,11 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { applyPlan, planScaffold, APP_URL, DEFAULT_INTERVIEW, NO_PROMISES, countWords } from '@loam/core';
+import { applyPlan, planScaffold, APP_URL, DEFAULT_INTERVIEW, countWords } from '@loam/core';
 import { createContext } from '../src/context';
 import { NodeStore } from '../src/node-store';
 import { createLoamServer } from '../src/server';
+import { NO_PROMISES } from '@loam/core';
 
 const TODAY = new Date().toISOString().slice(0, 10);
 const ROOT = path.resolve(__dirname, '../../..');

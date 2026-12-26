@@ -114,7 +114,7 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
       await page.getByRole('dialog').waitFor({ state: 'hidden' });
       const after = JSON.parse((await readFolder(page))['.loam/interview.json']!);
       expect(after.title).toBe('Loam onboarding interview');
-      expect(after.version).toBe(5); // the short, open interview that builds the map and the pipelines (version 5)
+      expect(after.version).toBe(6); // the short, open interview that builds the map and the pipelines (version 6)
       // when the script is the newest there is nothing to offer
       await page.getByRole('button', { name: 'Redo interview' }).click();
       await page.getByText('Examples, corrections and run counts of processes you already have are kept.').waitFor();
