@@ -13,9 +13,8 @@ concurrency:
 
 jobs:
   verify:
-    # Pull requests run on Linux, so they do not wait for a macOS machine. main and a manual run stay on macOS, where the
-    # packed extension's SQLite index and the capital-letter folder paths can be checked.
-    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'macos-latest' }}
+    # Linux, so that nothing waits for a macOS machine. The few checks that need a Mac are in macos.yml.
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

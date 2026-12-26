@@ -71,7 +71,15 @@ Also enable *Private vulnerability reporting* (Settings → Security) so `SECURI
 
 ## 5. A release (the download button and the npm package)
 
-First put the same version number in `package.json`, `apps/mcp-server/package.json` and `apps/mcp-server/manifest.json` (`check:rules` enforces it; the other two workspace packages follow), run `npm install` and `npm run verify`, and merge. Then publish the package by hand the first time (see below), and tag the merged commit of `main`:
+First put the same version number in `package.json`, `apps/mcp-server/package.json` and `apps/mcp-server/manifest.json` (`check:rules` enforces it; the other two workspace packages follow), run `npm install` and `npm run verify`, and merge. Then publish the package by hand the first time (see below), and tag the merged commit of `main`.
+
+**Before you tag, that commit must have passed on a Mac.** The release runs on Linux, where the native SQLite index of the extension cannot be tested. Either *macOS check* on the Actions tab is green for the commit, or you run this on a Mac, on a clean checkout of it, and no test of `mcpb.test.ts` is skipped:
+
+```bash
+npm ci && npm run pack:mcpb && npm test
+```
+
+Then:
 
 ```bash
 git fetch origin
