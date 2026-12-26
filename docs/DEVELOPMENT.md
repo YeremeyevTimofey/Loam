@@ -58,4 +58,4 @@ scripts/                    demo data, assets, screenshots, rules audit, README 
 
 ## CI and deploys
 
-`.github/workflows/ci.yml` runs the quick level on every pull request and the full one on every push to `main`; *Run workflow* on the Actions tab runs the full one on any branch. `deploy-web.yml` publishes `apps/web/dist` to Cloudflare Pages on every push to `main`. `release-mcpb.yml` publishes a release on a `v*` tag. See [PUBLISHING.md](PUBLISHING.md).
+`.github/workflows/ci.yml` runs the quick level on every pull request, on Linux, and the full one on every push to `main`, on macOS; *Run workflow* on the Actions tab runs the full one, on macOS, on any branch. On Linux the packed extension has no SQLite binary, so that one test is skipped there, and the tests of folder paths spelled with other capitals pass without checking anything: both are real only on macOS and Windows. `deploy-web.yml` publishes `apps/web/dist` to Cloudflare Pages on every push to `main`. `release-mcpb.yml` publishes a release on a `v*` tag. See [PUBLISHING.md](PUBLISHING.md).
