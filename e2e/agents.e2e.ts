@@ -53,8 +53,8 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
       const names = await page.getByRole('radio').allInnerTexts();
       expect(names).toEqual(['Claude Desktop', 'Claude Code', 'Cursor', 'Codex', 'VS Code (Copilot)', 'Gemini CLI', 'Windsurf', 'Another agent']);
       expect(await page.getByRole('radio', { name: 'Claude Desktop' }).getAttribute('aria-checked')).toBe('true');
-      expect(await page.getByRole('link', { name: 'Download loam.mcpb' }).getAttribute('href')).toBe(cfg.download.path);
-      expect(await page.getByText('Run my Loam onboarding interview').first().isVisible()).toBe(true);
+      expect(await page.getByRole('link', { name: 'Download memigo.mcpb' }).getAttribute('href')).toBe(cfg.download.path);
+      expect(await page.getByText('Run my Memigo onboarding interview').first().isVisible()).toBe(true);
     } finally {
       await context.close();
     }
@@ -65,7 +65,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
     try {
       for (const name of ['Claude Code', 'Cursor', 'Codex', 'VS Code (Copilot)', 'Gemini CLI', 'Windsurf', 'Another agent']) {
         await page.getByRole('radio', { name, exact: true }).click();
-        await page.getByText(/set Loam up for you/).first().waitFor();
+        await page.getByText(/set Memigo up for you/).first().waitFor();
         const copy = page.getByRole('button', { name: /^Copy message/ });
         expect(await copy.count(), name).toBe(1);
         // the path field and the commands are inside the folded block, not in the way
@@ -90,14 +90,14 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
       await pickAgent(page, 'Cursor');
       await page.getByText('Enter the folder path above').waitFor();
       await setSystem(page, 'Mac');
-      await page.getByLabel(/Full path of the folder/).fill('"/Users/sarah/My Documents/Loam"');
-      const href = await page.getByRole('link', { name: 'Add Loam to Cursor' }).getAttribute('href');
+      await page.getByLabel(/Full path of the folder/).fill('"/Users/sarah/My Documents/Memigo"');
+      const href = await page.getByRole('link', { name: 'Add Memigo to Cursor' }).getAttribute('href');
       const url = new URL(href!);
       expect(`${url.protocol}//${url.host}${url.pathname}`).toBe('cursor://anysphere.cursor-deeplink/mcp/install');
-      const expected = { command: 'npx', args: ['-y', cfg.npmPackage, '--folder', '/Users/sarah/My Documents/Loam'] };
+      const expected = { command: 'npx', args: ['-y', cfg.npmPackage, '--folder', '/Users/sarah/My Documents/Memigo'] };
       expect(JSON.parse(Buffer.from(url.searchParams.get('config')!, 'base64').toString())).toEqual(expected);
       const [file] = await codeBlocks(page);
-      expect(JSON.parse(file!).mcpServers.loam).toEqual(expected);
+      expect(JSON.parse(file!).mcpServers.memigo).toEqual(expected);
       expect(await page.getByText('~/.cursor/mcp.json').count()).toBeGreaterThan(0);
       expect(await page.getByText(/Cursor reads AGENTS\.md/).count()).toBe(1);
     } finally {
@@ -110,15 +110,15 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
     try {
       await pickAgent(page, 'Codex');
       await setSystem(page, 'Mac');
-      await page.getByLabel(/Full path of the folder/).fill("/Users/sarah/Sarah's Loam");
+      await page.getByLabel(/Full path of the folder/).fill("/Users/sarah/Sarah's Memigo");
       const [command, toml] = await codeBlocks(page);
-      expect(command).toBe(`codex mcp add loam -- npx -y ${cfg.npmPackage} --folder '/Users/sarah/Sarah'\\''s Loam'`);
-      expect((parseToml(toml!) as { mcp_servers: { loam: unknown } }).mcp_servers.loam).toEqual({ command: 'npx', args: ['-y', cfg.npmPackage, '--folder', "/Users/sarah/Sarah's Loam"], startup_timeout_sec: 60 });
+      expect(command).toBe(`codex mcp add memigo -- npx -y ${cfg.npmPackage} --folder '/Users/sarah/Sarah'\\''s Memigo'`);
+      expect((parseToml(toml!) as { mcp_servers: { memigo: unknown } }).mcp_servers.memigo).toEqual({ command: 'npx', args: ['-y', cfg.npmPackage, '--folder', "/Users/sarah/Sarah's Memigo"], startup_timeout_sec: 60 });
       await setSystem(page, 'Windows');
-      await page.getByLabel(/Full path of the folder/).fill('C:\\Users\\Sarah\\Documents\\Loam');
+      await page.getByLabel(/Full path of the folder/).fill('C:\\Users\\Sarah\\Documents\\Memigo');
       const [winCommand, winToml] = await codeBlocks(page);
-      expect(winCommand).toBe(`codex mcp add loam -- cmd /c npx -y ${cfg.npmPackage} --folder "C:\\Users\\Sarah\\Documents\\Loam"`);
-      expect((parseToml(winToml!) as { mcp_servers: { loam: { command: string; args: string[] } } }).mcp_servers.loam).toMatchObject({ command: 'cmd', args: ['/c', 'npx', '-y', cfg.npmPackage, '--folder', 'C:\\Users\\Sarah\\Documents\\Loam'] });
+      expect(winCommand).toBe(`codex mcp add memigo -- cmd /c npx -y ${cfg.npmPackage} --folder "C:\\Users\\Sarah\\Documents\\Memigo"`);
+      expect((parseToml(winToml!) as { mcp_servers: { memigo: { command: string; args: string[] } } }).mcp_servers.memigo).toMatchObject({ command: 'cmd', args: ['/c', 'npx', '-y', cfg.npmPackage, '--folder', 'C:\\Users\\Sarah\\Documents\\Memigo'] });
     } finally {
       await context.close();
     }
@@ -129,22 +129,22 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
     try {
       await pickAgent(page, 'Claude Code');
       await setSystem(page, 'Linux');
-      await page.getByLabel(/Full path of the folder/).fill('/home/sarah/Loam');
-      expect((await codeBlocks(page))[0]).toBe(`claude mcp add --transport stdio --scope user loam -- npx -y ${cfg.npmPackage} --folder /home/sarah/Loam`);
+      await page.getByLabel(/Full path of the folder/).fill('/home/sarah/Memigo');
+      expect((await codeBlocks(page))[0]).toBe(`claude mcp add --transport stdio --scope user memigo -- npx -y ${cfg.npmPackage} --folder /home/sarah/Memigo`);
       await pickAgent(page, 'VS Code (Copilot)');
-      const link = new URL((await page.getByRole('link', { name: 'Add Loam to VS Code' }).getAttribute('href'))!.replace('vscode:mcp/install?', 'http://x/?q='));
-      expect(JSON.parse(link.searchParams.get('q')!)).toEqual({ name: 'loam', type: 'stdio', command: 'npx', args: ['-y', cfg.npmPackage, '--folder', '/home/sarah/Loam'] });
+      const link = new URL((await page.getByRole('link', { name: 'Add Memigo to VS Code' }).getAttribute('href'))!.replace('vscode:mcp/install?', 'http://x/?q='));
+      expect(JSON.parse(link.searchParams.get('q')!)).toEqual({ name: 'memigo', type: 'stdio', command: 'npx', args: ['-y', cfg.npmPackage, '--folder', '/home/sarah/Memigo'] });
       const vsBlocks = await codeBlocks(page);
-      expect(JSON.parse(vsBlocks.at(-1)!).servers.loam.type).toBe('stdio');
+      expect(JSON.parse(vsBlocks.at(-1)!).servers.memigo.type).toBe('stdio');
       await pickAgent(page, 'Gemini CLI');
-      expect(JSON.parse((await codeBlocks(page))[0]!).mcpServers.loam).toMatchObject({ command: 'npx', timeout: 60000 });
+      expect(JSON.parse((await codeBlocks(page))[0]!).mcpServers.memigo).toMatchObject({ command: 'npx', timeout: 60000 });
       expect(await page.getByText(/GEMINI\.md/).count()).toBeGreaterThan(0);
       await pickAgent(page, 'Windsurf');
-      expect(JSON.parse((await codeBlocks(page))[0]!).mcpServers.loam.args).toContain('/home/sarah/Loam');
+      expect(JSON.parse((await codeBlocks(page))[0]!).mcpServers.memigo.args).toContain('/home/sarah/Memigo');
       await pickAgent(page, 'Another agent');
-      expect(JSON.parse((await codeBlocks(page))[0]!).mcpServers.loam.command).toBe('npx');
+      expect(JSON.parse((await codeBlocks(page))[0]!).mcpServers.memigo.command).toBe('npx');
       // a chat in a browser cannot be connected; the screen says so and points to the read-only copy
-      expect(await page.getByText(/cannot run a local server, so it cannot save to Loam/).count()).toBe(1);
+      expect(await page.getByText(/cannot run a local server, so it cannot save to Memigo/).count()).toBe(1);
       expect(await page.getByText(/Copy for any chat/).count()).toBe(1);
     } finally {
       await context.close();
@@ -157,19 +157,19 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
       await pickAgent(page, 'Codex');
       await setSystem(page, 'Mac');
       const input = page.getByLabel(/Full path of the folder/);
-      await input.fill('Loam');
+      await input.fill('Memigo');
       await page.getByRole('alert').filter({ hasText: 'full path' }).waitFor();
       await input.fill('/Users/sarah/Notes');
       await page.getByRole('alert').filter({ hasText: 'ends in “Notes”' }).waitFor();
-      await input.fill('C:\\Users\\Sarah\\Loam');
+      await input.fill('C:\\Users\\Sarah\\Memigo');
       await page.getByRole('alert').filter({ hasText: 'Windows-style' }).waitFor();
-      await input.fill('/Users/sarah/Loam');
+      await input.fill('/Users/sarah/Memigo');
       expect(await page.getByRole('alert').count()).toBe(0);
       await page.reload({ waitUntil: 'networkidle' });
-      await page.getByRole('button', { name: /Continue with Loam/ }).click();
+      await page.getByRole('button', { name: /Continue with Memigo/ }).click();
       await page.getByRole('heading', { name: 'Connect your agent' }).waitFor();
       await pickAgent(page, 'Cursor');
-      expect(await page.getByLabel(/Full path of the folder/).inputValue()).toBe('/Users/sarah/Loam');
+      expect(await page.getByLabel(/Full path of the folder/).inputValue()).toBe('/Users/sarah/Memigo');
     } finally {
       await context.close();
     }
@@ -180,9 +180,9 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
     try {
       await pickAgent(page, 'Claude Code');
       await setSystem(page, 'Mac');
-      await page.getByLabel(/Full path of the folder/).fill('/Users/sarah/Loam');
+      await page.getByLabel(/Full path of the folder/).fill('/Users/sarah/Memigo');
       await page.getByRole('button', { name: /Copy: Run this in your terminal/ }).click();
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`claude mcp add --transport stdio --scope user loam -- npx -y ${cfg.npmPackage} --folder /Users/sarah/Loam`);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`claude mcp add --transport stdio --scope user memigo -- npx -y ${cfg.npmPackage} --folder /Users/sarah/Memigo`);
     } finally {
       await context.close();
     }
@@ -196,7 +196,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
         const input = page.getByLabel(/Full path of the folder/);
         if (await input.count()) {
           await page.getByLabel('System', { exact: true }).selectOption({ label: 'Mac' });
-          await input.fill('/Users/sarah/Loam');
+          await input.fill('/Users/sarah/Memigo');
         }
         await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
         const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
@@ -231,7 +231,7 @@ describe('the download link goes straight to the file, not to a GitHub page', ()
     const res = await fetch(`${site.origin}${cfg.download.path}`, { redirect: 'manual' });
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBe(cfg.releaseDownloadUrl);
-    expect(cfg.releaseDownloadUrl).toMatch(/^https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/latest\/download\/loam\.mcpb$/);
+    expect(cfg.releaseDownloadUrl).toMatch(/^https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/latest\/download\/memigo\.mcpb$/);
     expect(readFileSync(path.join(REPO, 'apps/web/dist/_redirects'), 'utf8').trim()).toBe(`${cfg.download.path} ${cfg.releaseDownloadUrl} 302`);
     const headers = readFileSync(path.join(REPO, 'apps/web/dist/_headers'), 'utf8');
     expect(headers).toContain(cfg.analytics.origin);
@@ -240,15 +240,15 @@ describe('the download link goes straight to the file, not to a GitHub page', ()
 
   for (const [where, open] of [
     ['the install page', async (page: Page) => { await page.goto(`${site.origin}/install`, { waitUntil: 'networkidle' }); }],
-    ['the app', async (page: Page) => { await page.goto(`${site.origin}/app`, { waitUntil: 'networkidle' }); await page.getByRole('button', { name: 'Choose folder' }).click(); await page.getByRole('link', { name: 'Download loam.mcpb' }).waitFor(); }],
+    ['the app', async (page: Page) => { await page.goto(`${site.origin}/app`, { waitUntil: 'networkidle' }); await page.getByRole('button', { name: 'Choose folder' }).click(); await page.getByRole('link', { name: 'Download memigo.mcpb' }).waitFor(); }],
   ] as const) {
     it(`one click on ${where} starts the download and leaves the page where it is`, async () => {
       // A stand-in for GitHub: "latest/download" redirects once more to the stored file, which is served as an attachment.
       const store = createServer((req, res) => {
-        if (req.url === '/latest/download/loam.mcpb') {
-          res.writeHead(302, { location: '/stored/loam.mcpb' }).end();
-        } else if (req.url === '/stored/loam.mcpb') {
-          res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-disposition': 'attachment; filename=loam.mcpb' }).end(Buffer.from('PK\u0003\u0004 fake bundle'));
+        if (req.url === '/latest/download/memigo.mcpb') {
+          res.writeHead(302, { location: '/stored/memigo.mcpb' }).end();
+        } else if (req.url === '/stored/memigo.mcpb') {
+          res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-disposition': 'attachment; filename=memigo.mcpb' }).end(Buffer.from('PK\u0003\u0004 fake bundle'));
         } else res.writeHead(404).end();
       });
       await new Promise<void>((resolve) => store.listen(0, '127.0.0.1', resolve));
@@ -258,14 +258,14 @@ describe('the download link goes straight to the file, not to a GitHub page', ()
         await useFakeFolderPicker(context);
         await context.route(/plausible\.io/, (r) => r.abort());
         // Our own address, exactly as the site answers it, but pointing the last hop at the stand-in.
-        await context.route(`${site.origin}${cfg.download.path}`, (route) => route.fulfill({ status: 302, headers: { location: `http://127.0.0.1:${port}/latest/download/loam.mcpb` } }));
+        await context.route(`${site.origin}${cfg.download.path}`, (route) => route.fulfill({ status: 302, headers: { location: `http://127.0.0.1:${port}/latest/download/memigo.mcpb` } }));
         const page = await context.newPage();
         await open(page);
         const before = page.url();
-        const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download loam.mcpb' }).click()]);
-        expect(download.suggestedFilename()).toBe('loam.mcpb');
+        const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download memigo.mcpb' }).click()]);
+        expect(download.suggestedFilename()).toBe('memigo.mcpb');
         expect(page.url()).toBe(before);
-        expect(await page.getByRole('link', { name: 'Download loam.mcpb' }).isVisible()).toBe(true);
+        expect(await page.getByRole('link', { name: 'Download memigo.mcpb' }).isVisible()).toBe(true);
       } finally {
         await context.close();
         store.close();
@@ -336,7 +336,7 @@ describe('the install page covers every agent', () => {
     await context.route(/plausible\.io/, (r) => r.abort());
     const page = await context.newPage();
     await page.goto(`${site.origin}/install`, { waitUntil: 'networkidle' });
-    expect(await page.getByRole('heading', { level: 1 }).innerText()).toBe('Connect Loam to your AI agent');
+    expect(await page.getByRole('heading', { level: 1 }).innerText()).toBe('Connect Memigo to your AI agent');
     const steps = await page.locator('#claude-desktop ol > li').all();
     expect(steps).toHaveLength(3);
     for (const step of steps) expect(await step.locator('img').count()).toBe(1);
@@ -365,7 +365,7 @@ describe('the install page covers every agent', () => {
     await page.locator('#codex summary').click();
     const button = page.locator('#codex').getByRole('button', { name: /Copy:/ }).first();
     await button.click();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('codex mcp add loam -- npx -y');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('codex mcp add memigo -- npx -y');
     await context.close();
   });
 
@@ -398,14 +398,14 @@ describe('agents other than Claude read the folder', () => {
       // the agent copies follow every change the server makes, so nobody has to press a button
       for (const root of ['.claude/skills', '.agents/skills']) expect(files[`${root}/memigo-number-puller/SKILL.md`], root).toContain('name: memigo-number-puller');
       expect(files['GEMINI.md']).toBe('@AGENTS.md\n');
-      expect(files['AGENTS.md']).toContain('## If the loam_* tools are not available');
+      expect(files['AGENTS.md']).toContain('## If the memigo_* tools are not available');
     } finally {
       await context.close();
     }
   });
 });
 
-describe('the instructions an agent follows to set Loam up', () => {
+describe('the instructions an agent follows to set Memigo up', () => {
   it('are served by the site as plain text, whole, with the real addresses, and are the same text as on GitHub', async () => {
     const res = await fetch(cfg.llmsInstallUrl.replace(cfg.siteUrl, site.origin));
     expect(res.status).toBe(200);

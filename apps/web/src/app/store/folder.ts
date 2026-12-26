@@ -3,7 +3,7 @@ import { del, get, set } from 'idb-keyval';
 /** An opaque handle to a folder the person chose. Only this module and FsStore know what is inside. */
 export type Folder = FileSystemDirectoryHandle;
 
-const KEY = 'loam:folder';
+const KEY = 'memigo:folder';
 
 export const supportsFolders = (): boolean => typeof window !== 'undefined' && typeof window.showDirectoryPicker === 'function';
 
@@ -35,7 +35,7 @@ export const recallFolder = (): Promise<Folder | null> => withinTime(get<Folder>
 export const forgetFolder = (): Promise<void> => del(KEY);
 
 /** The text of the folder's path as the person typed it in "Connect your agent" (browsers never reveal it). */
-const PATH_KEY = 'loam:folder-path';
+const PATH_KEY = 'memigo:folder-path';
 export async function recallFolderPath(): Promise<string> {
   try {
     return (await get<string>(PATH_KEY)) ?? '';
@@ -67,7 +67,7 @@ export async function requestFolderAccess(handle: Folder): Promise<boolean> {
 /** Opens the system folder picker. Returns null if the person closes it. */
 export async function pickFolder(): Promise<Folder | null> {
   try {
-    return await window.showDirectoryPicker!({ id: 'loam', mode: 'readwrite' });
+    return await window.showDirectoryPicker!({ id: 'memigo', mode: 'readwrite' });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return null;
     throw error;
@@ -76,7 +76,7 @@ export async function pickFolder(): Promise<Folder | null> {
 
 export function describePickerError(error: unknown): string {
   if (error instanceof DOMException && error.name === 'SecurityError') {
-    return "Your browser doesn't allow this folder (system folders and folders like Documents or Downloads are blocked). Create a new folder, for example \"Loam\", and choose that one.";
+    return "Your browser doesn't allow this folder (system folders and folders like Documents or Downloads are blocked). Create a new folder, for example \"Memigo\", and choose that one.";
   }
   return error instanceof Error ? error.message : 'The folder could not be opened.';
 }

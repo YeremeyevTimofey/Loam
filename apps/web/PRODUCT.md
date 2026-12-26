@@ -8,11 +8,11 @@ web
 
 ## Users
 
-Non-technical office workers: account managers, HR, marketers, operators. They have an AI agent (Claude Desktop, Claude Code, Cursor, Codex, Gemini CLI and others) but do not use a terminal, write markdown, edit JSON or know what MCP is. A landing-page visitor is deciding whether to try Loam; an app user is looking at their own work map, a process, their skills or the health of their folder.
+Non-technical office workers: account managers, HR, marketers, operators. They have an AI agent (Claude Desktop, Claude Code, Cursor, Codex, Gemini CLI and others) but do not use a terminal, write markdown, edit JSON or know what MCP is. A landing-page visitor is deciding whether to try Memigo; an app user is looking at their own work map, a process, their skills or the health of their folder.
 
 ## Product Purpose
 
-Loam asks a person about their work through their own AI agent (four questions, three to five minutes), builds a local knowledge base of plain markdown files (a profile that is a map of the people, clients and goals around them, regular work as pipelines of steps, examples of good results, corrections, skills made when asked), shows what is worth automating and how many hours a year it saves, and connects the base to their agents over MCP. Every correction makes the next result closer to the person's own example. Success: a task that used to need the same context pasted again is done with one or two messages and looks like the person's best work.
+Memigo asks a person about their work through their own AI agent (four questions, three to five minutes), builds a local knowledge base of plain markdown files (a profile that is a map of the people, clients and goals around them, regular work as pipelines of steps, examples of good results, corrections, skills made when asked), shows what is worth automating and how many hours a year it saves, and connects the base to their agents over MCP. Every correction makes the next result closer to the person's own example. Success: a task that used to need the same context pasted again is done with one or two messages and looks like the person's best work.
 
 ## Positioning
 
@@ -32,7 +32,7 @@ The site has three surfaces: the landing page `/`, the install guide `/install` 
 
 ## Brand Commitments
 
-- Name: Loam, fertile soil. The product prepares the ground; the agent brings in the harvest. No "magic", no "AI-powered".
+- Name: Memigo, memory + amigo: a friend who remembers how you work. No "magic", no "AI-powered".
 - Logo: three stacked rounded bars, a slice of soil.
 - "Sarah" on the landing page is a fictional demo persona; all her numbers come from the demo base.
 

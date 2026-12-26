@@ -1,16 +1,16 @@
 {
-  "name": "loam",
+  "name": "memigo",
   "version": "0.2.0",
   "private": true,
-  "description": "Loam — work context for AI agents",
+  "description": "Memigo — work context for AI agents",
   "license": "MIT",
-  "homepage": "https://loam-ai.pages.dev",
+  "homepage": "https://memigo.org",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/YeremeyevTimofey/Loam.git"
+    "url": "git+https://github.com/YeremeyevTimofey/Memigo.git"
   },
   "bugs": {
-    "url": "https://github.com/YeremeyevTimofey/Loam/issues"
+    "url": "https://github.com/YeremeyevTimofey/Memigo/issues"
   },
   "type": "module",
   "engines": {

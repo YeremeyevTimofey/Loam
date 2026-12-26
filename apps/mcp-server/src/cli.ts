@@ -1,18 +1,18 @@
 import os from 'node:os';
 
 /** The repository address is set when the server is built; from source (tests) there is none, and the line is left out. */
-export const REPO = process.env.LOAM_REPO;
+export const REPO = process.env.MEMIGO_REPO;
 
-export const usage = (repo: string | undefined = REPO): string => `Loam MCP server — gives your AI agent access to your Loam knowledge base.
+export const usage = (repo: string | undefined = REPO): string => `Memigo MCP server — gives your AI agent access to your Memigo knowledge base.
 
 Usage:
-  loam-mcp --folder <path>     Start the server for the folder you set up in the Loam app
-  loam-mcp --check --folder <path>
+  memigo-mcp --folder <path>     Start the server for the folder you set up in the Memigo app
+  memigo-mcp --check --folder <path>
                                Check that Node, the folder and search work, then exit
-  loam-mcp --version | --help
+  memigo-mcp --version | --help
 
-The folder can also be given with the LOAM_FOLDER environment variable.
-Your agent starts this server for you: add it to the agent's MCP settings (Loam app → Connect your agent).${repo ? `\n\nSource, documentation and issues: ${repo}` : ''}`;
+The folder can also be given with the MEMIGO_FOLDER environment variable.
+Your agent starts this server for you: add it to the agent's MCP settings (Memigo app → Connect your agent).${repo ? `\n\nSource, documentation and issues: ${repo}` : ''}`;
 
 export const USAGE = usage();
 
@@ -44,12 +44,13 @@ export function parseCli(argv: string[], env: Record<string, string | undefined>
     if (arg === '--check') check = true;
     else if (arg === '--folder' || arg === '-f') {
       const next = argv[++i];
-      if (next === undefined || next.startsWith('--')) return { kind: 'error', message: `${arg} needs a path, for example: ${arg} ~/Loam` };
+      if (next === undefined || next.startsWith('--')) return { kind: 'error', message: `${arg} needs a path, for example: ${arg} ~/Memigo` };
       folder = next;
     } else if (arg.startsWith('--folder=')) folder = arg.slice('--folder='.length);
     else if (!arg.startsWith('-') && folder === undefined) folder = arg;
     else return { kind: 'error', message: `Unknown option "${arg}".` };
   }
-  const resolved = resolveFolderInput(folder ?? env.LOAM_FOLDER);
+  // LOAM_FOLDER is the name from before the product was renamed; a configuration that still has it keeps working.
+  const resolved = resolveFolderInput(folder ?? env.MEMIGO_FOLDER ?? env.LOAM_FOLDER);
   return check ? { kind: 'check', folder: resolved } : { kind: 'run', folder: resolved };
 }

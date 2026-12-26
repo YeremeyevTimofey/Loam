@@ -32,7 +32,7 @@ function loadDriver(): ((file: string) => Db) | null {
     const Database = require('better-sqlite3');
     return (file) => new Database(file) as Db;
   } catch (error) {
-    process.stderr.write(`[loam] SQLite search is unavailable, using basic search: ${(error as Error).message}\n`);
+    process.stderr.write(`[memigo] SQLite search is unavailable, using basic search: ${(error as Error).message}\n`);
     return null;
   }
 }
@@ -75,7 +75,7 @@ export class SearchIndex {
     return this.db ? 'fts5' : 'basic';
   }
 
-  /** Opens SQLite once, and only inside a folder that is already a Loam base (we never create .memigo elsewhere). */
+  /** Opens SQLite once, and only inside a folder that is already a Memigo base (we never create .memigo elsewhere). */
   private async ensureDb(): Promise<void> {
     if (this.db || this.tried) return;
     if (!(await this.store.exists(FILE.state))) return;
@@ -86,7 +86,7 @@ export class SearchIndex {
       this.db = open(this.dbFile);
       this.setup();
     } catch (error) {
-      process.stderr.write(`[loam] could not open ${this.dbFile}: ${(error as Error).message}\n`);
+      process.stderr.write(`[memigo] could not open ${this.dbFile}: ${(error as Error).message}\n`);
       this.db = null;
     }
   }

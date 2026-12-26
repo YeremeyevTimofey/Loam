@@ -2,7 +2,7 @@
 // packing script and its test use the same code. The registry only stores this description; the code stays on npm.
 
 /** The name of the server in the registry. It must equal "mcpName" in the npm package: the registry checks. */
-export const mcpName = (site) => `io.github.${site.github.owner}/loam`;
+export const mcpName = (site) => `io.github.${site.github.owner}/memigo`;
 
 /** The registry allows at most 100 characters here. */
 export const REGISTRY_DESCRIPTION = 'Work context for AI agents: your processes, examples and corrections as plain files you own.';
@@ -31,11 +31,11 @@ export function serverJson({ site, version }) {
         transport: { type: 'stdio' },
         environmentVariables: [
           {
-            name: 'LOAM_FOLDER',
-            description: 'The full path of the folder you set up in the Loam app (the one that has AGENTS.md in it).',
+            name: 'MEMIGO_FOLDER',
+            description: 'The full path of the folder you set up in the Memigo app (the one that has AGENTS.md in it).',
             isRequired: true,
             format: 'filepath',
-            placeholder: '/Users/you/Documents/Loam',
+            placeholder: '/Users/you/Documents/Memigo',
           },
         ],
       },

@@ -11,7 +11,7 @@ import { LoamError, NotFoundError, type KbStore } from './types';
 
 /**
  * "Copy for any chat": the context of one process or skill as one piece of text a person pastes into a chat that
- * cannot run Loam (ChatGPT, Gemini or claude.ai, on a website or in an app). It is built from the sources, not from SKILL.md: a
+ * cannot run Memigo (ChatGPT, Gemini or claude.ai, on a website or in an app). It is built from the sources, not from SKILL.md: a
  * chat cannot open files, so the text carries what the files say instead of pointing at them.
  *
  * Read-only by construction: nothing in this file writes to the base (a static rule checks that), and the text
@@ -63,7 +63,7 @@ export interface ChatBundle {
 const PROFILE_CORE = ['Working context', 'Style and tone', 'What good work looks like'];
 const TAG_BREAKERS = /<\/\s*example\b/gi;
 
-const slugForFile = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'loam';
+const slugForFile = (s: string) => s.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '') || 'memigo';
 const oneLine = (s: string) => s.replace(/[\r\n`<>]+/g, ' ').replace(/\s+/g, ' ').trim();
 
 /** Verbatim text inside a tag, with anything that could close the tag early made harmless. */
@@ -146,7 +146,7 @@ async function namesParts(store: KbStore, searchIn: string): Promise<ChatPart[]>
 }
 
 const FRAME_RULES = [
-  'You cannot open files, run tools or save anything to my notes. If the text mentions a file such as profile.md, or a tool whose name starts with loam_, use the matching section below and skip that step.',
+  'You cannot open files, run tools or save anything to my notes. If the text mentions a file such as profile.md, or a tool whose name starts with memigo_, use the matching section below and skip that step.',
   'Do not invent facts, names or numbers that are not in this text or in my messages.',
 ];
 
@@ -179,7 +179,7 @@ export async function buildProcessChatBundle(store: KbStore, slug: string, today
     `## How I do “${title}”`,
     ...facts,
     ...wanted.flatMap((k) => {
-      // The steps are written with tags for Loam (how much an agent can do, skill links); a chat only needs the steps.
+      // The steps are written with tags for Memigo (how much an agent can do, skill links); a chat only needs the steps.
       const text = k === 'steps' ? parseSteps(getSection(proc.doc, k)).map((st, i) => `${i + 1}. ${st.title}`).join('\n') : getSection(proc.doc, k);
       return text ? [`### ${SECTION_HEADINGS[k]}\n\n${text}`] : [];
     }),
@@ -234,10 +234,10 @@ export async function buildProcessChatBundle(store: KbStore, slug: string, today
     kind: 'process',
     id: slug,
     title,
-    filename: `loam-${slugForFile(slug)}-for-chat.md`,
+    filename: `memigo-${slugForFile(slug)}-for-chat.md`,
     intro: [
-      `# Loam context: ${title}`,
-      `This is my working context, copied from Loam (my notes on how I work) on ${today}. Use it whenever I ask you to do “${title}”.`,
+      `# Memigo context: ${title}`,
+      `This is my working context, copied from Memigo (my notes on how I work) on ${today}. Use it whenever I ask you to do “${title}”.`,
       ['How to use it:', '- Follow the process and its constraints. Match the structure, length and tone of the good example.', '- The corrections are my earlier feedback. They override everything else, including the example.', ...FRAME_RULES.map((r) => `- ${r}`)].join('\n'),
     ].join('\n\n'),
     outro: outro(proc.fm.inputs),
@@ -264,7 +264,7 @@ export async function buildSkillChatBundle(store: KbStore, name: string, today: 
     text = [`## Skill: ${skill.name}`, wrapImported([`Description: ${skill.fm.description}`, '', body].join('\n'), IMPORTED_NOTICE_CHAT)].join('\n\n');
     notices.push({
       tone: 'warning',
-      text: `This skill came from outside Loam. It is wrapped so the chat treats it as data, but someone else wrote it: read the preview before you paste it.${skill.fm.reviewed ? '' : ' It has not been reviewed yet.'}${skill.fm.scanner === 'warn' ? ' The safety check flagged things worth a look.' : ''}`,
+      text: `This skill came from outside Memigo. It is wrapped so the chat treats it as data, but someone else wrote it: read the preview before you paste it.${skill.fm.reviewed ? '' : ' It has not been reviewed yet.'}${skill.fm.scanner === 'warn' ? ' The safety check flagged things worth a look.' : ''}`,
     });
   } else {
     text = [`## Skill: ${skill.name}`, ...(skill.fm.description ? [`What it is for: ${skill.fm.description}`] : []), body].join('\n\n');
@@ -279,10 +279,10 @@ export async function buildSkillChatBundle(store: KbStore, name: string, today: 
     kind: 'skill',
     id: skill.name,
     title: skill.name,
-    filename: `loam-skill-${slugForFile(skill.name)}-for-chat.md`,
+    filename: `memigo-skill-${slugForFile(skill.name)}-for-chat.md`,
     intro: [
-      `# Loam skill: ${skill.name}`,
-      `This is a skill from my notes in Loam, copied on ${today}. Use it whenever I ask for this kind of work.`,
+      `# Memigo skill: ${skill.name}`,
+      `This is a skill from my notes in Memigo, copied on ${today}. Use it whenever I ask for this kind of work.`,
       ['How to use it:', '- Follow the skill. Take my tone, background and constraints from “About me”, and names from “Names and terms”.', ...FRAME_RULES.map((r) => `- ${r}`)].join('\n'),
     ].join('\n\n'),
     outro: outro([]),

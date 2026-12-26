@@ -8,7 +8,7 @@ import { LoamError, type KbStore } from './types';
 /**
  * What the user's assistant should know about the people and things around their work, in a few small files that all
  * use one line per entry: `- **Name** (what it is) — what to keep in mind`. The files are plain markdown, so a person can
- * read and fix them; the line format is what lets Loam find an entry by name and hand over only the lines a task needs.
+ * read and fix them; the line format is what lets Memigo find an entry by name and hand over only the lines a task needs.
  */
 export const CONTEXT_KINDS = ['people', 'entities', 'goals', 'metrics', 'glossary'] as const;
 export type ContextKind = (typeof CONTEXT_KINDS)[number];
@@ -179,7 +179,7 @@ export function contextDigest(ctx: LoadedContext): string | null {
   const lines = [`Context: ${parts.join(', ')}.`];
   if (goals.length) lines.push(`Goals: ${goals.slice(0, 3).map((g) => SHORT(g.name, 50)).join('; ')}${goals.length > 3 ? '; …' : ''}.`);
   if (metrics.length) lines.push(`Metrics: ${metrics.slice(0, 4).map((m) => SHORT(m.name, 40)).join('; ')}${metrics.length > 4 ? '; …' : ''}.`);
-  lines.push('Names, goals and numbers behind a task: call loam_get_context with the task text. It returns only the entries that matter.');
+  lines.push('Names, goals and numbers behind a task: call memigo_get_context with the task text. It returns only the entries that matter.');
   return lines.join('\n');
 }
 

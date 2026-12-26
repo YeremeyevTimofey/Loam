@@ -22,7 +22,7 @@ type Counter = (text: string) => number;
 const fmt = (n: number) => n.toLocaleString('en-GB');
 
 /**
- * "Copy for any chat": one process or skill as a piece of text for a chat that cannot run Loam (ChatGPT, Gemini or
+ * "Copy for any chat": one process or skill as a piece of text for a chat that cannot run Memigo (ChatGPT, Gemini or
  * claude.ai in a browser). The person sees exactly what will be copied, ticks what to include, and sees the size.
  * Read-only: nothing is written to the folder.
  */
@@ -116,7 +116,7 @@ export function ChatCopyDialog({ target, onClose }: { target: ChatTarget | null;
                 <li>
                   <div className="flex gap-2 rounded-md border border-line bg-bg p-3 text-[15px]">
                     <Info size={20} className="shrink-0" aria-hidden />
-                    <span>Loam sends nothing anywhere. When you paste this text, it goes to that chat’s service, so read it first.</span>
+                    <span>Memigo sends nothing anywhere. When you paste this text, it goes to that chat’s service, so read it first.</span>
                   </div>
                 </li>
               </ul>

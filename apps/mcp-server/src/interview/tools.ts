@@ -20,10 +20,10 @@ import { requireBase } from '../tools/read';
 
 export function registerInterviewTools(server: McpServer, ctx: Ctx): void {
   defineTool(server, ctx, {
-    name: 'loam_get_interview_script',
+    name: 'memigo_get_interview_script',
     title: 'Get the onboarding interview script',
     description:
-      'Call this when the user says "Run my Loam onboarding interview" (or wants to redo it). Returns how to run the interview, the stage to run, and what is already saved. Without a stage it returns the outline; call it again with a stage id to get that stage\'s questions. It is short (about four minutes): ask one question at a time.',
+      'Call this when the user says "Run my Memigo onboarding interview" (or wants to redo it). Returns how to run the interview, the stage to run, and what is already saved. Without a stage it returns the outline; call it again with a stage id to get that stage\'s questions. It is short (about four minutes): ask one question at a time.',
     input: { stage: z.string().optional().describe('Stage id from the outline, e.g. you, tasks, focus, voice, summary') },
     kind: 'read',
     handler: async ({ stage }, ready) => {
@@ -37,10 +37,10 @@ export function registerInterviewTools(server: McpServer, ctx: Ctx): void {
         const version = Number((/"version"\s*:\s*(\d+)/.exec(raw) ?? [])[1]);
         if (version > DEFAULT_INTERVIEW.version) {
           throw new LoamError(
-            `This folder's interview script (version ${version}) was written by a newer Loam than this extension, which reads up to version ${DEFAULT_INTERVIEW.version}. Ask the user to update the Loam extension in their agent (the newest one is on the Loam download page).`,
+            `This folder's interview script (version ${version}) was written by a newer Memigo than this extension, which reads up to version ${DEFAULT_INTERVIEW.version}. Ask the user to update the Memigo extension in their agent (the newest one is on the Memigo download page).`,
           );
         }
-        throw new LoamError('The interview script (.memigo/interview.json) is missing or damaged. Ask the user to open the Loam app and press "Update interview script".');
+        throw new LoamError('The interview script (.memigo/interview.json) is missing or damaged. Ask the user to open the Memigo app and press "Update interview script".');
       }
       const snap = await loadKb(ready.store, ready.today());
       const state = await loadState(ready.store);
@@ -53,7 +53,7 @@ export function registerInterviewTools(server: McpServer, ctx: Ctx): void {
   });
 
   defineTool(server, ctx, {
-    name: 'loam_save_interview',
+    name: 'memigo_save_interview',
     title: 'Save the interview results',
     description:
       'Saves what the interview found: creates profile.md, a folder for each process (its pipeline of steps and empty corrections; no skill), the people, goals and metrics the user named (one short line each), the glossary and the clients, projects and systems. Names stay as the person says them, with a Latin alias. Safe to call several times: existing processes are updated and keep their runs, corrections, examples and skills. Call it with complete: true only after the user confirmed the process map. If the user gets tired, call it with what you have and the stage you reached.',
@@ -87,7 +87,7 @@ export function registerInterviewTools(server: McpServer, ctx: Ctx): void {
           '',
           skillsIntroForAgent(saved),
           '',
-          'Tell them they can press Refresh in the Loam app (Chrome or Edge) to see their profile map and their processes as pipelines.',
+          'Tell them they can press Refresh in the Memigo app (Chrome or Edge) to see their profile map and their processes as pipelines.',
         );
       }
       return lines.join('\n');

@@ -5,6 +5,7 @@ import {
   agentsMd,
   applyPlan,
   CLAUDE_MD,
+  DEFAULT_INTERVIEW,
   defaultInterviewJson,
   GEMINI_MD,
   loadKb,
@@ -53,7 +54,7 @@ export async function buildDemoBase(): Promise<Map<string, string>> {
   await store.writeFile('.memigo/interview.json', defaultInterviewJson());
   await store.writeFile(
     '.memigo/state.json',
-    `${JSON.stringify({ schema_version: 1, created: '2026-08-10', interview: { status: 'complete', stage: 'summary', script_version: 5, updated: '2026-08-12' } }, null, 2)}\n`,
+    `${JSON.stringify({ schema_version: 1, created: '2026-08-10', interview: { status: 'complete', stage: 'summary', script_version: DEFAULT_INTERVIEW.version, updated: '2026-08-12' } }, null, 2)}\n`,
   );
 
   const audit: AuditEntry[] = [];

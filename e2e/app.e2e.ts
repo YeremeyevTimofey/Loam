@@ -49,16 +49,16 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
       }
       expect(files['CLAUDE.md']).toBe('@AGENTS.md\n');
       expect(files['AGENTS.md']).toContain('Reading order (token discipline)');
-      expect(files['README.md']).toContain('Your Loam knowledge base');
+      expect(files['README.md']).toContain('Your Memigo knowledge base');
       expect(files['profile.md']).toContain('Not filled in yet');
       expect(JSON.parse(files['.memigo/interview.json']!).stages.map((s: { id: string }) => s.id)).toEqual(['you', 'tasks', 'focus', 'voice', 'summary']);
       // empty state explains the next step, and the connect block shows the interview line
       expect(await page.getByRole('heading', { name: 'Connect your agent' }).isVisible()).toBe(true);
-      expect(await page.getByText('Run my Loam onboarding interview').first().isVisible()).toBe(true);
-      expect(await page.getByRole('link', { name: 'Download loam.mcpb' }).getAttribute('href')).toMatch(/loam\.mcpb$/);
+      expect(await page.getByText('Run my Memigo onboarding interview').first().isVisible()).toBe(true);
+      expect(await page.getByRole('link', { name: 'Download memigo.mcpb' }).getAttribute('href')).toMatch(/memigo\.mcpb$/);
       // reload: the folder is remembered
       await page.reload({ waitUntil: 'networkidle' });
-      const cont = page.getByRole('button', { name: /Continue with Loam/ });
+      const cont = page.getByRole('button', { name: /Continue with Memigo/ });
       await cont.waitFor();
       await cont.click();
       await page.getByRole('heading', { name: 'How you work' }).waitFor();
@@ -106,7 +106,7 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
       await page.getByRole('button', { name: 'Cancel' }).click();
       expect(Object.keys(await readFolder(page)).sort()).toEqual(['budget.xlsx.txt', 'sub/notes.md']);
       await page.getByRole('button', { name: 'Choose folder' }).click();
-      await page.getByRole('button', { name: 'Set up Loam here' }).click();
+      await page.getByRole('button', { name: 'Set up Memigo here' }).click();
       await page.getByRole('heading', { name: 'How you work' }).waitFor();
       const files = await readFolder(page);
       expect(files['budget.xlsx.txt']).toBe('my files');
@@ -140,8 +140,8 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
       await page.getByRole('button', { name: 'Apply' }).click();
       await page.getByRole('dialog').waitFor({ state: 'hidden' });
       const after = JSON.parse((await readFolder(page))['.memigo/interview.json']!);
-      expect(after.title).toBe('Loam onboarding interview');
-      expect(after.version).toBe(5); // the short, open interview that builds the map and the pipelines (version 5)
+      expect(after.title).toBe('Memigo onboarding interview');
+      expect(after.version).toBe(7); // the short, open interview that builds the map and the pipelines (version 7)
       // when the script is the newest there is nothing to offer
       await page.getByRole('button', { name: 'Redo interview' }).click();
       await page.getByText('Examples, corrections and run counts of processes you already have are kept.').waitFor();

@@ -57,7 +57,7 @@ export interface ProcessInfo {
   lastCorrection: string | null;
   stable: boolean;
   examples: ExampleInfo[];
-  /** An older version of Loam built a skill for this process (processes/<slug>/SKILL.md). */
+  /** An older version of Memigo built a skill for this process (processes/<slug>/SKILL.md). */
   hasSkill: boolean;
   /** The pipeline: the steps in order. */
   steps: PipelineStep[];

@@ -9,7 +9,7 @@ npm run dev              # Vite dev server: landing /, install guide /install, a
 
 Open `/app?demo=1` for the sample knowledge base (any browser), or `/app` in Chrome or Edge for a real folder.
 
-The download address `/download/loam.mcpb` goes to GitHub Releases on the real site, and there is no release until you publish one (GitHub answers "404"). The dev server therefore hands out the extension you built with `npm run pack:mcpb` instead, and tells you how to build it if it is missing. `npm run preview` behaves like the real host and always redirects.
+The download address `/download/memigo.mcpb` goes to GitHub Releases on the real site, and there is no release until you publish one (GitHub answers "404"). The dev server therefore hands out the extension you built with `npm run pack:mcpb` instead, and tells you how to build it if it is missing. `npm run preview` behaves like the real host and always redirects.
 
 ## Commands
 
@@ -19,8 +19,8 @@ The download address `/download/loam.mcpb` goes to GitHub Releases on the real s
 | `npm test` | Unit and integration tests: core, MCP server over the real protocol, the agent config generator (with real JSON/TOML parsers and a real shell), the sample base, the packed `.mcpb` over stdio, tool sizes with a real tokenizer |
 | `npm run build` | `apps/web/dist`: landing, install guide, app, 404, service worker, `_headers`, `_redirects` |
 | `npm run check:rules` | Static audit of the spec's rules on source and on built files (needs `npm run build`) |
-| `npm run pack:mcpb` | `apps/mcp-server/dist/loam.mcpb`, the Claude Desktop extension |
-| `npm run pack:npm` | `apps/mcp-server/dist/npm-out/loam-mcp-<version>.tgz`, the npm package for every other agent, and `dist/npm/server.json` for the MCP Registry |
+| `npm run pack:mcpb` | `apps/mcp-server/dist/memigo.mcpb`, the Claude Desktop extension |
+| `npm run pack:npm` | `apps/mcp-server/dist/npm-out/memigo-mcp-<version>.tgz`, the npm package for every other agent, and `dist/npm/server.json` for the MCP Registry |
 | `npm run test:e2e` | Builds, then drives Chromium, Firefox and WebKit against the build; also installs the npm tarball with `npx` and talks to it over MCP (needs network) |
 | `npm run demo:build` | Regenerates the derived files of the sample base and `summary.json` (a test fails if they drift) |
 | `npm run readme` | Regenerates `README.md` and `llms-install.md` from `docs/templates/*.tmpl` |
@@ -47,7 +47,7 @@ scripts/                    demo data, assets, screenshots, rules audit, README 
 - **An address** (domain, repository, package name): edit `site.config.json`, then `npm run readme && npm run build`.
 - **A link into the repository** (a file, a folder or a heading on GitHub): in the pages write `{{file:docs/ARCHITECTURE.md#context-lint}}` or `{{dir:apps/mcp-server}}`; in the app use `repoFile('…')` / `repoDir('…')` from `lib/links.ts`; in `README.md.tmpl` and the other markdown files use ordinary relative links. All of them are built from `site.config.json` (owner, repo, branch) and `npm run check:rules` fails if one points at a file, folder or heading that does not exist. The few addresses typed by hand in markdown and yaml (`CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/config.yml`) are checked against the config too.
 - **The interview**: `packages/loam-core/src/interview.ts`. Users get it through *Profile → Redo interview → Update interview script* (shown only when the script in their folder is not the newest); the server reads the copy in their folder.
-- **Skills and processes**: Loam ships no ready-made skills and makes none by itself. A skill is made when the user asks (`planCreateSkill` in `ops-skills.ts`, body from `buildCreatedSkillBody` in `skillgen.ts`; a test checks that it passes the scanner, names no Loam tool and points at no path in the folder). A process is a pipeline: the Steps section of `process.md` (`parseSteps` / `renderSteps` in `process.ts`) and the rules the agent follows to keep them are in `templates.ts` (AGENTS.md) and the description of `loam_add_process`. The search for the skill or process that fits a task is `packages/loam-core/src/skill-find.ts`; what the agent says about processes and skills after the interview is `skillsIntroForAgent` in `ops-interview.ts`.
+- **Skills and processes**: Memigo ships no ready-made skills and makes none by itself. A skill is made when the user asks (`planCreateSkill` in `ops-skills.ts`, body from `buildCreatedSkillBody` in `skillgen.ts`; a test checks that it passes the scanner, names no Memigo tool and points at no path in the folder). A process is a pipeline: the Steps section of `process.md` (`parseSteps` / `renderSteps` in `process.ts`) and the rules the agent follows to keep them are in `templates.ts` (AGENTS.md) and the description of `memigo_add_process`. The search for the skill or process that fits a task is `packages/loam-core/src/skill-find.ts`; what the agent says about processes and skills after the interview is `skillsIntroForAgent` in `ops-interview.ts`.
 - **The sample base**: edit the authored files in `apps/web/src/demo-data/kb/` (profile, process, corrections, examples, context, the imported skill; the two created skills are made by `scripts/lib/demo.ts`), then `npm run demo:build`. Keep it believable.
 - **A new agent in the connect screen**: add it to `AGENTS` and `connectFor` in `apps/web/src/app/lib/agents.ts`, with tests in `apps/web/test/agents.test.ts`.
 - **A scanner rule**: `packages/loam-core/src/scanner.ts`. Add a fixture under `packages/loam-core/test/fixtures/` and a test; also add a benign sentence that must keep passing.

@@ -10,10 +10,10 @@ import { root, site } from './lib/site-node.mjs';
 const summary = JSON.parse(readFileSync(path.join(root, 'apps/web/src/demo-data/summary.json'), 'utf8'));
 const n = (x) => x.toLocaleString('en-US');
 // The "Add to Cursor" button. GitHub drops cursor:// links from a README, so it goes through Cursor's https address. The folder
-// is ~/Loam (the server expands "~"); other folders and Windows are set up from the app's Connect screen.
-const cursorServer = JSON.stringify({ command: 'npx', args: ['-y', site.npmPackage, '--folder', '~/Loam'] });
+// is ~/Memigo (the server expands "~"); other folders and Windows are set up from the app's Connect screen.
+const cursorServer = JSON.stringify({ command: 'npx', args: ['-y', site.npmPackage, '--folder', '~/Memigo'] });
 const values = {
-  cursorInstallUrl: `https://cursor.com/install-mcp?name=loam&config=${encodeURIComponent(Buffer.from(cursorServer).toString('base64'))}`,
+  cursorInstallUrl: `https://cursor.com/install-mcp?name=memigo&config=${encodeURIComponent(Buffer.from(cursorServer).toString('base64'))}`,
   appUrl: site.appUrl,
   installUrl: site.installUrl,
   llmsInstallUrl: site.llmsInstallUrl,

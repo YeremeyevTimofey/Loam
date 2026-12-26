@@ -43,7 +43,7 @@ describe('landing page (acceptance 32-34, 40)', () => {
       expect(report).not.toContain('plausible');
       expect(await page.locator('body').innerText()).toMatch(/Her regular work became \d+ processes, about \d+ hours a year in all/);
       // metadata: favicon, share preview
-      expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toBe('https://loam-ai.pages.dev/og.png');
+      expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toBe('https://memigo.org/og.png');
       for (const asset of ['/og.png', '/favicon.svg', '/favicon.ico', '/logo.svg', '/apple-touch-icon.png']) {
         expect((await page.request.get(`${site.origin}${asset}`)).status(), asset).toBe(200);
       }
@@ -134,7 +134,7 @@ describe('install page (acceptance 39)', () => {
       const steps = await page.locator('ol > li').all();
       expect(steps).toHaveLength(3);
       for (const step of steps) expect(await step.locator('img').count()).toBe(1);
-      expect(await page.locator('a[href$="loam.mcpb"]').count()).toBe(1);
+      expect(await page.locator('a[href$="memigo.mcpb"]').count()).toBe(1);
       expect(await page.locator('text=AGENTS.md').count()).toBeGreaterThan(0);
     } finally {
       await browser.close();

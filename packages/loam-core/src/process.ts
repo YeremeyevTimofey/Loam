@@ -22,7 +22,7 @@ export interface ProcessSection {
 export interface ProcessDoc {
   fm: ProcessFrontmatter;
   sections: ProcessSection[];
-  /** Header fields Loam does not know (added by hand). Kept when the file is rewritten. */
+  /** Header fields Memigo does not know (added by hand). Kept when the file is rewritten. */
   extra?: Record<string, unknown>;
 }
 
