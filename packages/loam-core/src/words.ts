@@ -13,7 +13,7 @@ const STOP = new Set([
 /** Words of a text: letters and digits of any alphabet, lower case, at least three characters, no filler words. */
 export const wordsOf = (text: string): string[] => [...new Set(text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3 && !STOP.has(w)))];
 
-const hasNonLatinLetter = (s: string): boolean => /[^\u0000-ɏ\P{L}]/u.test(s);
+export const hasNonLatinLetter = (s: string): boolean => /[^\u0000-ɏ\P{L}]/u.test(s);
 
 /**
  * Same word, or the same word with another ending: they share a start that covers all but two letters of the shorter one.

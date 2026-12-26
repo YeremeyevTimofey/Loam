@@ -109,6 +109,30 @@ describe('context entries: one line each', () => {
   });
 });
 
+describe('a name written with its Latin alias in brackets, inside the bold part', () => {
+  const entity = parseContextLine('entities', '- **«Бета Фитнес» (Beta Fitness)** (client) — sells memberships.')!;
+
+  it('is found by either spelling, with the endings of the language', () => {
+    for (const task of ['Бета Фитнес', 'отчёт для Беты Фитнес', 'report for Beta Fitness', 'Сделай сводку по «Бета Фитнес»']) {
+      expect(isMentioned(entity, task), task).toBe(true);
+    }
+    // the stored name stays as written, so changing the entry still finds its line
+    expect(entity.name).toBe('«Бета Фитнес» (Beta Fitness)');
+  });
+
+  it('works the other way round, and for people', () => {
+    expect(isMentioned(parseContextLine('entities', '- **Beta Fitness (Бета Фитнес)** (client)')!, 'отчёт для Бета Фитнес')).toBe(true);
+    expect(isMentioned(parseContextLine('people', '- **Игорь Петров (Igor Petrov)** (lead)')!, 'ask Igor Petrov')).toBe(true);
+  });
+
+  it('does not take other words in brackets for a name', () => {
+    const old = parseContextLine('entities', '- **Acme (old)** (client)')!;
+    expect(isMentioned(old, 'the old report')).toBe(false);
+    expect(isMentioned(old, 'call Acme')).toBe(true);
+    expect(isMentioned(parseContextLine('people', '- **Иван (дизайнер)** (colleague)')!, 'нужен дизайнер')).toBe(false);
+  });
+});
+
 describe('selecting what a task needs', () => {
   it('returns only the entries the task names, grouped by file, in a fixed order', () => {
     const answer = selectContext(loaded(), { text: 'Draft a note to Acme Outdoor about the plan; Dana and Marco join the call.', maxTokens: 800 });
