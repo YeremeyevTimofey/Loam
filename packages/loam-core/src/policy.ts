@@ -1,4 +1,4 @@
-import { MAX_NOTE_BYTES } from './constants';
+import { isManagedPath, MAX_NOTE_BYTES } from './constants';
 import { normalizeRelPath } from './paths';
 import { LoamError } from './types';
 
@@ -13,7 +13,7 @@ export function assertAgentNotePath(input: string): string {
     throw new LoamError(`Cannot write ${path}: ${why}`);
   };
   if (!/\.md$/i.test(path)) refuse('only markdown (.md) notes can be written this way.');
-  if (path.startsWith('.loam/') || path.startsWith('.claude/') || path.startsWith('.agents/')) refuse("this folder belongs to Loam and is managed by the app.");
+  if (isManagedPath(path)) refuse("this folder belongs to Loam and is managed by the app.");
   if (path === 'AGENTS.md' || path === 'CLAUDE.md' || path === 'GEMINI.md') refuse('the agent protocol is managed by Loam. Ask the user to change it in the app.');
   if (path.startsWith('skills/') || /(^|\/)SKILL\.md$/i.test(path)) refuse('skills are added through the safety scan (loam_import_skill) or made on request with loam_create_skill.');
   if (/^processes\/[^/]+\/examples\//.test(path)) refuse('examples are never edited. Use loam_add_example to add a new one.');

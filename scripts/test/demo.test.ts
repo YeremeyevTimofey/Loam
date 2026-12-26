@@ -67,7 +67,7 @@ describe('demo base (§13.3)', async () => {
       const tokens = countTokens(text);
       expect(tokens, p.slug).toBeGreaterThan(300);
       expect(tokens, p.slug).toBeLessThan(CHAT_TOKENS_WARN / 2);
-      expect(text, p.slug).not.toMatch(/processes\/|SKILL\.md|examples\/|\.loam\//);
+      expect(text, p.slug).not.toMatch(/processes\/|SKILL\.md|examples\/|\.memigo\//);
       expect(text, p.slug).not.toContain('Not filled in yet');
       // the handbook pasted into the sample profile is what makes a typical agent read 5,000+ tokens; the copy leaves it out
       expect(text, p.slug).not.toContain('Northlight agency handbook');
@@ -124,7 +124,7 @@ describe('demo base (§13.3)', async () => {
   });
 
   it('the audit log shows imports, a review and a sync', () => {
-    const audit = JSON.parse(base.get('.loam/skill-audit.json')!);
+    const audit = JSON.parse(base.get('.memigo/skill-audit.json')!);
     expect(audit.entries.map((e: { action: string }) => e.action)).toEqual(expect.arrayContaining(['import', 'review', 'sync']));
     expect(audit.entries.every((e: { hash: string }) => /^[0-9a-f]{64}$/.test(e.hash))).toBe(true);
   });

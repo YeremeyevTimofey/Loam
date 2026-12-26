@@ -44,14 +44,14 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
     try {
       await openFolder(page);
       const files = await readFolder(page);
-      for (const f of ['README.md', 'AGENTS.md', 'CLAUDE.md', 'profile.md', 'context/glossary.md', 'context/entities.md', '.loam/interview.json', '.loam/state.json']) {
+      for (const f of ['README.md', 'AGENTS.md', 'CLAUDE.md', 'profile.md', 'context/glossary.md', 'context/entities.md', '.memigo/interview.json', '.memigo/state.json']) {
         expect(files[f], f).toBeTruthy();
       }
       expect(files['CLAUDE.md']).toBe('@AGENTS.md\n');
       expect(files['AGENTS.md']).toContain('Reading order (token discipline)');
       expect(files['README.md']).toContain('Your Loam knowledge base');
       expect(files['profile.md']).toContain('Not filled in yet');
-      expect(JSON.parse(files['.loam/interview.json']!).stages.map((s: { id: string }) => s.id)).toEqual(['you', 'tasks', 'focus', 'voice', 'summary']);
+      expect(JSON.parse(files['.memigo/interview.json']!).stages.map((s: { id: string }) => s.id)).toEqual(['you', 'tasks', 'focus', 'voice', 'summary']);
       // empty state explains the next step, and the connect block shows the interview line
       expect(await page.getByRole('heading', { name: 'Connect your agent' }).isVisible()).toBe(true);
       expect(await page.getByText('Run my Loam onboarding interview').first().isVisible()).toBe(true);
@@ -62,6 +62,33 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
       await cont.waitFor();
       await cont.click();
       await page.getByRole('heading', { name: 'How you work' }).waitFor();
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  it('asks before it updates a folder made by an older version, changes nothing on Cancel, and keeps the old folder', async () => {
+    const { context, page, errors } = await fresh();
+    try {
+      await page.goto(`${site.origin}/app`, { waitUntil: 'networkidle' });
+      const files = await buildBaseWithAgent();
+      const old = Object.fromEntries(Object.entries(files).map(([p, text]) => [p.replace(/^\.memigo\//, '.loam/').replace('/skills/memigo-', '/skills/loam-'), text]));
+      await writeFolder(page, old);
+      const choose = page.getByRole('button', { name: 'Choose folder' });
+      await choose.click();
+      const dialog = page.getByRole('dialog', { name: 'Update this folder?' });
+      await dialog.waitFor();
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+      expect(await readFolder(page)).toEqual(old);
+      await choose.click();
+      await dialog.getByRole('button', { name: 'Update folder' }).click();
+      await page.getByRole('heading', { name: 'How you work' }).waitFor();
+      const after = await readFolder(page);
+      expect(after['.memigo/state.json']).toBe(old['.loam/state.json']);
+      expect(after['.loam/state.json']).toBe(old['.loam/state.json']);
+      expect(after['.claude/skills/memigo-number-puller/SKILL.md']).toBeTruthy();
+      expect(after['.claude/skills/loam-number-puller/SKILL.md']).toBeUndefined();
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -95,9 +122,9 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
     try {
       await openFolder(page);
       const files = await readFolder(page);
-      const script = JSON.parse(files['.loam/interview.json']!);
+      const script = JSON.parse(files['.memigo/interview.json']!);
       // an older script in the folder: the app can replace it with the bundled one
-      await writeFolder(page, { '.loam/interview.json': JSON.stringify({ ...script, title: 'Old script', version: 0 }) });
+      await writeFolder(page, { '.memigo/interview.json': JSON.stringify({ ...script, title: 'Old script', version: 0 }) });
       await page.getByRole('button', { name: 'Refresh from the folder' }).click();
       await page.getByRole('button', { name: 'Fill in by hand' }).waitFor();
       await page.getByRole('button', { name: 'Fill in by hand' }).waitFor();
@@ -109,10 +136,10 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
       await page.getByRole('button', { name: 'Update interview script' }).click();
       await page.getByRole('heading', { name: 'Update the interview script' }).waitFor();
       expect(await page.getByText('Old script').count()).toBeGreaterThan(0);
-      expect((await readFolder(page))['.loam/interview.json']).toContain('Old script');
+      expect((await readFolder(page))['.memigo/interview.json']).toContain('Old script');
       await page.getByRole('button', { name: 'Apply' }).click();
       await page.getByRole('dialog').waitFor({ state: 'hidden' });
-      const after = JSON.parse((await readFolder(page))['.loam/interview.json']!);
+      const after = JSON.parse((await readFolder(page))['.memigo/interview.json']!);
       expect(after.title).toBe('Loam onboarding interview');
       expect(after.version).toBe(5); // the short, open interview that builds the map and the pipelines (version 5)
       // when the script is the newest there is nothing to offer
@@ -361,7 +388,7 @@ describe('what the agent wrote shows up in the app (acceptance 9, 10, 13, 15)', 
       await page.getByRole('dialog').waitFor({ state: 'hidden' });
       const edited = await readFolder(page);
       expect(edited['processes/weekly-client-report/process.md']).toContain('Never name competitors.');
-      const historyBefore = Object.keys(edited).filter((k) => k.startsWith('.loam/history/') && k.includes('process.md'));
+      const historyBefore = Object.keys(edited).filter((k) => k.startsWith('.memigo/history/') && k.includes('process.md'));
       expect(historyBefore.length).toBeGreaterThan(0);
       // the change log can undo it
       await page.getByRole('button', { name: 'Change history' }).click();

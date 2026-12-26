@@ -1,4 +1,4 @@
-import { applyPlan, isKnowledgeBase, planScaffold, todayIso, type KbStore } from '@loam/core';
+import { applyPlan, DIR, isKnowledgeBase, LEGACY, migrateBase, needsMigration, planScaffold, todayIso, type KbStore } from '@loam/core';
 import { FolderOpen } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Wordmark } from '../components/Logo';
@@ -17,6 +17,7 @@ export function StartScreen({ onOpen }: { onOpen: (store: KbStore) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<FsStore | null>(null);
+  const [older, setOlder] = useState<FsStore | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -42,7 +43,8 @@ export function StartScreen({ onOpen }: { onOpen: (store: KbStore) => void }) {
     setError(null);
     try {
       const store = new FsStore(handle);
-      if ((await isKnowledgeBase(store)) || (await store.isEmpty())) await finish(store);
+      if (await needsMigration(store)) setOlder(store);
+      else if ((await isKnowledgeBase(store)) || (await store.isEmpty())) await finish(store);
       else setConfirm(store);
     } catch (e) {
       if (e instanceof DOMException && e.name === 'NotFoundError') {
@@ -149,6 +151,45 @@ export function StartScreen({ onOpen }: { onOpen: (store: KbStore) => void }) {
                 }}
               >
                 Set up Loam here
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={older !== null} onOpenChange={(o) => !o && !busy && setOlder(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Update this folder?</DialogTitle>
+              <DialogDescription>An older version of Loam made it.</DialogDescription>
+            </DialogHeader>
+            <DialogBody>
+              <p className="mb-3">
+                Loam now keeps its own files in {DIR.service} instead of {LEGACY.dir}. It will copy them there, with the history of your changes. Your profile, processes and skills stay as they are.
+              </p>
+              <p className="t-secondary">The old {LEGACY.dir} folder is not deleted. Update the Loam extension in your agent too: an older one does not see changes to the new folder.</p>
+            </DialogBody>
+            <DialogFooter>
+              <Button variant="secondary" disabled={busy} onClick={() => setOlder(null)}>
+                Cancel
+              </Button>
+              <Button
+                disabled={busy}
+                onClick={async () => {
+                  const store = older;
+                  if (!store) return;
+                  setBusy(true);
+                  try {
+                    await migrateBase(store);
+                    await finish(store);
+                  } catch (e) {
+                    setError(describePickerError(e));
+                    setOlder(null);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Update folder
               </Button>
             </DialogFooter>
           </DialogContent>

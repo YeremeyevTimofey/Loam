@@ -3,6 +3,9 @@ import {
   AUTOMATION_LABEL,
   APP_URL,
   CONTEXT_KINDS,
+  DIR,
+  LEGACY,
+  needsMigration,
   contextDigest,
   FREQUENCY_LABEL,
   LoamError,
@@ -25,7 +28,11 @@ import { defineTool } from './define';
 const notABase = (folder: string) =>
   `This folder (${folder}) is not a Loam knowledge base yet. Ask the user whether to set it up here. If they agree, call loam_init with confirm: true, then offer to run the onboarding interview. (They can also set it up in the Loam app, in Chrome or Edge: ${APP_URL}.)`;
 
+const olderBase = (folder: string) =>
+  `This folder (${folder}) is a Loam knowledge base made by an older version. It has to be updated once before you can use it: Loam's own files are copied from ${LEGACY.dir} to ${DIR.service}, and nothing the user wrote is changed or lost. Ask the user whether to update it now. If they agree, call loam_init with confirm: true.`;
+
 export async function requireBase(ready: Ready): Promise<void> {
+  if (await needsMigration(ready.store)) throw new LoamError(olderBase(ready.store.root));
   if (!(await isKnowledgeBase(ready.store))) throw new LoamError(notABase(ready.store.root));
 }
 
@@ -178,7 +185,7 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
       await requireBase(ready);
       const clean = normalizeRelPath(rel);
       if (!/\.(md|txt|json|csv)$/i.test(clean)) throw new LoamError('Only markdown, text, csv and json files can be read.');
-      if (clean.startsWith('.loam/history/')) throw new LoamError('The history folder is not meant to be read directly.');
+      if (clean.startsWith(`${DIR.history}/`) || clean.startsWith(`${LEGACY.history}/`)) throw new LoamError('The history folder is not meant to be read directly.');
       const text = await ready.store.readFile(clean).catch(() => {
         throw new LoamError(`There is no file "${clean}". Use loam_search or loam_overview to find the right path.`);
       });

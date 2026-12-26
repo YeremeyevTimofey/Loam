@@ -75,7 +75,7 @@ export class SearchIndex {
     return this.db ? 'fts5' : 'basic';
   }
 
-  /** Opens SQLite once, and only inside a folder that is already a Loam base (we never create .loam elsewhere). */
+  /** Opens SQLite once, and only inside a folder that is already a Loam base (we never create .memigo elsewhere). */
   private async ensureDb(): Promise<void> {
     if (this.db || this.tried) return;
     if (!(await this.store.exists(FILE.state))) return;

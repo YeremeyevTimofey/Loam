@@ -1,4 +1,4 @@
-import { BUDGET_WORDS, FILE, NO_INVENTING, PLACEHOLDER, STALE_DAYS } from './constants';
+import { BUDGET_WORDS, FILE, isManagedPath, NO_INVENTING, PLACEHOLDER, STALE_DAYS } from './constants';
 import { CONTEXT_FILE, CONTEXT_KINDS, CONTEXT_WORD_BUDGET, MAX_ENTRY_WORDS } from './context';
 import { daysBetween } from './dates';
 import { countWords, parseDoc } from './frontmatter';
@@ -226,7 +226,7 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
   const all = await walk(store);
   const files = new Map<string, string>();
   for (const f of all) {
-    if (f.path.startsWith('.loam/') || f.path.startsWith('.claude/') || f.path.startsWith('.agents/') || !/\.(md|txt|csv)$/i.test(f.name)) continue;
+    if (isManagedPath(f.path) || !/\.(md|txt|csv)$/i.test(f.name)) continue;
     files.set(f.path, await store.readFile(f.path));
   }
   const generated = new Set(snap.skills.filter((s) => s.fm.source === 'generated').map((s) => s.path));
@@ -556,7 +556,7 @@ export async function planFixDuplicates(store: KbStore, today: string): Promise<
   const files = new Map<string, string>();
   const kinds = new Map<string, Kind>();
   for (const f of await walk(store)) {
-    if (f.path.startsWith('.loam/') || f.path.startsWith('.claude/') || f.path.startsWith('.agents/') || !/\.md$/i.test(f.name)) continue;
+    if (isManagedPath(f.path) || !/\.md$/i.test(f.name)) continue;
     files.set(f.path, await store.readFile(f.path));
     kinds.set(f.path, kindOf(f.path, generated));
   }

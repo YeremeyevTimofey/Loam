@@ -167,7 +167,7 @@ describe('the static buttons and files outside the app agree with the app', () =
     expect(AGENT_SETUP_MESSAGE).toMatch(/ask me before you change anything/);
     expect(AGENT_SETUP_MESSAGE.length).toBeLessThan(160); // short enough to type from a phone
     // what the agent is told to do: check Node, find the folder, ask before writing, check, tell the person what is next
-    for (const part of ['node --version', '.loam/state.json', 'Exactly one found', 'ask before you write it', '--check --folder', 'Run my Loam onboarding interview', 'loam_init']) {
+    for (const part of ['node --version', '.memigo/state.json', 'Exactly one found', 'ask before you write it', '--check --folder', 'Run my Loam onboarding interview', 'loam_init']) {
       expect(hosted.toLowerCase(), part).toContain(part.toLowerCase());
     }
     expect(hosted).not.toMatch(/\{\{/);

@@ -1,5 +1,5 @@
 ---
-name: loam-weekly-client-report
+name: memigo-weekly-client-report
 description: "Writes the one-page weekly report for a client: numbers first, each one with its channel, one ask with a date. Use when the user asks for the weekly client report."
 ---
 

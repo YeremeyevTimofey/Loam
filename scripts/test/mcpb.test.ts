@@ -88,7 +88,7 @@ describe.skipIf(!existsSync(mcpb))('packed loam.mcpb (acceptance 7)', () => {
     const hit = await call('loam_search', { query: 'quokka' });
     expect(hit.text).toContain('context/quokka.md');
     expect(hit.text).not.toMatch(/Basic search/);
-    expect(existsSync(path.join(folder, '.loam', 'index.sqlite'))).toBe(true);
+    expect(existsSync(path.join(folder, '.memigo', 'index.sqlite'))).toBe(true);
     expect((await call('loam_lint')).text).toMatch(/Context health/);
     expect(stderr).not.toMatch(/unavailable|could not open|unexpected error/);
   });

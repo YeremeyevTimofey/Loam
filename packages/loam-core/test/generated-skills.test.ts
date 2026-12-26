@@ -122,8 +122,8 @@ describe('a skill is made when the person asks for one', () => {
     for (const name of new Set(skill.raw.match(/\bloam_[a-z_]+\b/g) ?? [])) expect(manifestTools.has(name), `${name} is not in manifest.json`).toBe(true);
     await applyPlan(store, await planSyncAgentSkills(store));
     for (const root of ['.claude/skills', '.agents/skills']) {
-      const copy = parseDoc(await store.readFile(`${root}/loam-weekly-client-report/SKILL.md`));
-      expect(copy.data).toEqual({ name: 'loam-weekly-client-report', description: skill.fm.description });
+      const copy = parseDoc(await store.readFile(`${root}/memigo-weekly-client-report/SKILL.md`));
+      expect(copy.data).toEqual({ name: 'memigo-weekly-client-report', description: skill.fm.description });
     }
   });
 
@@ -151,8 +151,8 @@ describe('folders that already hold a starter skill from an older Loam', () => {
     expect(skills[0]!.fm).toMatchObject({ name: 'meeting-summary', source: 'starter', capabilities: ['read'], reviewed: true, scanner: 'pass' });
     expect(renderSkillList(skills)).toMatch(/- meeting-summary — Turn raw meeting notes .* \[starter; read\]/);
     await applyPlan(store, await planSyncAgentSkills(store));
-    expect(await store.exists('.claude/skills/loam-meeting-summary/SKILL.md')).toBe(true);
-    expect(await store.exists('.agents/skills/loam-meeting-summary/SKILL.md')).toBe(true);
+    expect(await store.exists('.claude/skills/memigo-meeting-summary/SKILL.md')).toBe(true);
+    expect(await store.exists('.agents/skills/memigo-meeting-summary/SKILL.md')).toBe(true);
     await applyPlan(store, await planDeleteSkill(store, 'meeting-summary'));
     expect((await loadSkills(store)).skills).toEqual([]);
   });

@@ -296,7 +296,7 @@ export async function planSaveInterview(
   return { plan: mergePlans(...plans), saved };
 }
 
-/** Replaces .loam/interview.json with the version bundled with the app. */
+/** Replaces .memigo/interview.json with the version bundled with the app. */
 export async function planUpdateInterviewScript(store: KbStore): Promise<Plan> {
   const plan = newPlan();
   await stage(plan, store, FILE.interview, defaultInterviewJson(), 'Update the interview script');

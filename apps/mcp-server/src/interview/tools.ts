@@ -40,7 +40,7 @@ export function registerInterviewTools(server: McpServer, ctx: Ctx): void {
             `This folder's interview script (version ${version}) was written by a newer Loam than this extension, which reads up to version ${DEFAULT_INTERVIEW.version}. Ask the user to update the Loam extension in their agent (the newest one is on the Loam download page).`,
           );
         }
-        throw new LoamError('The interview script (.loam/interview.json) is missing or damaged. Ask the user to open the Loam app and press "Update interview script".');
+        throw new LoamError('The interview script (.memigo/interview.json) is missing or damaged. Ask the user to open the Loam app and press "Update interview script".');
       }
       const snap = await loadKb(ready.store, ready.today());
       const state = await loadState(ready.store);

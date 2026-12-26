@@ -48,8 +48,8 @@ export const DIR = {
   templates: 'context/templates',
   agentSkills: '.claude/skills',
   agentsSkills: '.agents/skills',
-  loam: '.loam',
-  history: '.loam/history',
+  service: '.memigo',
+  history: '.memigo/history',
 } as const;
 
 export const FILE = {
@@ -63,11 +63,11 @@ export const FILE = {
   people: 'context/people.md',
   goals: 'context/goals.md',
   metrics: 'context/metrics.md',
-  state: '.loam/state.json',
-  interview: '.loam/interview.json',
-  index: '.loam/index.sqlite',
-  lintReport: '.loam/lint-report.json',
-  audit: '.loam/skill-audit.json',
+  state: '.memigo/state.json',
+  interview: '.memigo/interview.json',
+  index: '.memigo/index.sqlite',
+  lintReport: '.memigo/lint-report.json',
+  audit: '.memigo/skill-audit.json',
 } as const;
 
 /**
@@ -78,7 +78,14 @@ export const FILE = {
 export const AGENT_SKILL_ROOTS = ['.claude/skills', '.agents/skills'] as const;
 
 /** Prefix of every folder Loam owns inside the agent skill folders. Other folders there belong to the user. */
-export const AGENT_SKILL_PREFIX = 'loam-';
+export const AGENT_SKILL_PREFIX = 'memigo-';
+
+/** Names used by bases made before the product was renamed. Only read: to recognise such a base and to move it (migrate.ts). */
+export const LEGACY = { dir: '.loam', history: '.loam/history', state: '.loam/state.json', skillPrefix: 'loam-' } as const;
+
+/** Folders the product manages itself, the old service folder included: agents never write there, and lint does not read them. */
+const MANAGED_DIRS = [DIR.service, LEGACY.dir, '.claude', '.agents'] as const;
+export const isManagedPath = (path: string): boolean => MANAGED_DIRS.some((dir) => path.startsWith(`${dir}/`));
 
 /** Marker left in template files. Context Lint reports any file that still contains it. */
 export const PLACEHOLDER = 'Not filled in yet';
