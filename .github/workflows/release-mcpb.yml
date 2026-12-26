@@ -19,9 +19,9 @@ permissions:
 
 jobs:
   release:
-    # macOS, like CI: the extension carries SQLite binaries for macOS and Windows only (Claude Desktop's platforms), so the
-    # test that runs the packed extension needs a machine that has one. On Linux the server falls back to a basic search.
-    runs-on: macos-latest
+    # Linux, so that a release does not wait for a macOS machine. The extension carries SQLite binaries for macOS and Windows
+    # only, so the test of its native index is skipped here: macos.yml must have passed on this commit before you tag it.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

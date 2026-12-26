@@ -77,7 +77,7 @@ describe.skipIf(!existsSync(mcpb))('packed loam.mcpb (acceptance 7)', () => {
   });
 
   // The extension carries SQLite for macOS and Windows only (the platforms Claude Desktop runs on); on Linux the server
-  // rightly falls back to its basic search. CI on main and the release run this on macOS.
+  // rightly falls back to its basic search. The macOS check (.github/workflows/macos.yml) runs this.
   it.skipIf(process.platform === 'linux')('works on a real base, with the native SQLite index loaded from prebuilds', async () => {
     // Initialise the folder the way the app does, using the same core.
     const { applyPlan, planScaffold } = await import('@loam/core');
