@@ -133,6 +133,41 @@ describe('a name written with its Latin alias in brackets, inside the bold part'
   });
 });
 
+describe('a client called by the short form of its name', () => {
+  const entity = (name: string) => parseContextLine('entities', `- **${name}** (client) — notes.`)!;
+  const found = (name: string, task: string) => isMentioned(entity(name), task);
+
+  it('is found by the first word, with the endings of the language, without any alias', () => {
+    for (const task of ['отчёт для Беты', 'напиши Бете', 'сводка по бете', 'что там с Бетой']) expect(found('Бета Фитнес', task), task).toBe(true);
+    expect(found('«Бета Фитнес» (Beta Fitness)', 'report for Beta')).toBe(true);
+    expect(found('Альфа Стоматология', 'отчёт для Альфы')).toBe(true);
+    expect(found('Acme Outdoor', 'the Acme report')).toBe(true);
+  });
+
+  it('skips the word that only says what kind of thing it is', () => {
+    expect(found('Студия Лебедева', 'письмо Лебедевой')).toBe(true);
+    expect(found('Студия Лебедева', 'студия дизайна')).toBe(false);
+    expect(found('Project Phoenix', 'Phoenix is late')).toBe(true);
+    expect(found('Project Phoenix', 'Project plan')).toBe(false);
+  });
+
+  it('does not take a look-alike word for the name', () => {
+    expect(found('Альфа Стоматология', 'звонил Альфред')).toBe(false);
+    expect(found('Beta Fitness', 'the beta version')).toBe(false); // Latin: same capitals only
+    expect(found('Acme Outdoor', 'Outdoor sale')).toBe(false);
+  });
+
+  it('is for clients, projects and systems only', () => {
+    expect(isMentioned(parseContextLine('goals', '- **Reports sent on time** (goal)')!, 'Reports for Monday')).toBe(false);
+    expect(isMentioned(parseContextLine('metrics', '- **Стоимость заявки** (metric)')!, 'какая стоимость доставки')).toBe(false);
+  });
+
+  it('returns both when two clients start alike, so the agent can ask which one', () => {
+    const answer = selectContext({ entries: [entity('Бета Фитнес'), entity('Бета Банк')], words: {} }, { text: 'отчёт для Беты', maxTokens: 800 });
+    expect(answer.returned).toBe(2);
+  });
+});
+
 describe('selecting what a task needs', () => {
   it('returns only the entries the task names, grouped by file, in a fixed order', () => {
     const answer = selectContext(loaded(), { text: 'Draft a note to Acme Outdoor about the plan; Dana and Marco join the call.', maxTokens: 800 });

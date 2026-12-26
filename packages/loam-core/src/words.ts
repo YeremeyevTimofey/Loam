@@ -36,3 +36,20 @@ export function mentionsWithEndings(text: string, name: string): boolean {
   const have = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   return need.every((n) => have.some((h) => sameWord(h, n) || h === n));
 }
+
+/**
+ * One word standing for a whole name in another alphabet ("Беты" for "Бета Фитнес"). Stricter than sameWord, because no second
+ * word confirms it: only the last letter of the name may change, and at most two letters follow, so "Альфред" is not "Альфа".
+ */
+export function mentionsShortName(text: string, name: string): boolean {
+  const short = name.toLowerCase();
+  return text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .some((word) => {
+      let common = 0;
+      while (common < short.length && word[common] === short[common]) common++;
+      return common >= Math.max(3, short.length - 1) && word.length - common <= 2;
+    });
+}
+
