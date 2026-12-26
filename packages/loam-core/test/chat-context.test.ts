@@ -5,6 +5,7 @@ import {
   buildSkillChatBundle,
   chatNotices,
   CHAT_TOKENS_WARN,
+  DEFAULT_INTERVIEW,
   defaultSelection,
   findSecretLike,
   generateProcessSkill,
@@ -375,5 +376,10 @@ describe('the rule against made-up names, dates, numbers and promises', () => {
       expect(rule).toMatch(/otherwise leave them out/);
       expect(rule).toMatch(/Never promise or assign work for (me|the user)/);
     }
+  });
+
+  it("limits the agent's rule to drafts and reports, so it does not forbid the guesses the interview asks for", () => {
+    expect(DEFAULT_INTERVIEW.rules.join('\n')).toMatch(/Guess what is missing/);
+    expect(SOURCE_RULE_AGENT).toMatch(/^In drafts and reports, use only names/);
   });
 });
