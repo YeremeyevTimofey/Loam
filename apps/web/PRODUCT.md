@@ -33,7 +33,8 @@ The site has three surfaces: the landing page `/`, the install guide `/install` 
 ## Brand Commitments
 
 - Name: Memigo, memory + amigo: a friend who remembers how you work. No "magic", no "AI-powered".
-- Logo: three stacked rounded bars, a slice of soil.
+- Tagline: "Your AI remembers how you work".
+- Logo: a lime bookmark with a face. The bookmark keeps the place, the face is the friend.
 - "Sarah" on the landing page is a fictional demo persona; all her numbers come from the demo base.
 
 ## Evidence on Hand

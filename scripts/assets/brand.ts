@@ -23,28 +23,26 @@ export const COLORS = {
   muted: token('text-muted'),
 };
 
-/** `fg` laid over `bg` at `amount` (0–1), as CSS color-mix in srgb does. */
-const over = (fg: string, bg: string, amount: number): string => {
-  const f = [1, 3, 5].map((i) => parseInt(fg.slice(i, i + 2), 16));
-  const b = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16));
-  return `#${f.map((v, i) => Math.round(v * amount + b[i]! * (1 - amount)).toString(16).padStart(2, '0')).join('')}`;
+/**
+ * The mark (DESIGN.md, Shapes): a lime bookmark with a face, the friend who remembers how you work.
+ * Flat fills on a 24px grid, no gradients or filters. Logo.tsx, index.html and install.html draw the same
+ * paths inline; apps/web/test/design.test.ts checks that they match.
+ */
+export const MARK = {
+  body: 'M7 2h10a3 3 0 0 1 3 3v15.6c0 1.1-1.2 1.7-2.1 1.1L12 17.6l-5.9 4.1C5.2 22.3 4 21.7 4 20.6V5a3 3 0 0 1 3-3z',
+  eyes: 'M7.6 8.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0zM13.6 8.2a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0z',
+  smile: 'M8.348 12.246A4.764 4.764 0 0 0 15.652 12.246A.85.85 0 0 0 14.349 11.154A3.064 3.064 0 0 1 9.651 11.154A.85.85 0 0 0 8.348 12.246z',
 };
 
-/**
- * Three rounded bars, a slice of soil (§12C.6): the lime sprout on top, then the soil darkening with depth.
- * The middle bar is --soil in tokens.css (ink at 38% over the page). One path per bar, no gradients or filters.
- */
-export const BAR_COLORS = [COLORS.accent, over(COLORS.text, COLORS.bg, 0.38), COLORS.text];
-/** On the ink tile (favicon, app icons) the soil turns light, so every layer stays visible at 16px. */
-export const TILE_COLORS = { tile: COLORS.text, bars: [COLORS.accent, over(COLORS.bg, COLORS.text, 0.55), COLORS.bg] };
+export const markPaths = (): string =>
+  `<path fill="${COLORS.accent}" d="${MARK.body}"/><path fill="${COLORS.text}" d="${MARK.eyes}${MARK.smile}"/>`;
 
-const bar = (y: number, fill: string) =>
-  `<path d="M4 ${y}h16a2 2 0 0 1 0 4H4a2 2 0 0 1 0-4z" fill="${fill}"/>`;
-
-export const markPaths = (colors: string[] = BAR_COLORS): string => colors.map((fill, i) => bar(4 + i * 6, fill)).join('');
-
-export const logoSvg = (): string => `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">${markPaths()}</svg>\n`;
+export const logoSvg = (): string => `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">${markPaths()}</svg>\n`;
 
 /** The mark on an ink tile. */
-export const tileSvg = (size = 32): string =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${TILE_COLORS.tile}"/><g transform="translate(4 4)">${markPaths(TILE_COLORS.bars)}</g></svg>\n`;
+export const tileSvg = (): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${COLORS.text}"/><g transform="translate(4 4)">${markPaths()}</g></svg>\n`;
+
+/** The same tile redrawn on the 16px grid: whole pixels, and eyes only, because a smile blurs at this size. */
+export const smallTileSvg = (): string =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" rx="3.5" fill="${COLORS.text}"/><path fill="${COLORS.accent}" d="M4 2h8a1 1 0 0 1 1 1v11h-1l-4-3-4 3H3V3a1 1 0 0 1 1-1z"/><path fill="${COLORS.text}" d="M5 5h2v2H5zM9 5h2v2H9z"/></svg>\n`;

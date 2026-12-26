@@ -3,45 +3,45 @@
 /* Block rhythm (§12C.3): 96px between blocks on desktop, 56px on phones. The sections carry the padding. */
 
 /*
- * The landing page's one authored moment, played once on load: the logo's three layers of soil settle,
- * the lime top layer sprouts, and the same lime marks the promise in the heading. Under a second, and
- * nothing at all for people who ask for less motion. Content is visible before and after.
+ * The landing page's one authored moment, played once on load: the logo's bookmark drops into place and
+ * blinks, and the same lime marks the promise in the heading. About a second, and nothing at all for
+ * people who ask for less motion. Content is visible before and after.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .mark rect {
+  .mark {
+    animation: drop 420ms var(--ease-out) both;
+  }
+  .mark .mark-eyes {
     transform-box: fill-box;
-    transform-origin: left center;
-    animation: settle 520ms var(--ease-out) both;
+    transform-origin: center;
+    animation: blink 220ms ease-in-out 560ms;
   }
-  .mark .mark-mid {
-    animation-delay: 90ms;
-  }
-  .mark .mark-top {
-    animation: sprout var(--duration-enter) var(--ease-out) 200ms both;
-  }
-  /* Pointing at the logo lets the top layer grow again. */
-  .brand:hover .mark .mark-top {
-    animation: regrow 520ms var(--ease-out) both;
+  /* Pointing at the logo makes it blink again. The first blink stays in the list, so leaving does not replay it. */
+  .brand:hover .mark .mark-eyes {
+    animation:
+      blink 220ms ease-in-out 560ms,
+      blink-again 220ms ease-in-out;
   }
   .hero .hl {
     animation: sweep var(--duration-enter) var(--ease-out) 420ms both;
   }
 }
 
-@keyframes settle {
+@keyframes drop {
   from {
     opacity: 0;
-    transform: translateY(-3px);
+    transform: translateY(-8px);
   }
 }
-@keyframes sprout {
-  from {
-    transform: scaleX(0);
+@keyframes blink {
+  50% {
+    transform: scaleY(0.1);
   }
 }
-@keyframes regrow {
-  from {
-    transform: scaleX(0.3);
+/* The same blink under its own name, so that hover can add it to the finished one. */
+@keyframes blink-again {
+  50% {
+    transform: scaleY(0.1);
   }
 }
 @keyframes sweep {
