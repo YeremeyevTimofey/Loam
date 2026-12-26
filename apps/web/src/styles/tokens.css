@@ -2,8 +2,8 @@
  * The design system's single source of values (§12C, see DESIGN.md). Components use these through
  * Tailwind (see theme.css) and never write a colour themselves.
  *
- * Neutral paper and ink, plus one bright accent: lime, the colour of a fresh sprout. Lime is a
- * fill (the logo's top layer, the primary action, highlights, selection) with ink on it. It is never
+ * Neutral paper and ink, plus one bright accent: lime, the colour of the bookmark in the logo. Lime
+ * is a fill (the logo, the primary action, highlights, selection) with ink on it. It is never
  * text on a light ground: text, borders and focus rings in the accent's hue use --accent-ink.
  */
 :root {
@@ -29,8 +29,8 @@
   --warning-soft: color-mix(in srgb, var(--warning) 8%, transparent);
   --danger-soft: color-mix(in srgb, var(--danger) 8%, transparent);
   --success-soft: color-mix(in srgb, var(--success) 8%, transparent);
-  /* the logo's middle layer: ink at 38% over the page */
-  --soil: color-mix(in srgb, var(--text) 38%, var(--bg));
+  /* the hover border of secondary buttons and cards: ink at 38% over the page */
+  --border-strong: color-mix(in srgb, var(--text) 38%, var(--bg));
 
   --r-sm: 6px;
   --r-md: 10px;
