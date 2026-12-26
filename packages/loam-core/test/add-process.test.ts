@@ -58,6 +58,17 @@ describe('adding one process while working together', () => {
     expect((await loadState(store))?.interview).toEqual(before?.interview);
   });
 
+  it('a step saved as a guess keeps its mark, and confirming it keeps what the step already had', async () => {
+    const store = await freshBase();
+    const save = async (steps: AddProcessInput['steps']) => applyPlan(store, (await planAddProcess(store, { ...invoice, steps }, TODAY)).plan);
+    const steps = async () => (await loadKb(store, TODAY)).processes[0]!.steps;
+    await save([{ title: 'Sort the invoices (guess)', auto: 'partial', idea: 'Same columns every month.' }]);
+    expect((await steps())[0]).toMatchObject({ title: 'Sort the invoices (guess)', auto: 'partial' });
+    // the person confirms it: saved again without the mark, nothing else said about it
+    await save(['Sort the invoices']);
+    expect((await steps())[0]).toMatchObject({ title: 'Sort the invoices', auto: 'partial', idea: 'Same columns every month.' });
+  });
+
   it('updates a process with the same name, whatever the capital letters, and says it did not create one', async () => {
     const store = await freshBase();
     await applyPlan(store, (await planAddProcess(store, invoice, TODAY)).plan);

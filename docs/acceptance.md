@@ -130,3 +130,14 @@ From the first real run of the interview: the install warning, the terminal step
 | The Claude Desktop install dialog explains its warning, and the folder step no longer needs the app | ✅ | `scripts/test/mcpb.test` reads the packed manifest: the explanation, the filled-in addresses, the new folder description. The warning itself cannot be removed from our side (the signing feature of the extension format does not work yet; the directory no longer takes extensions) |
 | A visitor in Safari or Firefox is told that the app is optional | ✅ | `e2e/site` / `e2e/app` (the unsupported-browser screen) |
 
+## Added after testing the interview in two agents
+
+From one full run in Codex and one with a separate Claude agent, on made-up data.
+
+| Claim | Status | Evidence |
+|---|---|---|
+| A client saved as “Бета Фитнес (Beta Fitness)” inside the bold part is found by either spelling, with the endings of the language; other words in brackets are not taken for names | ✅ | `packages/loam-core/test/context.test` (“a name written with its Latin alias in brackets”) |
+| A client, project or system is also found by the first word of its longer name (“Бета” for “Бета Фитнес”), skipping words like “Студия” or “Project”; two that start alike are both returned | ✅ / 🟡 | `packages/loam-core/test/context.test` (“a client called by the short form of its name”). A common noun as a first word can add one unneeded line, and a nickname that is not part of the name still needs an `aka` alias |
+| The agent is reminded not to promise anything for the person next to the process or skill it writes from | ✅ / 🟡 | `apps/mcp-server/test` (“the reminder not to promise for the user”): in `loam_get_process` and `loam_get_skill`, not written into the files. A small check with Codex on made-up data: an invented next step or promise sat inside the client draft in 3 of 3 runs before and 0 of 3 after. A reminder, not a guarantee |
+| A step the agent made up is saved ending “(guess)”, and confirming it keeps what the step already had | ✅ / 🟡 | `packages/loam-core/test/add-process.test`, `interview.test`. In 2 of 2 Codex interviews every step the agent proposed itself was saved with the mark, and no described step was. Whether another model does the same is untested |
+

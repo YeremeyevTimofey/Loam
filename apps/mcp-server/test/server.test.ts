@@ -8,6 +8,7 @@ import { applyPlan, planScaffold, APP_URL, DEFAULT_INTERVIEW, countWords } from 
 import { createContext } from '../src/context';
 import { NodeStore } from '../src/node-store';
 import { createLoamServer } from '../src/server';
+import { NO_PROMISES } from '@loam/core';
 
 const TODAY = new Date().toISOString().slice(0, 10);
 const ROOT = path.resolve(__dirname, '../../..');
@@ -371,6 +372,27 @@ describe('skills made on request (loam_create_skill)', () => {
       expect(proc.text).toContain('"number-puller": call loam_get_skill with the name.');
       const { tools } = await s.client.listTools();
       expect(tools.find((t) => t.name === 'loam_create_skill')?.description).toMatch(/ONLY when the user asks/);
+    } finally {
+      await s.close();
+    }
+  });
+});
+
+describe('the reminder not to promise for the user', () => {
+  it('comes with the process and with a skill, so the agent reads it just before it writes', async () => {
+    const s = await open();
+    try {
+      await s.call('loam_save_interview', interview);
+      const proc = await s.call('loam_get_process', { slug: 'weekly-client-report' });
+      expect(proc.text.split(NO_PROMISES)).toHaveLength(2);
+      expect(proc.text.indexOf('## Corrections')).toBeLessThan(proc.text.indexOf(NO_PROMISES));
+      await s.call('loam_create_skill', { process: 'weekly-client-report', name: 'weekly-report', description: 'Writes the weekly client report. Use when the user asks for it.' });
+      const skill = await s.call('loam_get_skill', { name: 'weekly-report' });
+      expect(skill.text.endsWith(NO_PROMISES)).toBe(true);
+      // it is added to the answer, not written into the user's files
+      expect(readFileSync(path.join(s.dir, 'skills/weekly-report/SKILL.md'), 'utf8')).not.toContain(NO_PROMISES);
+      // read on every run of a process, so it stays short
+      expect(approxTokens(NO_PROMISES)).toBeLessThan(90);
     } finally {
       await s.close();
     }

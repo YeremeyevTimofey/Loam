@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { FILE, PLACEHOLDER } from './constants';
 import { countWords } from './frontmatter';
 import { newPlan, readOrNull, stage, type Plan } from './plan';
-import { mentionsWithEndings } from './words';
+import { hasNonLatinLetter, mentionsShortName, mentionsWithEndings } from './words';
 import { LoamError, type KbStore } from './types';
 
 /**
@@ -127,13 +127,44 @@ export function parseContextFile(kind: ContextKind, text: string | null): Contex
     });
 }
 
-/** True when the task text calls the entry by its name or by one of its aliases. */
-export const isMentioned = (entry: ContextEntry, text: string): boolean =>
-  mentions(text, entry.name) ||
-  entry.aliases.some((a) => mentions(text, a)) ||
-  (entry.firstName !== null && mentions(text, entry.firstName, true)) ||
-  // names written in another alphabet (Вова) are found with the endings of the language (Вовой)
-  [entry.name, ...entry.aliases, ...(entry.firstName ? [entry.firstName] : [])].some((n) => mentionsWithEndings(text, n));
+/**
+ * The ways a name is written. An agent asked for "a Latin alias" often puts both inside the bold part,
+ * `**Бета Фитнес (Beta Fitness)**`. The part before the brackets always calls the entry; the part inside them only when it
+ * is written in another alphabet, so "Acme (old)" is not found by the word "old".
+ */
+function spellings(name: string): string[] {
+  const outside = name.replace(/\([^()]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  const inside = [...name.matchAll(/\(([^()]+)\)/g)].map((m) => (m[1] ?? '').trim()).filter((s) => hasNonLatinLetter(s) !== hasNonLatinLetter(outside));
+  return [...new Set([name, outside, ...inside])].filter((s) => s.length >= 2);
+}
+
+/** Words that say what kind of thing it is and so name nobody: "Студия Лебедева" is called "Лебедева". */
+const TYPE_WORDS = new Set(
+  'the new our project client company group team agency studio проект клиент компания группа команда агентство студия клиника кафе салон магазин центр банк фонд школа отдел новый новая наш ооо оао зао пао'.split(' '),
+);
+
+/** What a client, project or system with a longer name is called in passing: "Бета" for "Бета Фитнес". */
+function shortName(name: string): string | null {
+  const words = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  if (words.length < 2) return null;
+  return words.find((w) => w.length >= 3 && /^\p{Lu}/u.test(w) && !TYPE_WORDS.has(w.toLowerCase())) ?? null;
+}
+
+/** True when the task text calls the entry by its name, by one of its aliases or, for a client, by the short form of its name. */
+export const isMentioned = (entry: ContextEntry, text: string): boolean => {
+  const names = [...spellings(entry.name), ...entry.aliases];
+  // Only clients, projects and systems: the first word of a goal or a term ("Reports sent on time") is not its name.
+  // Two entries that start alike are both returned, so the agent sees there is a choice to make.
+  const short = entry.kind === 'entities' ? spellings(entry.name).flatMap((n) => shortName(n) ?? []) : [];
+  return (
+    names.some((n) => mentions(text, n)) ||
+    // in the Latin alphabet with the same capitals, so "the beta version" is not "Beta Fitness"
+    short.some((n) => (hasNonLatinLetter(n) ? mentionsShortName(text, n) : mentions(text, n, true))) ||
+    (entry.firstName !== null && mentions(text, entry.firstName, true)) ||
+    // names written in another alphabet (Вова) are found with the endings of the language (Вовой)
+    [...names, ...(entry.firstName ? [entry.firstName] : [])].some((n) => mentionsWithEndings(text, n))
+  );
+};
 
 export interface LoadedContext {
   entries: ContextEntry[];

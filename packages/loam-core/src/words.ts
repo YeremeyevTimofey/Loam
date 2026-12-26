@@ -13,7 +13,7 @@ const STOP = new Set([
 /** Words of a text: letters and digits of any alphabet, lower case, at least three characters, no filler words. */
 export const wordsOf = (text: string): string[] => [...new Set(text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3 && !STOP.has(w)))];
 
-const hasNonLatinLetter = (s: string): boolean => /[^\u0000-ɏ\P{L}]/u.test(s);
+export const hasNonLatinLetter = (s: string): boolean => /[^\u0000-ɏ\P{L}]/u.test(s);
 
 /**
  * Same word, or the same word with another ending: they share a start that covers all but two letters of the shorter one.
@@ -36,3 +36,20 @@ export function mentionsWithEndings(text: string, name: string): boolean {
   const have = text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
   return need.every((n) => have.some((h) => sameWord(h, n) || h === n));
 }
+
+/**
+ * One word standing for a whole name in another alphabet ("Беты" for "Бета Фитнес"). Stricter than sameWord, because no second
+ * word confirms it: only the last letter of the name may change, and at most two letters follow, so "Альфред" is not "Альфа".
+ */
+export function mentionsShortName(text: string, name: string): boolean {
+  const short = name.toLowerCase();
+  return text
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .some((word) => {
+      let common = 0;
+      while (common < short.length && word[common] === short[common]) common++;
+      return common >= Math.max(3, short.length - 1) && word.length - common <= 2;
+    });
+}
+
