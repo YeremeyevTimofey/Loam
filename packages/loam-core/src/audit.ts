@@ -19,7 +19,7 @@ export async function readAudit(store: KbStore): Promise<AuditEntry[]> {
   }
 }
 
-/** Appends entries to .loam/skill-audit.json (newest last, capped). */
+/** Appends entries to .memigo/skill-audit.json (newest last, capped). */
 export async function appendAudit(store: KbStore, entries: AuditEntry[]): Promise<void> {
   if (entries.length === 0) return;
   const all = [...(await readAudit(store)), ...entries].slice(-MAX_ENTRIES);

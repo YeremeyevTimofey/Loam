@@ -1,4 +1,4 @@
-import { DIR } from './constants';
+import { DIR, LEGACY } from './constants';
 import type { FileEntry, KbStore } from './types';
 
 /** All files under `dir`, depth-first. History copies are skipped unless asked for. */
@@ -16,7 +16,7 @@ export async function walk(
   const files: FileEntry[] = [];
   for (const entry of entries) {
     if (entry.kind === 'file') files.push(entry);
-    else if (options.includeHistory || entry.path !== DIR.history) {
+    else if (options.includeHistory || (entry.path !== DIR.history && entry.path !== LEGACY.history)) {
       files.push(...(await walk(store, entry.path, options)));
     }
   }

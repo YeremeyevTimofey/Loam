@@ -50,9 +50,9 @@ export async function buildDemoBase(): Promise<Map<string, string>> {
   await store.writeFile('CLAUDE.md', CLAUDE_MD);
   await store.writeFile('GEMINI.md', GEMINI_MD);
   await store.writeFile('AGENTS.md', agentsMd({ name: 'Sarah Chen', role: 'Account manager' }));
-  await store.writeFile('.loam/interview.json', defaultInterviewJson());
+  await store.writeFile('.memigo/interview.json', defaultInterviewJson());
   await store.writeFile(
-    '.loam/state.json',
+    '.memigo/state.json',
     `${JSON.stringify({ schema_version: 1, created: '2026-08-10', interview: { status: 'complete', stage: 'summary', script_version: 5, updated: '2026-08-12' } }, null, 2)}\n`,
   );
 
@@ -97,11 +97,11 @@ export async function buildDemoBase(): Promise<Map<string, string>> {
   await applyPlan(store, { ...sync, audit: [] });
   audit.push(...sync.audit.map((e) => ({ ...e, time: '2026-09-22T15:53:00.000Z' })));
   audit.sort((a, b) => a.time.localeCompare(b.time));
-  await store.writeFile('.loam/skill-audit.json', `${JSON.stringify({ version: 1, entries: audit }, null, 2)}\n`);
+  await store.writeFile('.memigo/skill-audit.json', `${JSON.stringify({ version: 1, entries: audit }, null, 2)}\n`);
 
   const out = new Map<string, string>();
   for (const p of store.paths()) {
-    if (p.startsWith('.loam/history/')) continue;
+    if (p.startsWith('.memigo/history/')) continue;
     out.set(p, await store.readFile(p));
   }
   return out;

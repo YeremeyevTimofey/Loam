@@ -1,4 +1,4 @@
-import { effectiveChanges, type HistoryEntry, type Plan } from '@loam/core';
+import { effectiveChanges, isManagedPath, type HistoryEntry, type Plan } from '@loam/core';
 import { RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useApp } from '../context';
@@ -8,7 +8,7 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, Dia
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** Copies for agents and Loam's own bookkeeping are not what the person changed; they follow along. */
-const hidden = (path: string) => /^(\.claude|\.agents|\.loam)\//.test(path);
+const hidden = isManagedPath;
 
 /** A path as a person would say it. */
 function label(path: string): string {

@@ -21,7 +21,7 @@ import { agentsMd, CLAUDE_MD, emptyProfile, ENTITIES_TEMPLATE, GEMINI_MD, GLOSSA
 import type { KbStore } from './types';
 import { walk } from './walk';
 
-/** A base is a base once it has .loam/state.json. */
+/** A base is a base once it has .memigo/state.json. */
 export const isKnowledgeBase = (store: KbStore): Promise<boolean> => store.exists(FILE.state);
 
 /** Plan that creates every missing starter file. Existing files are never touched. */

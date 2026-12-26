@@ -56,7 +56,7 @@ async function addToneChecker(page: Page) {
 }
 
 describe('what a skill is, and the copies for agents (acceptance 18, 19)', () => {
-  it('explains what a skill is, how to get one, has no starter pack and no buttons for housekeeping, and keeps the loam- copies in step by itself without touching the user\'s own skill', async () => {
+  it('explains what a skill is, how to get one, has no starter pack and no buttons for housekeeping, and keeps the memigo- copies in step by itself without touching the user\'s own skill', async () => {
     const { page, close } = await skillsScreen();
     try {
       expect(await page.getByText(/A skill is a saved how-to for one kind of work\./).count()).toBe(1);
@@ -70,8 +70,8 @@ describe('what a skill is, and the copies for agents (acceptance 18, 19)', () =>
       await addToneChecker(page);
       const files = await readFolder(page);
       expect(files['skills/tone-checker/SKILL.md']).toContain('source: imported');
-      expect(files['.claude/skills/loam-tone-checker/SKILL.md']).toContain('name: loam-tone-checker');
-      expect(files['.agents/skills/loam-tone-checker/SKILL.md']).toContain('name: loam-tone-checker');
+      expect(files['.claude/skills/memigo-tone-checker/SKILL.md']).toContain('name: memigo-tone-checker');
+      expect(files['.agents/skills/memigo-tone-checker/SKILL.md']).toContain('name: memigo-tone-checker');
       expect(files['.claude/skills/my-own-skill/SKILL.md']).toBe('---\nname: my-own-skill\ndescription: Mine\n---\nMy own instructions.\n');
     } finally {
       await close();
@@ -132,17 +132,17 @@ describe('deleting a skill', () => {
     const { page, close } = await skillsScreen();
     try {
       await addToneChecker(page);
-      expect((await readFolder(page))['.claude/skills/loam-tone-checker/SKILL.md']).toBeTruthy();
+      expect((await readFolder(page))['.claude/skills/memigo-tone-checker/SKILL.md']).toBeTruthy();
       await page.getByRole('button', { name: 'Delete tone-checker' }).click();
       await page.getByRole('button', { name: 'Delete', exact: true }).click();
       await page.getByRole('dialog').waitFor({ state: 'hidden' });
       const files = await readFolder(page);
       expect(files['skills/tone-checker/SKILL.md']).toBeUndefined();
-      expect(files['.claude/skills/loam-tone-checker/SKILL.md']).toBeUndefined();
+      expect(files['.claude/skills/memigo-tone-checker/SKILL.md']).toBeUndefined();
       expect(files['.claude/skills/my-own-skill/SKILL.md']).toContain('My own instructions.');
-      expect(Object.keys(files).some((k) => k.startsWith('.loam/history/') && k.includes('tone-checker'))).toBe(true);
+      expect(Object.keys(files).some((k) => k.startsWith('.memigo/history/') && k.includes('tone-checker'))).toBe(true);
       // the log of skills is still kept in the folder, but the app no longer shows a window for it
-      const audit = JSON.parse(files['.loam/skill-audit.json']!);
+      const audit = JSON.parse(files['.memigo/skill-audit.json']!);
       expect(audit.entries.map((e: { action: string }) => e.action)).toEqual(expect.arrayContaining(['import', 'delete']));
     } finally {
       await close();
@@ -194,7 +194,7 @@ describe('importing skills: the scan points things out, the person decides (acce
       // cancelling wrote nothing and logged nothing
       const files = await readFolder(page);
       expect(Object.keys(files).filter((p) => p.startsWith('skills/'))).toEqual([]);
-      expect(files['.loam/skill-audit.json']).toBeUndefined();
+      expect(files['.memigo/skill-audit.json']).toBeUndefined();
     } finally {
       await close();
     }
@@ -217,8 +217,8 @@ describe('importing skills: the scan points things out, the person decides (acce
       expect(files[name]).toContain('source: imported');
       expect(files[name]).toContain('capabilities: [read]');
       expect(files[name]).toContain('scanner: risk');
-      expect(files[name.replace('skills/', '.claude/skills/loam-')]).toContain('BEGIN IMPORTED SKILL'); // still handed to agents as data
-      const audit = JSON.parse(files['.loam/skill-audit.json']!);
+      expect(files[name.replace('skills/', '.claude/skills/memigo-')]).toContain('BEGIN IMPORTED SKILL'); // still handed to agents as data
+      const audit = JSON.parse(files['.memigo/skill-audit.json']!);
       expect(audit.entries[0]).toMatchObject({ action: 'import', scanner: 'fail' });
       expect(audit.entries[0].detail).toContain('high-risk findings accepted by the user');
     } finally {
@@ -277,7 +277,7 @@ describe('importing skills: the scan points things out, the person decides (acce
       expect(stored).toContain('source: imported');
       expect(stored).toContain('reviewed: false');
       expect(stored).toContain('capabilities: [read]');
-      expect((await readFolder(page))['.claude/skills/loam-tone-checker/SKILL.md']).toContain('BEGIN IMPORTED SKILL');
+      expect((await readFolder(page))['.claude/skills/memigo-tone-checker/SKILL.md']).toContain('BEGIN IMPORTED SKILL');
       await page.getByRole('button', { name: 'Ask my agent to review' }).click();
       await page.getByText('Review the imported skill tone-checker in my Loam base').waitFor();
     } finally {

@@ -91,7 +91,7 @@ describe('Context Lint (acceptance 29-30)', () => {
   });
   it('fix: layout drift is reported and the sync fix clears it', async () => {
     const store = await messyBase();
-    await store.writeFile('.claude/skills/loam-tone-checker/SKILL.md', 'tampered');
+    await store.writeFile('.claude/skills/memigo-tone-checker/SKILL.md', 'tampered');
     let r = await runLint(store, { today: TODAY });
     expect(r.findings.find((f) => f.rule === 'layout')?.fix?.kind).toBe('sync');
     await applyPlan(store, await planSyncAgentSkills(store));

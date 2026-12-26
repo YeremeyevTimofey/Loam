@@ -150,8 +150,8 @@ export function exportSkillFiles(skill: Skill): { path: string; text: string }[]
 // ---------------------------------------------------------------- agent layout (.claude/skills, .agents/skills)
 
 /**
- * Decides the folder name of every skill in the agent skill folders. Library skills win `loam-<name>`;
- * a process skill with the same name becomes `loam-process-<slug>`.
+ * Decides the folder name of every skill in the agent skill folders. Library skills win `memigo-<name>`;
+ * a process skill with the same name becomes `memigo-process-<slug>`.
  */
 export function agentSkillDirs(skills: Skill[]): Map<string, Skill> {
   const result = new Map<string, Skill>();

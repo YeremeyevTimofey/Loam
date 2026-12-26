@@ -108,7 +108,7 @@ describe('a process for a chat', () => {
   it('leaves out what a chat cannot use: file paths, the skill file, and the automation notes', async () => {
     const store = await baseWithProcess();
     const out = text(await buildProcessChatBundle(store, SLUG, TODAY));
-    expect(out).not.toMatch(/processes\/|SKILL\.md|corrections\.md|examples\/|\.loam\//);
+    expect(out).not.toMatch(/processes\/|SKILL\.md|corrections\.md|examples\/|\.memigo\//);
     expect(out).not.toContain('What it takes');
     // the one mention of a file name is the sentence that tells the chat how to read the others
     expect(out.match(/profile\.md/g)).toHaveLength(1);

@@ -396,7 +396,7 @@ describe('agents other than Claude read the folder', () => {
       for (const gone of ['Sync to agents', 'View audit log']) expect(await page.getByRole('button', { name: gone }).count(), gone).toBe(0);
       const files = await readFolder(page);
       // the agent copies follow every change the server makes, so nobody has to press a button
-      for (const root of ['.claude/skills', '.agents/skills']) expect(files[`${root}/loam-number-puller/SKILL.md`], root).toContain('name: loam-number-puller');
+      for (const root of ['.claude/skills', '.agents/skills']) expect(files[`${root}/memigo-number-puller/SKILL.md`], root).toContain('name: memigo-number-puller');
       expect(files['GEMINI.md']).toBe('@AGENTS.md\n');
       expect(files['AGENTS.md']).toContain('## If the loam_* tools are not available');
     } finally {
@@ -413,7 +413,7 @@ describe('the instructions an agent follows to set Loam up', () => {
     const text = await res.text();
     expect(text).toBe(readFileSync(path.join(REPO, 'llms-install.md'), 'utf8'));
     expect(text).not.toContain('{{');
-    for (const part of [cfg.npmPackage, '.loam/state.json', cfg.installUrl, cfg.githubUrl, 'node --version']) expect(text, part).toContain(part);
+    for (const part of [cfg.npmPackage, '.memigo/state.json', cfg.installUrl, cfg.githubUrl, 'node --version']) expect(text, part).toContain(part);
     // the file that goes to the host says plain text for every agent that fetches it
     expect(readFileSync(path.join(REPO, 'apps/web/dist/_headers'), 'utf8')).toMatch(/\/llms-install\.md\n  Content-Type: text\/plain; charset=utf-8/);
   });

@@ -1,5 +1,5 @@
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { isKnowledgeBase } from '@loam/core';
+import { isKnowledgeBase, needsMigration } from '@loam/core';
 import { parseCli, REPO, USAGE } from './cli';
 import { createContext } from './context';
 import { createLoamServer, SERVER_VERSION } from './server';
@@ -29,10 +29,12 @@ if (cli.kind === 'check') {
   if (ctx.ready) {
     lines.push(`Folder ${ctx.ready.store.root} (found)`);
     const base = await isKnowledgeBase(ctx.ready.store);
-    lines.push(base ? 'Loam knowledge base: yes' : 'Loam knowledge base: NOT yet. That is fine: your agent can set it up when you first ask (it will ask you), or open the Loam app in Chrome or Edge and choose this same folder.');
-    ok = ok && base;
+    const older = await needsMigration(ctx.ready.store);
+    lines.push(older ? 'Loam knowledge base: yes, made by an older version. Your agent will ask you to update it when you first use it.' : base ? 'Loam knowledge base: yes' : 'Loam knowledge base: NOT yet. That is fine: your agent can set it up when you first ask (it will ask you), or open the Loam app in Chrome or Edge and choose this same folder.');
+    ok = ok && (base || older);
     await ctx.ready.search.sync().catch(() => undefined);
-    lines.push(`Search: ${ctx.ready.search.mode === 'fts5' ? 'SQLite full-text index (ok)' : 'basic keyword scan (the SQLite module did not load; everything else works)'}`);
+    // The index is only opened in an up-to-date base, so before the update there is nothing to say about it.
+    if (!older) lines.push(`Search: ${ctx.ready.search.mode === 'fts5' ? 'SQLite full-text index (ok)' : 'basic keyword scan (the SQLite module did not load; everything else works)'}`);
   } else {
     lines.push(`Folder: ${ctx.problem}`);
     ok = false;

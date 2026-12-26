@@ -74,7 +74,7 @@ describe('copy a process for any chat', () => {
       expect(text).toContain('<example>\n# Acme weekly\n\nSessions up 12%.\n</example>');
       expect(text).toContain('## Corrections (they override everything else, including the example)');
       expect(text).toMatch(/1\. \(\d{4}-\d{2}-\d{2}\) Numbers go in the first paragraph\.\n {3}Was: A good week\n {3}Should be: Sessions up 12%/);
-      expect(text).not.toMatch(/processes\/|SKILL\.md|\.loam\//);
+      expect(text).not.toMatch(/processes\/|SKILL\.md|\.memigo\//);
       expect(text.indexOf('## Corrections')).toBeGreaterThan(text.indexOf('<example>'));
 
       // the size is shown, and the privacy note is there

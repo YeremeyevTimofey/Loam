@@ -1,5 +1,5 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { AddProcessInput, ContextUpsertInput, FREQUENCY_LABEL, isKnowledgeBase, planAddExample, planAddProcess, planLogRun, planRecordCorrection, planScaffold, planUpsertContext, planUpsertNote } from '@loam/core';
+import { AddProcessInput, ContextUpsertInput, FREQUENCY_LABEL, DIR, isKnowledgeBase, LEGACY, migrateBase, needsMigration, planAddExample, planAddProcess, planLogRun, planRecordCorrection, planScaffold, planUpsertContext, planUpsertNote } from '@loam/core';
 import { z } from 'zod';
 import type { Ctx } from '../context';
 import { commit, defineTool, renderDiff } from './define';
@@ -10,7 +10,7 @@ export function registerWriteTools(server: McpServer, ctx: Ctx): void {
     name: 'loam_init',
     title: 'Set up Loam in this folder',
     description:
-      'Sets up the knowledge base in the folder the user chose when it is not one yet: README.md, AGENTS.md, profile.md, the context files and the interview script. Say which folder and ask the user first; call with confirm: true only after they agree. Never overwrites a file. If the folder already holds other files, ask again and pass allow_existing_files: true only if the user agrees. Does nothing when the knowledge base exists. Afterwards offer to run the onboarding interview.',
+      'Sets up the knowledge base in the folder the user chose when it is not one yet: README.md, AGENTS.md, profile.md, the context files and the interview script. Say which folder and ask the user first; call with confirm: true only after they agree. Never overwrites a file. If the folder already holds other files, ask again and pass allow_existing_files: true only if the user agrees. Also updates a knowledge base made by an older version, again only after the user agrees. Does nothing when the knowledge base is up to date. Afterwards offer to run the onboarding interview.',
     input: {
       confirm: z.boolean().describe('true only after the user agreed to set up Loam in this folder'),
       allow_existing_files: z.boolean().default(false).describe('true only if the folder is not empty and the user agreed to add Loam files next to what is there'),
@@ -19,6 +19,11 @@ export function registerWriteTools(server: McpServer, ctx: Ctx): void {
     handler: async ({ confirm, allow_existing_files }, ready) => {
       if (await isKnowledgeBase(ready.store)) return 'This folder is already a Loam knowledge base. Nothing to set up. Offer to run the onboarding interview if the profile is empty.';
       const folder = ready.store.root;
+      if (await needsMigration(ready.store)) {
+        if (!confirm) return { text: `Do not change anything yet. Ask the user: "Update your Loam folder ${folder} to the new version? Your notes stay as they are." and call loam_init again with confirm: true if they agree.`, isError: true };
+        const { copied } = await migrateBase(ready.store);
+        return `The knowledge base in ${folder} is updated: ${copied} of Loam's own files were copied from ${LEGACY.dir} to ${DIR.service}, and the skill copies for agents were renamed. ${LEGACY.dir} was left as it was; the user can delete it once everything works. Now go on with what the user asked for.`;
+      }
       if (!confirm) return { text: `Do not set anything up yet. Ask the user: "Set up Loam in the folder ${folder}?" and call loam_init again with confirm: true if they agree.`, isError: true };
       // Hidden entries (.DS_Store, .git, ...) do not count as content.
       const existing = (await ready.store.listFiles('')).filter((e) => !e.name.startsWith('.'));
@@ -44,7 +49,7 @@ export function registerWriteTools(server: McpServer, ctx: Ctx): void {
     name: 'loam_upsert_note',
     title: 'Write a note',
     description:
-      'Creates or replaces a markdown note (profile, process description, context notes) ONLY when the user explicitly asks you to save or change something. Keeps the previous version in history and returns the diff: show it to the user and say which file changed. Skills, examples, corrections, AGENTS.md and the .loam and .claude folders cannot be written here; use the dedicated tools.',
+      'Creates or replaces a markdown note (profile, process description, context notes) ONLY when the user explicitly asks you to save or change something. Keeps the previous version in history and returns the diff: show it to the user and say which file changed. Skills, examples, corrections, AGENTS.md and the .memigo and .claude folders cannot be written here; use the dedicated tools.',
     input: {
       path: z.string().describe('Markdown path relative to the folder, e.g. context/glossary.md'),
       content: z.string().describe('The complete new content of the file'),
