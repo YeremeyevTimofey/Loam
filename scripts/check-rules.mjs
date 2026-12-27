@@ -61,6 +61,20 @@ rule('no text names a button, screen or tool that was removed', '0.2.0', scan(
   (code) => grep(code, REMOVED),
 ));
 
+// --- the one rule against made-up names, dates, numbers and promises is said the same way in the pasted chat text and in the MCP
+// server's instructions (testing real agents showed both places need it; the two must not drift apart)
+rule('the chat text and the MCP instructions both carry the rule against made-up names, dates, numbers and promises', '0.2.0', (() => {
+  const constants = read(path.join(root, 'packages/loam-core/src/constants.ts'));
+  const bad = [];
+  for (const name of ['SOURCE_RULE_CHAT', 'SOURCE_RULE_AGENT']) {
+    const line = constants.split('\n').find((l) => l.startsWith(`export const ${name}`)) ?? '';
+    if (!/names, dates, numbers and promises/.test(line) || !/otherwise leave them out/.test(line)) bad.push(`constants.ts: ${name} is missing or lost its words`);
+  }
+  if (!/SOURCE_RULE_CHAT/.test(read(path.join(root, 'packages/loam-core/src/chat-context.ts')).replace(/import[^\n]*\n/g, ''))) bad.push('chat-context.ts does not use SOURCE_RULE_CHAT');
+  if (!/\$\{SOURCE_RULE_AGENT\}/.test(read(path.join(root, 'apps/mcp-server/src/server.ts')))) bad.push('server.ts instructions do not carry SOURCE_RULE_AGENT');
+  return bad;
+})());
+
 // --- §15 / acceptance 28: no outgoing network calls anywhere in the product
 // scanner.ts is exempt: it lists these words as patterns to detect in other people's skills; it calls none of them.
 rule('no network calls in the app, the MCP server or the core', '28', scan(

@@ -4,10 +4,11 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { applyPlan, planScaffold, APP_URL, DEFAULT_INTERVIEW, countWords } from '@loam/core';
+import { applyPlan, planScaffold, APP_URL, DEFAULT_INTERVIEW, SOURCE_RULE_AGENT, countWords } from '@loam/core';
 import { createContext } from '../src/context';
 import { NodeStore } from '../src/node-store';
 import { createLoamServer } from '../src/server';
+import { NO_PROMISES } from '@loam/core';
 
 const TODAY = new Date().toISOString().slice(0, 10);
 const ROOT = path.resolve(__dirname, '../../..');
@@ -243,6 +244,19 @@ describe('finding the skill for a task (memigo_find_skill)', () => {
     }
   });
 
+  it('the instructions carry the rule against made-up names, dates, numbers and promises, and stay short', async () => {
+    const s = await open();
+    try {
+      const instructions = s.client.getInstructions() ?? '';
+      expect(instructions).toContain(SOURCE_RULE_AGENT);
+      expect(instructions.split(SOURCE_RULE_AGENT).length - 1).toBe(1);
+      // sent with every session: the whole text stays under 250 words
+      expect(countWords(instructions)).toBeLessThan(250);
+    } finally {
+      await s.close();
+    }
+  });
+
   it('the overview and the instructions send the agent here first', async () => {
     const s = await open();
     try {
@@ -371,6 +385,27 @@ describe('skills made on request (memigo_create_skill)', () => {
       expect(proc.text).toContain('"number-puller": call memigo_get_skill with the name.');
       const { tools } = await s.client.listTools();
       expect(tools.find((t) => t.name === 'memigo_create_skill')?.description).toMatch(/ONLY when the user asks/);
+    } finally {
+      await s.close();
+    }
+  });
+});
+
+describe('the reminder not to promise for the user', () => {
+  it('comes with the process and with a skill, so the agent reads it just before it writes', async () => {
+    const s = await open();
+    try {
+      await s.call('memigo_save_interview', interview);
+      const proc = await s.call('memigo_get_process', { slug: 'weekly-client-report' });
+      expect(proc.text.split(NO_PROMISES)).toHaveLength(2);
+      expect(proc.text.indexOf('## Corrections')).toBeLessThan(proc.text.indexOf(NO_PROMISES));
+      await s.call('memigo_create_skill', { process: 'weekly-client-report', name: 'weekly-report', description: 'Writes the weekly client report. Use when the user asks for it.' });
+      const skill = await s.call('memigo_get_skill', { name: 'weekly-report' });
+      expect(skill.text.endsWith(NO_PROMISES)).toBe(true);
+      // it is added to the answer, not written into the user's files
+      expect(readFileSync(path.join(s.dir, 'skills/weekly-report/SKILL.md'), 'utf8')).not.toContain(NO_PROMISES);
+      // read on every run of a process, so it stays short
+      expect(approxTokens(NO_PROMISES)).toBeLessThan(90);
     } finally {
       await s.close();
     }

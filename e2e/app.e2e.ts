@@ -39,7 +39,7 @@ async function loadAgentBase(page: Page): Promise<Record<string, string>> {
 }
 
 describe('first run with a real folder (acceptance 2, 3, 5)', () => {
-  it('creates the structure of §5 in an empty folder and remembers the folder after a reload', async () => {
+  it('creates the structure of §5 in an empty folder and remembers the folder after a reload', { tags: ['critical'] }, async () => {
     const { context, page, errors } = await fresh();
     try {
       await openFolder(page);
@@ -68,7 +68,7 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
     }
   });
 
-  it('asks before it updates a folder made by an older version, changes nothing on Cancel, and keeps the old folder', async () => {
+  it('asks before it updates a folder made by an older version, changes nothing on Cancel, and keeps the old folder', { tags: ['critical'] }, async () => {
     const { context, page, errors } = await fresh();
     try {
       await page.goto(`${site.origin}/app`, { waitUntil: 'networkidle' });
@@ -95,7 +95,7 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
     }
   });
 
-  it('explains what happens before adding files to a folder that already has some, and changes nothing on Cancel', async () => {
+  it('explains what happens before adding files to a folder that already has some, and changes nothing on Cancel', { tags: ['critical'] }, async () => {
     const { context, page } = await fresh();
     try {
       await context.addInitScript(() => undefined);
@@ -167,7 +167,7 @@ describe('first run with a real folder (acceptance 2, 3, 5)', () => {
 });
 
 describe('what the agent wrote shows up in the app (acceptance 9, 10, 13, 15)', () => {
-  it('shows the profile, the map around the person and the process rows with the right numbers after Refresh', async () => {
+  it('shows the profile, the map around the person and the process rows with the right numbers after Refresh', { tags: ['critical'] }, async () => {
     const { context, page, errors } = await fresh();
     try {
       await openFolder(page);
@@ -373,7 +373,7 @@ describe('what the agent wrote shows up in the app (acceptance 9, 10, 13, 15)', 
     }
   });
 
-  it('edits a section with a diff, keeps the old version in history, and restores it (31)', async () => {
+  it('edits a section with a diff, keeps the old version in history, and restores it (31)', { tags: ['critical'] }, async () => {
     const { context, page } = await fresh();
     try {
       await openFolder(page);
