@@ -65,7 +65,7 @@ export async function buildBaseWithAgent(): Promise<Record<string, string>> {
     ctx.ready?.search.close();
     const files: Record<string, string> = {};
     for (const rel of walk(dir)) {
-      if (rel.startsWith('.loam/history/') || rel === '.loam/index.sqlite') continue;
+      if (rel.startsWith('.memigo/history/') || rel === '.memigo/index.sqlite') continue;
       files[rel] = readFileSync(path.join(dir, rel), 'utf8');
     }
     return files;

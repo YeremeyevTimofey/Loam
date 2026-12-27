@@ -24,11 +24,11 @@ After that, ask your agent for your recurring work in plain words, for example \
 - \`skills/\` — your skills: the ones you asked your agent to make from your work, and the ones you imported
 - \`context/\` — what your assistant should know about the people, clients, projects, goals, metrics and terms around your work: one short line each, in \`people.md\`, \`entities.md\`, \`goals.md\`, \`metrics.md\` and \`glossary.md\`. A file appears when its first entry is saved
 - \`AGENTS.md\` — the protocol your agent follows. Leave it alone unless you know why
-- \`.loam/\` — Loam's own files: interview script, search index, history of changes
-- \`.claude/skills/\` and \`.agents/skills/\` — copies of your skills for agents that read files (Claude Code, Cursor, Codex, Gemini CLI, Copilot and others). Loam overwrites only the folders that start with \`loam-\`
+- \`.memigo/\` — Loam's own files: interview script, search index, history of changes
+- \`.claude/skills/\` and \`.agents/skills/\` — copies of your skills for agents that read files (Claude Code, Cursor, Codex, Gemini CLI, Copilot and others). Loam overwrites only the folders that start with \`memigo-\`
 - \`CLAUDE.md\`, \`GEMINI.md\` — one line each, pointing the agent to \`AGENTS.md\`
 
-You never need to edit these files by hand. The Loam app shows every change before it is saved and keeps the old version in \`.loam/history\`.
+You never need to edit these files by hand. The Loam app shows every change before it is saved and keeps the old version in \`.memigo/history\`.
 
 Questions or problems? The source, the documentation and the place to report an issue are at ${REPO_URL}.
 `;

@@ -179,7 +179,7 @@ describe('store: history and safety (§5)', () => {
     await s.init();
     return s;
   };
-  it('copies the old content to .loam/history before overwriting', async () => {
+  it('copies the old content to .memigo/history before overwriting', async () => {
     const s = await make();
     await s.writeFile('processes/a/corrections.md', 'one');
     expect(await s.listHistory()).toHaveLength(0);
@@ -230,8 +230,8 @@ describe('store: history and safety (§5)', () => {
   });
   it('does not keep history for machine-written files', async () => {
     const s = await make();
-    await s.writeFile('.loam/skill-audit.json', '1');
-    await s.writeFile('.loam/skill-audit.json', '2');
+    await s.writeFile('.memigo/skill-audit.json', '1');
+    await s.writeFile('.memigo/skill-audit.json', '2');
     expect(await s.listHistory()).toHaveLength(0);
   });
   it('parses history names, and rejects damaged ones', () => {

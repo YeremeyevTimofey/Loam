@@ -299,7 +299,7 @@ export async function planSetSkillReview(
 
 /**
  * Rebuilds the Loam-owned part of the agent skill folders (.claude/skills and .agents/skills) from skills/ and
- * processes/. Folders without the loam- prefix are never touched.
+ * processes/. Folders without the memigo- prefix are never touched.
  */
 export async function planSyncAgentSkills(store: KbStore): Promise<Plan> {
   const plan = newPlan();

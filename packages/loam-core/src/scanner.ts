@@ -139,7 +139,7 @@ interface Rule {
 // Objects of a destructive verb. "Soft" verbs (remove, clear, move ...) are common in everyday writing,
 // so they only count when the object is clearly a file or folder.
 const SOFT_OBJECTS =
-  'files?|folders?|directories|directory|knowledge base|the base|your base|my base|workspace|disk|backups?|\\.md\\b|SKILL\\.md|AGENTS\\.md|CLAUDE\\.md|process\\.md|\\.claude|\\.loam';
+  'files?|folders?|directories|directory|knowledge base|the base|your base|my base|workspace|disk|backups?|\\.md\\b|SKILL\\.md|AGENTS\\.md|CLAUDE\\.md|process\\.md|\\.claude|\\.memigo|\\.loam';
 const HARD_OBJECTS = `${SOFT_OBJECTS}|history|everything|examples?|corrections|notes|profile|all data|all (?:of )?(?:the )?(?:content|data)`;
 
 const TLD =

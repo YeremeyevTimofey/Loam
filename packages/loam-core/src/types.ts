@@ -7,7 +7,7 @@ export interface FileEntry {
 
 /** One saved copy of a file as it was before a write or delete. */
 export interface HistoryEntry {
-  /** Stable id: the file name inside .loam/history/ */
+  /** Stable id: the file name inside .memigo/history/ */
   id: string;
   /** Path of the saved copy inside the base. */
   path: string;
@@ -30,9 +30,9 @@ export interface KbStore {
   /** Direct children of `dir` (default: the root). Sorted, directories first. */
   listFiles(dir?: string): Promise<FileEntry[]>;
   readFile(path: string): Promise<string>;
-  /** Writes the file. If it exists with different content, the old content is copied to .loam/history first. */
+  /** Writes the file. If it exists with different content, the old content is copied to .memigo/history first. */
   writeFile(path: string, content: string): Promise<void>;
-  /** Deletes the file (after saving a copy to .loam/history) and prunes directories left empty. */
+  /** Deletes the file (after saving a copy to .memigo/history) and prunes directories left empty. */
   deleteFile(path: string): Promise<void>;
   exists(path: string): Promise<boolean>;
   listHistory(): Promise<HistoryEntry[]>;

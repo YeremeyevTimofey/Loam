@@ -14,9 +14,9 @@ Run `node --version`. It must say 22 or newer, because the server and its search
 
 ## 2. Find the Loam folder
 
-The folder is the one that has a file `.loam/state.json` inside. Do not guess a path and do not make one up.
+The folder is the one that has a file `.memigo/state.json` inside (`.loam/state.json` if an older version made it). Do not guess a path and do not make one up.
 
-1. Look for it in the places people keep things: Documents, Desktop, and the home folder, up to three levels down. For example on a Mac or Linux: `find ~/Documents ~/Desktop ~ -maxdepth 4 -path '*/.loam/state.json' 2>/dev/null`.
+1. Look for it in the places people keep things: Documents, Desktop, and the home folder, up to three levels down. For example on a Mac or Linux: `find ~/Documents ~/Desktop ~ -maxdepth 4 \( -path '*/.memigo/state.json' -o -path '*/.loam/state.json' \) 2>/dev/null`. A folder that has both is one folder.
 2. **Exactly one found:** ask the person "Is this your Loam folder: `<path>`?" and go on after they say yes.
 3. **Several found:** list them and ask which one.
 4. **None found:** the person has not set one up yet. Suggest an empty folder called `Loam` in their Documents folder and create it only after they agree. Loam sets itself up in it the first time they use it: you will ask them, and then call `loam_init`.

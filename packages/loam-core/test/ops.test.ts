@@ -51,7 +51,7 @@ const interview = (): InterviewInput =>
 describe('scaffold (acceptance 2)', () => {
   it('creates the starter files and never overwrites', async () => {
     const store = await freshBase();
-    for (const p of ['README.md', 'AGENTS.md', 'CLAUDE.md', 'profile.md', 'context/glossary.md', 'context/entities.md', '.loam/interview.json', '.loam/state.json']) {
+    for (const p of ['README.md', 'AGENTS.md', 'CLAUDE.md', 'profile.md', 'context/glossary.md', 'context/entities.md', '.memigo/interview.json', '.memigo/state.json']) {
       expect(await store.exists(p), p).toBe(true);
     }
     expect(await store.readFile('CLAUDE.md')).toBe('@AGENTS.md\n');
@@ -262,7 +262,7 @@ describe('learning loop (acceptance 13, 15, 16, 17)', () => {
 });
 
 describe('skills: storage, import and sync (acceptance 18-20, 27)', () => {
-  it('syncs to .claude/skills with the loam- prefix and leaves the user\'s own skills alone', async () => {
+  it('syncs to .claude/skills with the memigo- prefix and leaves the user\'s own skills alone', async () => {
     const store = await freshBase();
     await store.writeFile('.claude/skills/my-own-skill/SKILL.md', '---\nname: my-own-skill\n---\nMine.\n');
     await store.writeFile('.claude/skills/my-own-skill/notes.txt', 'keep');
@@ -273,18 +273,18 @@ describe('skills: storage, import and sync (acceptance 18-20, 27)', () => {
     const sync = await planSyncAgentSkills(store);
     expect(sync.notes[0]).toMatch(/files? updated/);
     await apply(store, sync);
-    expect(await store.exists('.claude/skills/loam-meeting-summary/SKILL.md')).toBe(true);
-    expect(await store.exists('.claude/skills/loam-weekly-client-report/SKILL.md')).toBe(true);
+    expect(await store.exists('.claude/skills/memigo-meeting-summary/SKILL.md')).toBe(true);
+    expect(await store.exists('.claude/skills/memigo-weekly-client-report/SKILL.md')).toBe(true);
     expect(await store.readFile('.claude/skills/my-own-skill/SKILL.md')).toBe('---\nname: my-own-skill\n---\nMine.\n');
     expect(await store.readFile('.claude/skills/my-own-skill/notes.txt')).toBe('keep');
     expect(await store.readFile('.claude/skills/loamy-but-not-ours/SKILL.md')).toBe('keep');
-    expect(parseDoc(await store.readFile('.claude/skills/loam-meeting-summary/SKILL.md')).data).toEqual({ name: 'loam-meeting-summary', description: expect.any(String) });
+    expect(parseDoc(await store.readFile('.claude/skills/memigo-meeting-summary/SKILL.md')).data).toEqual({ name: 'memigo-meeting-summary', description: expect.any(String) });
     // idempotent
     expect((await planSyncAgentSkills(store)).changes).toHaveLength(0);
     // deleting a skill removes its copy, and only its copy
     await apply(store, await planDeleteSkill(store, 'meeting-summary'));
     await apply(store, await planSyncAgentSkills(store));
-    expect(await store.exists('.claude/skills/loam-meeting-summary/SKILL.md')).toBe(false);
+    expect(await store.exists('.claude/skills/memigo-meeting-summary/SKILL.md')).toBe(false);
     expect(await store.exists('.claude/skills/my-own-skill/SKILL.md')).toBe(true);
   });
   it('a skill an older Loam built from a process and a library skill with the same name do not collide', async () => {
@@ -296,8 +296,8 @@ describe('skills: storage, import and sync (acceptance 18-20, 27)', () => {
     await store.writeFile('processes/meeting-summary/SKILL.md', generateProcessSkill({ doc: p.doc, corrections: [], examples: [], today: TODAY }));
     await addSampleSkill(store, 'meeting-summary');
     await apply(store, await planSyncAgentSkills(store));
-    expect(await store.exists('.claude/skills/loam-meeting-summary/SKILL.md')).toBe(true);
-    expect(await store.exists('.claude/skills/loam-process-meeting-summary/SKILL.md')).toBe(true);
+    expect(await store.exists('.claude/skills/memigo-meeting-summary/SKILL.md')).toBe(true);
+    expect(await store.exists('.claude/skills/memigo-process-meeting-summary/SKILL.md')).toBe(true);
   });
 
   const goodImport = '---\nname: Tone Checker\ndescription: Check a draft for tone and suggest two small changes\nlicense: MIT\n---\n\n# Tone checker\n\nRead the draft and point out where the tone slips.\n';

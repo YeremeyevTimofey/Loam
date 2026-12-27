@@ -1,7 +1,7 @@
 import { InterviewScript, type KbState } from './schema';
 
 /**
- * The reference interview script (§8). It is written to .loam/interview.json when a base is
+ * The reference interview script (§8). It is written to .memigo/interview.json when a base is
  * created, and again when the user presses "Update interview script". The MCP server only reads
  * the copy in the base, so the script can change without reinstalling the extension.
  */

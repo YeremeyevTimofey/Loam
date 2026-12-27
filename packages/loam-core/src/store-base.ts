@@ -35,7 +35,7 @@ export abstract class BackedStore implements KbStore {
       DIR.templates,
       DIR.agentSkills,
       DIR.agentsSkills,
-      DIR.loam,
+      DIR.service,
       DIR.history,
     ]);
     await this.pruneHistory();
@@ -80,7 +80,7 @@ export abstract class BackedStore implements KbStore {
     await this.rawRemove(clean);
     // Prune folders left empty, but never the top-level ones (processes/, skills/, ...).
     let dir = dirname(clean);
-    while (dir.includes('/') && !dir.startsWith(DIR.loam)) {
+    while (dir.includes('/') && !dir.startsWith(DIR.service)) {
       await this.rawRemoveDirIfEmpty(dir);
       dir = dirname(dir);
     }

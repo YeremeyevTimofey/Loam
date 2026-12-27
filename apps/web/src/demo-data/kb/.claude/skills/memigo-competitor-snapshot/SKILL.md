@@ -1,5 +1,5 @@
 ---
-name: loam-competitor-snapshot
+name: memigo-competitor-snapshot
 description: Build a one-page snapshot of a competitor from the notes and links the user pastes in
 ---
 

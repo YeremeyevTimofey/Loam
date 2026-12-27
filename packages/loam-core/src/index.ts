@@ -27,5 +27,6 @@ export * from './ops-skills';
 export * from './memory-store';
 export * from './policy';
 export * from './ops-protocol';
+export * from './migrate';
 export * from './context';
 export * from './chat-context';

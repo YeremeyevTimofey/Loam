@@ -35,22 +35,22 @@ describe('working with agents other than Claude', () => {
   it('syncs skills into both folders agents read: .claude/skills and .agents/skills', async () => {
     const store = await freshBase();
     await store.writeFile('.agents/skills/my-own/SKILL.md', '---\nname: my-own\ndescription: Mine\n---\nMine.\n');
-    await store.writeFile('.agents/skills/loam-lookalike-but-not-ours/notes.txt', 'keep');
+    await store.writeFile('.agents/skills/memigo-lookalike-but-not-ours/notes.txt', 'keep');
     await addSampleSkill(store, 'meeting-summary');
     await applyPlan(store, await planSyncAgentSkills(store));
     for (const root of ['.claude/skills', '.agents/skills']) {
-      const text = await store.readFile(`${root}/loam-meeting-summary/SKILL.md`);
-      expect(parseDoc(text).data).toEqual({ name: 'loam-meeting-summary', description: expect.any(String) });
+      const text = await store.readFile(`${root}/memigo-meeting-summary/SKILL.md`);
+      expect(parseDoc(text).data).toEqual({ name: 'memigo-meeting-summary', description: expect.any(String) });
     }
-    expect(await store.readFile('.claude/skills/loam-meeting-summary/SKILL.md')).toBe(await store.readFile('.agents/skills/loam-meeting-summary/SKILL.md'));
+    expect(await store.readFile('.claude/skills/memigo-meeting-summary/SKILL.md')).toBe(await store.readFile('.agents/skills/memigo-meeting-summary/SKILL.md'));
     expect(await store.readFile('.agents/skills/my-own/SKILL.md')).toContain('Mine.');
-    expect(await store.readFile('.agents/skills/loam-lookalike-but-not-ours/notes.txt')).toBe('keep');
+    expect(await store.readFile('.agents/skills/memigo-lookalike-but-not-ours/notes.txt')).toBe('keep');
     expect((await planSyncAgentSkills(store)).changes).toHaveLength(0);
 
     await applyPlan(store, await planDeleteSkill(store, 'meeting-summary'));
     await applyPlan(store, await planSyncAgentSkills(store));
-    expect(await store.exists('.claude/skills/loam-meeting-summary/SKILL.md')).toBe(false);
-    expect(await store.exists('.agents/skills/loam-meeting-summary/SKILL.md')).toBe(false);
+    expect(await store.exists('.claude/skills/memigo-meeting-summary/SKILL.md')).toBe(false);
+    expect(await store.exists('.agents/skills/memigo-meeting-summary/SKILL.md')).toBe(false);
     expect(await store.exists('.agents/skills/my-own/SKILL.md')).toBe(true);
   });
 
@@ -60,11 +60,11 @@ describe('working with agents other than Claude', () => {
     await applyPlan(store, (await planSaveInterview(store, input, TODAY)).plan);
     await applyPlan(store, await planSyncAgentSkills(store));
     expect((await loadSkills(store)).skills).toHaveLength(0);
-    expect(await store.exists('.agents/skills/loam-weekly-report/SKILL.md')).toBe(false);
+    expect(await store.exists('.agents/skills/memigo-weekly-report/SKILL.md')).toBe(false);
     await applyPlan(store, (await planCreateSkill(store, { process: 'weekly-report', today: TODAY })).plan);
     await applyPlan(store, await planSyncAgentSkills(store));
-    expect(await store.exists('.agents/skills/loam-weekly-report/SKILL.md')).toBe(true);
-    expect(await store.exists('.claude/skills/loam-weekly-report/SKILL.md')).toBe(true);
+    expect(await store.exists('.agents/skills/memigo-weekly-report/SKILL.md')).toBe(true);
+    expect(await store.exists('.claude/skills/memigo-weekly-report/SKILL.md')).toBe(true);
     expect((await loadSkills(store)).skills).toHaveLength(1);
   });
 
@@ -72,10 +72,10 @@ describe('working with agents other than Claude', () => {
     const store = await freshBase();
     await addSampleSkill(store, 'task-handoff');
     await applyPlan(store, await planSyncAgentSkills(store));
-    await store.writeFile('.agents/skills/loam-task-handoff/SKILL.md', 'tampered');
+    await store.writeFile('.agents/skills/memigo-task-handoff/SKILL.md', 'tampered');
     const before = await runLint(store, { today: TODAY });
     const finding = before.findings.find((f) => f.rule === 'layout' && f.fix?.kind === 'sync');
-    expect(finding?.files).toEqual(['.agents/skills/loam-task-handoff/SKILL.md']);
+    expect(finding?.files).toEqual(['.agents/skills/memigo-task-handoff/SKILL.md']);
     await applyPlan(store, await planSyncAgentSkills(store));
     expect((await runLint(store, { today: TODAY })).findings.some((f) => f.rule === 'layout')).toBe(false);
   });
@@ -104,7 +104,7 @@ describe('working with agents other than Claude', () => {
   });
 
   it('an agent cannot write the agent folders or instruction files through a note', () => {
-    for (const p of ['.agents/skills/loam-x/SKILL.md', '.claude/skills/x/SKILL.md', 'GEMINI.md', 'CLAUDE.md', 'AGENTS.md']) {
+    for (const p of ['.agents/skills/memigo-x/SKILL.md', '.claude/skills/x/SKILL.md', 'GEMINI.md', 'CLAUDE.md', 'AGENTS.md']) {
       expect(() => assertAgentNotePath(p), p).toThrow();
     }
   });

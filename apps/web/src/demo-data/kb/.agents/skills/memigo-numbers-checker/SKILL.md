@@ -1,5 +1,5 @@
 ---
-name: loam-numbers-checker
+name: memigo-numbers-checker
 description: "Pulls last week's numbers for a client, split by channel, and checks them against the HubSpot export. Use when starting the weekly client report or when a number looks wrong."
 ---
 
