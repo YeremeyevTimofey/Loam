@@ -11,9 +11,9 @@ export function UnsupportedScreen() {
         <div className="measure appear flex-1">
           <h1 className="t-h1 mb-4">This browser can’t open a folder yet</h1>
           <p className="mb-3">
-            Loam saves your knowledge base as ordinary files in a folder on your computer. Browsers can only allow that in Chrome, Edge and other Chromium-based browsers on a computer. Firefox, Safari and phones can’t.
+            Memigo saves your knowledge base as ordinary files in a folder on your computer. Browsers can only allow that in Chrome, Edge and other Chromium-based browsers on a computer. Firefox, Safari and phones can’t.
           </p>
-          <p className="mb-3">You do not need this page to use Loam: connect your AI agent and it sets everything up for you. The app is only for looking at your processes and editing them, in Chrome or Edge.</p>
+          <p className="mb-3">You do not need this page to use Memigo: connect your AI agent and it sets everything up for you. The app is only for looking at your processes and editing them, in Chrome or Edge.</p>
           <p className="mb-8">You can also look around: the example below is a filled-in knowledge base that works in any browser, and nothing in it is saved.</p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild>

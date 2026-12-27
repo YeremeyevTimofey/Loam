@@ -57,7 +57,7 @@ function BlockView({ block }: { block: Block }) {
 }
 
 /**
- * "Connect your agent": Loam works with any AI agent that can run a local MCP server. Claude Desktop installs a
+ * "Connect your agent": Memigo works with any AI agent that can run a local MCP server. Claude Desktop installs a
  * one-click bundle; every other agent starts the same server with npx, and this panel writes the exact command or
  * config for the chosen agent and the person's folder path.
  */
@@ -80,7 +80,7 @@ export function ConnectAgent({ className }: { className?: string }) {
     <Card className={className}>
       <h2 className="t-h3 mb-1">Connect your agent</h2>
       <p className="t-secondary mb-5">
-        Loam works with any AI agent that can run a local MCP server: Claude, Cursor, Codex, VS Code, Gemini CLI and more. Pick yours; it takes a few minutes, once.
+        Memigo works with any AI agent that can run a local MCP server: Claude, Cursor, Codex, VS Code, Gemini CLI and more. Pick yours; it takes a few minutes, once.
       </p>
 
       <div role="radiogroup" aria-label="Your AI agent" className="mb-6 flex flex-wrap gap-2">
@@ -105,7 +105,7 @@ export function ConnectAgent({ className }: { className?: string }) {
           <Step n={1} title="Download the extension">
             <Button asChild variant="secondary">
               <a href={MCPB_URL} className="hover:no-underline" rel="noreferrer">
-                <Download size={20} aria-hidden /> Download loam.mcpb
+                <Download size={20} aria-hidden /> Download memigo.mcpb
               </a>
             </Button>
             <p className="t-secondary mt-1">
@@ -125,12 +125,12 @@ export function ConnectAgent({ className }: { className?: string }) {
       ) : (
         <>
           <div className="mb-6">
-            <p className="mb-1 font-medium">Let {info.name} set Loam up for you</p>
+            <p className="mb-1 font-medium">Let {info.name} set Memigo up for you</p>
             <p className="t-secondary mb-3">
               Open {info.name} and send it this message. It does the setup itself, finds your folder and asks before it changes anything: you only say yes.
             </p>
             <CopyField text={AGENT_SETUP_MESSAGE} label="Copy message" />
-            <p className="t-secondary mt-2">Loam runs on Node, a small free program. If it is missing, your agent offers to install it.</p>
+            <p className="t-secondary mt-2">Memigo runs on Node, a small free program. If it is missing, your agent offers to install it.</p>
           </div>
           <details className="mb-6 rounded-md border border-line p-4">
             <summary className="min-h-11 cursor-pointer py-2 font-medium">I would rather set it up myself (for technical users)</summary>
@@ -138,7 +138,7 @@ export function ConnectAgent({ className }: { className?: string }) {
             <ol className="mt-4 space-y-5">
               <Step n={1} title="Make sure Node is installed">
                 <p className="t-secondary mb-2">
-                  {info.name} starts Loam with Node 22 or newer. Run this in a terminal; if it prints v22 or higher, you are set. Otherwise install Node from nodejs.org.
+                  {info.name} starts Memigo with Node 22 or newer. Run this in a terminal; if it prints v22 or higher, you are set. Otherwise install Node from nodejs.org.
                 </p>
                 <CopyField text="node --version" />
               </Step>
@@ -153,7 +153,7 @@ export function ConnectAgent({ className }: { className?: string }) {
                         setRaw(e.target.value);
                         if (persist) void rememberFolderPath(e.target.value);
                       }}
-                      placeholder={os === 'windows' ? 'C:\\Users\\you\\Documents\\Loam' : '/Users/you/Documents/Loam'}
+                      placeholder={os === 'windows' ? 'C:\\Users\\you\\Documents\\Memigo' : '/Users/you/Documents/Memigo'}
                       autoComplete="off"
                       spellCheck={false}
                       aria-describedby="folder-help"
@@ -207,7 +207,7 @@ export function ConnectAgent({ className }: { className?: string }) {
         </ul>
       ) : null}
       <p className="t-secondary mt-4">
-        A chat on a website or in an app (ChatGPT, the Gemini app or claude.ai) cannot run a local server, so it cannot save to Loam. You can still give it a process or a skill: open it in Loam and press “Copy for any chat”. Any agent that opens this folder can also read it by following AGENTS.md.
+        A chat on a website or in an app (ChatGPT, the Gemini app or claude.ai) cannot run a local server, so it cannot save to Memigo. You can still give it a process or a skill: open it in Memigo and press “Copy for any chat”. Any agent that opens this folder can also read it by following AGENTS.md.
       </p>
       <p className="t-secondary mt-2">
         Something not working? <NewTabLink inline href={ISSUES_URL}>Tell us on GitHub</NewTabLink> which agent and which computer you use.

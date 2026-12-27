@@ -26,7 +26,7 @@ describe('working with agents other than Claude', () => {
   it('AGENTS.md has a read-only mode for agents that are not connected, and stays within its budget', async () => {
     const store = await freshBase();
     const agents = await store.readFile('AGENTS.md');
-    expect(agents).toContain('## If the loam_* tools are not available');
+    expect(agents).toContain('## If the memigo_* tools are not available');
     expect(agents).toMatch(/Do not edit files this way/);
     expect(agents).toContain('Connect your agent');
     expect(countWords(agents)).toBeLessThan(500);
@@ -85,7 +85,7 @@ describe('working with agents other than Claude', () => {
     const input = InterviewInput.parse({ profile: { name: 'Sarah Chen', role: 'Account manager' }, complete: true });
     await applyPlan(store, (await planSaveInterview(store, input, TODAY)).plan);
     // a base made by an older version: old protocol, no GEMINI.md, a personalised CLAUDE.md
-    await store.writeFile('AGENTS.md', (await store.readFile('AGENTS.md')).replace(/\n## If the loam_\* tools[\s\S]*$/, '\n'));
+    await store.writeFile('AGENTS.md', (await store.readFile('AGENTS.md')).replace(/\n## If the memigo_\* tools[\s\S]*$/, '\n'));
     await store.deleteFile('GEMINI.md');
     await store.writeFile('CLAUDE.md', '@AGENTS.md\n\nAlways answer in Dutch.\n');
     const report = await runLint(store, { today: TODAY });

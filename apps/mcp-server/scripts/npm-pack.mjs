@@ -1,4 +1,4 @@
-// Builds the npm package that every agent except Claude Desktop starts with `npx -y loam-mcp --folder <path>`.
+// Builds the npm package that every agent except Claude Desktop starts with `npx -y memigo-mcp --folder <path>`.
 // The server code is one bundled file; only the native SQLite module is a normal dependency (it ships prebuilt
 // binaries inside the package, so nothing is compiled on the user's machine).
 import { execFileSync } from 'node:child_process';
@@ -30,7 +30,7 @@ writeFileSync(
     {
       name: site.npmPackage,
       version,
-      description: 'MCP server for your Loam knowledge base: gives MCP-capable agents such as Claude, Cursor, Codex, Gemini CLI and VS Code your work context.',
+      description: 'MCP server for your Memigo knowledge base: gives MCP-capable agents such as Claude, Cursor, Codex, Gemini CLI and VS Code your work context.',
       keywords: ['mcp', 'model-context-protocol', 'ai-agents', 'knowledge-base', 'claude', 'cursor', 'codex', 'gemini', 'agents-md', 'skills', 'local-first'],
       license: 'MIT',
       author: site.author,
@@ -55,15 +55,15 @@ writeFileSync(
   path.join(stage, 'README.md'),
   `# ${site.npmPackage}
 
-The MCP server of [Loam](${site.siteUrl}): it lets your AI agent read (and, when you ask, update) the knowledge base folder you set up in the [Loam app](${site.appUrl}). It runs on your computer, makes no network requests and only touches that folder.
+The MCP server of [Memigo](${site.siteUrl}): it lets your AI agent read (and, when you ask, update) the knowledge base folder you set up in the [Memigo app](${site.appUrl}). It runs on your computer, makes no network requests and only touches that folder.
 
 \`\`\`bash
-npx -y ${site.npmPackage} --folder /path/to/your/loam/folder
+npx -y ${site.npmPackage} --folder /path/to/your/memigo/folder
 \`\`\`
 
-You normally do not run this yourself: add it to your agent's MCP settings. The Loam app (**Connect your agent**) shows the exact steps and config for Claude Code, Cursor, Codex, VS Code, Gemini CLI, Windsurf and others. Claude Desktop users install the one-click extension instead: ${site.installUrl}
+You normally do not run this yourself: add it to your agent's MCP settings. The Memigo app (**Connect your agent**) shows the exact steps and config for Claude Code, Cursor, Codex, VS Code, Gemini CLI, Windsurf and others. Claude Desktop users install the one-click extension instead: ${site.installUrl}
 
-Options: \`--folder <path>\` (or \`LOAM_FOLDER\`), \`--check\` (diagnose Node, the folder and search), \`--version\`, \`--help\`. Requires Node 22 or newer.
+Options: \`--folder <path>\` (or \`MEMIGO_FOLDER\`), \`--check\` (diagnose Node, the folder and search), \`--version\`, \`--help\`. Requires Node 22 or newer.
 
 Source: ${site.githubUrl} · [Documentation](${site.fileUrl('docs/ARCHITECTURE.md')}) · [Report a problem](${site.issuesUrl}) · [Releases](${site.releasesUrl}) · MIT licence ([LICENSE](${site.fileUrl('LICENSE')}))
 `,

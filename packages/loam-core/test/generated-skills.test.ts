@@ -46,7 +46,7 @@ describe('a skill is made when the person asks for one', () => {
     expect((await loadSkills(store)).skills).toEqual([]);
   });
 
-  it('is built from the process: its steps, what good looks like, the rules and the corrections, with no Loam in the text', async () => {
+  it('is built from the process: its steps, what good looks like, the rules and the corrections, with no Memigo in the text', async () => {
     const store = await setup();
     await applyPlan(store, await planRecordCorrection(store, { slug: 'weekly-client-report', note: 'Numbers first.', before: 'A good week', after: 'Sessions up 12%', today: TODAY }));
     await applyPlan(store, (await planAddExample(store, { slug: 'weekly-client-report', content: 'Sessions up 12%.\nOne ask: confirm the budget by Friday.', kind: 'good', today: TODAY })).plan);
@@ -61,8 +61,8 @@ describe('a skill is made when the person asks for one', () => {
     for (const part of ['## Steps', '1. Pull the numbers', '3. Send it by noon', '## What a good result looks like', 'Short, with the numbers first.', '## Rules', 'Never promise a date.', '1. Numbers first. Was: "A good week". Should be: "Sessions up 12%".', '## Example of a good result', 'One ask: confirm the budget by Friday.']) {
       expect(skill.body, part).toContain(part);
     }
-    // self-contained: no Loam tools and no paths into the knowledge base, so it works in any agent and in a chat
-    expect(skill.body).not.toMatch(/loam_|processes\/|profile\.md|corrections\.md|examples\//);
+    // self-contained: no Memigo tools and no paths into the knowledge base, so it works in any agent and in a chat
+    expect(skill.body).not.toMatch(/memigo_|processes\/|profile\.md|corrections\.md|examples\//);
   });
 
   it('takes the description and the instructions the agent wrote, and covers only the steps asked for', async () => {
@@ -112,14 +112,14 @@ describe('a skill is made when the person asks for one', () => {
     await expect(planCreateSkill(store, { name: 'tone-check', instructions: 'x', description: 'Checks the tone of a draft. Use when asked.', replace: true, today: TODAY })).rejects.toThrow(/imported/);
   });
 
-  it('passes the safety check with nothing flagged, names no Loam tool, and is copied for agents with only a name and a description', async () => {
+  it('passes the safety check with nothing flagged, names no Memigo tool, and is copied for agents with only a name and a description', async () => {
     const store = await setup();
     await applyPlan(store, (await planCreateSkill(store, { process: 'weekly-client-report', today: TODAY })).plan);
     const skill = (await loadSkills(store)).skills[0]!;
     const { data, body } = parseDoc(skill.raw);
     const scan = scanSkill({ text: skill.raw, body, description: String(data.description), license: 'MIT', capabilities: ['read'], source: 'created', frontmatterKeys: Object.keys(data) });
     expect(scan.red).toHaveLength(0);
-    for (const name of new Set(skill.raw.match(/\bloam_[a-z_]+\b/g) ?? [])) expect(manifestTools.has(name), `${name} is not in manifest.json`).toBe(true);
+    for (const name of new Set(skill.raw.match(/\bmemigo_[a-z_]+\b/g) ?? [])) expect(manifestTools.has(name), `${name} is not in manifest.json`).toBe(true);
     await applyPlan(store, await planSyncAgentSkills(store));
     for (const root of ['.claude/skills', '.agents/skills']) {
       const copy = parseDoc(await store.readFile(`${root}/memigo-weekly-client-report/SKILL.md`));
@@ -141,10 +141,10 @@ describe('a skill is made when the person asks for one', () => {
   });
 });
 
-describe('folders that already hold a starter skill from an older Loam', () => {
+describe('folders that already hold a starter skill from an older Memigo', () => {
   it('still load it, list it as a starter skill, copy it for agents, and let the person delete it', async () => {
     const store = await freshBase();
-    await addSampleSkill(store, 'meeting-summary'); // source: starter, as an older Loam wrote it
+    await addSampleSkill(store, 'meeting-summary'); // source: starter, as an older Memigo wrote it
     const { skills, invalid } = await loadSkills(store);
     expect(invalid).toEqual([]);
     expect(skills).toHaveLength(1);

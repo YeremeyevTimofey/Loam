@@ -10,7 +10,7 @@ body:
     id: where
     attributes:
       label: Where did it happen?
-      options: [The app (loam-ai.pages.dev/app), The demo, Claude Desktop extension, "loam-mcp via npx (Cursor, Codex, VS Code, Gemini CLI, Claude Code, other)", The website, Something else]
+      options: [The app (memigo.org/app), The demo, Claude Desktop extension, "memigo-mcp via npx (Cursor, Codex, VS Code, Gemini CLI, Claude Code, other)", The website, Something else]
     validations:
       required: true
   - type: input
@@ -36,5 +36,5 @@ body:
   - type: textarea
     id: check
     attributes:
-      label: Output of `npx -y loam-mcp --check --folder <your folder>` (for connection problems)
+      label: Output of `npx -y memigo-mcp --check --folder <your folder>` (for connection problems)
       render: text

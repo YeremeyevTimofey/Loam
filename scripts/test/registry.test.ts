@@ -21,13 +21,13 @@ describe('server.json for the official MCP Registry', () => {
 
   it('describes the package that is published: name, version, repository and the way to start it', () => {
     expect(doc.name).toBe(mcpName(site));
-    expect(doc.name).toBe(`io.github.${site.github.owner}/loam`); // GitHub sign-in only allows this namespace
+    expect(doc.name).toBe(`io.github.${site.github.owner}/memigo`); // GitHub sign-in only allows this namespace
     expect(doc.version).toBe(manifest.version);
     expect(doc.repository).toEqual({ url: site.githubUrl, source: 'github' });
     const [pkg] = doc.packages;
     expect(pkg).toMatchObject({ registryType: 'npm', identifier: site.npmPackage, version: manifest.version, transport: { type: 'stdio' } });
-    // the server finds its folder through LOAM_FOLDER, which the registry asks the person for
-    expect(pkg!.environmentVariables).toEqual([expect.objectContaining({ name: 'LOAM_FOLDER', isRequired: true, format: 'filepath' })]);
+    // the server finds its folder through MEMIGO_FOLDER, which the registry asks the person for
+    expect(pkg!.environmentVariables).toEqual([expect.objectContaining({ name: 'MEMIGO_FOLDER', isRequired: true, format: 'filepath' })]);
   });
 
   it('keeps the description inside the registry limit', () => {

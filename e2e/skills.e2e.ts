@@ -93,9 +93,9 @@ describe('skills made on request, shown and taken elsewhere', () => {
       const entries = await readZip(bytes);
       expect(entries.map((e) => e.path)).toEqual(['number-puller/SKILL.md']);
       const text = new TextDecoder().decode(entries[0]!.bytes);
-      // the header holds only what every agent knows; nothing needs Loam
+      // the header holds only what every agent knows; nothing needs Memigo
       expect(text).toMatch(/^---\nname: number-puller\ndescription: Pulls the numbers for a client report\. Use when starting the weekly report\.\n---\n/);
-      expect(text).not.toMatch(/source:|capabilities:|process:|loam_/);
+      expect(text).not.toMatch(/source:|capabilities:|process:|memigo_/);
       expect(text).toContain('Ask for the export, then list the numbers.');
     } finally {
       await close();
@@ -279,7 +279,7 @@ describe('importing skills: the scan points things out, the person decides (acce
       expect(stored).toContain('capabilities: [read]');
       expect((await readFolder(page))['.claude/skills/memigo-tone-checker/SKILL.md']).toContain('BEGIN IMPORTED SKILL');
       await page.getByRole('button', { name: 'Ask my agent to review' }).click();
-      await page.getByText('Review the imported skill tone-checker in my Loam base').waitFor();
+      await page.getByText('Review the imported skill tone-checker in my Memigo base').waitFor();
     } finally {
       await close();
     }

@@ -1,12 +1,12 @@
 {
   "manifest_version": "0.3",
-  "name": "loam",
-  "display_name": "Loam",
+  "name": "memigo",
+  "display_name": "Memigo",
   "version": "0.2.0",
-  "description": "Work context for AI agents: connects your Loam knowledge base folder to Claude Desktop.",
-  "long_description": "Loam keeps what your AI assistant needs to know about your work in a folder on your computer: your profile, your recurring processes, examples of good results, corrections and skills. This extension lets Claude Desktop read that folder and, when you ask, remember corrections and examples. To start, choose an empty folder when Claude asks, then tell Claude: Run my Loam onboarding interview. It takes about four minutes.\n\nAbout the warning above: Claude shows it for every extension that is installed from a file. Loam's code only touches the folder you choose, makes no network requests, and is open for you to read at {{githubUrl}}. (Using Cursor, Codex, VS Code, Gemini CLI or another agent? See {{installUrl}}: you can ask your agent to set it up for you.)",
+  "description": "Work context for AI agents: connects your Memigo knowledge base folder to Claude Desktop.",
+  "long_description": "Memigo keeps what your AI assistant needs to know about your work in a folder on your computer: your profile, your recurring processes, examples of good results, corrections and skills. This extension lets Claude Desktop read that folder and, when you ask, remember corrections and examples. To start, choose an empty folder when Claude asks, then tell Claude: Run my Memigo onboarding interview. It takes about four minutes.\n\nAbout the warning above: Claude shows it for every extension that is installed from a file. Memigo's code only touches the folder you choose, makes no network requests, and is open for you to read at {{githubUrl}}. (Using Cursor, Codex, VS Code, Gemini CLI or another agent? See {{installUrl}}: you can ask your agent to set it up for you.)",
   "author": {
-    "name": "Loam"
+    "name": "Memigo"
   },
   "license": "MIT",
   "keywords": [
@@ -25,89 +25,89 @@
         "${__dirname}/server/index.mjs"
       ],
       "env": {
-        "LOAM_FOLDER": "${user_config.knowledge_base_folder}"
+        "MEMIGO_FOLDER": "${user_config.knowledge_base_folder}"
       }
     }
   },
   "tools": [
     {
-      "name": "loam_overview",
+      "name": "memigo_overview",
       "description": "Compact overview of the knowledge base: owner, processes with hours per year, skills."
     },
     {
-      "name": "loam_get_process",
+      "name": "memigo_get_process",
       "description": "A process with its newest example path and its corrections."
     },
     {
-      "name": "loam_search",
+      "name": "memigo_search",
       "description": "Ranked keyword search over the whole knowledge base."
     },
     {
-      "name": "loam_read",
+      "name": "memigo_read",
       "description": "Read one text file inside the knowledge base folder."
     },
     {
-      "name": "loam_find_skill",
+      "name": "memigo_find_skill",
       "description": "Find the skill or process for a task in your own words."
     },
     {
-      "name": "loam_get_skill",
+      "name": "memigo_get_skill",
       "description": "Read one skill. Imported skills come wrapped in a warning frame."
     },
     {
-      "name": "loam_create_skill",
+      "name": "memigo_create_skill",
       "description": "Create a skill from a process or its steps, when you ask. It can be used in other agents."
     },
     {
-      "name": "loam_import_skill",
+      "name": "memigo_import_skill",
       "description": "Add a skill from outside. The scan points out what looks risky; high-risk items need your confirmation."
     },
     {
-      "name": "loam_review_skill",
+      "name": "memigo_review_skill",
       "description": "Review an imported skill inside a protective frame, and record the verdict (information only)."
     },
     {
-      "name": "loam_init",
-      "description": "Set up Loam in the chosen folder (it asks you first)."
+      "name": "memigo_init",
+      "description": "Set up Memigo in the chosen folder (it asks you first)."
     },
     {
-      "name": "loam_get_interview_script",
+      "name": "memigo_get_interview_script",
       "description": "The onboarding interview script and your progress in it."
     },
     {
-      "name": "loam_save_interview",
+      "name": "memigo_save_interview",
       "description": "Save the interview results: profile, processes, people, goals, metrics, glossary, entities."
     },
     {
-      "name": "loam_upsert_note",
+      "name": "memigo_upsert_note",
       "description": "Write a markdown note when you ask; keeps the old version and shows the diff."
     },
     {
-      "name": "loam_get_context",
+      "name": "memigo_get_context",
       "description": "The entries about the people, clients, goals and metrics a task involves, without reading whole files."
     },
     {
-      "name": "loam_add_process",
+      "name": "memigo_add_process",
       "description": "Save or update a recurring piece of your work as a process: a pipeline of steps."
     },
     {
-      "name": "loam_upsert_context",
+      "name": "memigo_upsert_context",
       "description": "Remember one person, client, goal, metric or term when you ask; changes one line and shows the diff."
     },
     {
-      "name": "loam_record_correction",
+      "name": "memigo_record_correction",
       "description": "Remember a correction for a process so the next result is right."
     },
     {
-      "name": "loam_add_example",
+      "name": "memigo_add_example",
       "description": "Save a finished result as an example of what good looks like."
     },
     {
-      "name": "loam_log_run",
+      "name": "memigo_log_run",
       "description": "Count one run of a process."
     },
     {
-      "name": "loam_lint",
+      "name": "memigo_lint",
       "description": "Check the health of the knowledge base: size, repeats and gaps."
     }
   ],
@@ -115,7 +115,7 @@
     "knowledge_base_folder": {
       "type": "directory",
       "title": "Knowledge base folder",
-      "description": "The folder for your Loam knowledge base. An empty folder is fine: Claude sets it up for you when you start. Loam only reads and writes inside it.",
+      "description": "The folder for your Memigo knowledge base. An empty folder is fine: Claude sets it up for you when you start. Memigo only reads and writes inside it.",
       "required": true
     }
   },

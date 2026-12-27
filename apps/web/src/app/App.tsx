@@ -24,7 +24,7 @@ function Shell({ route }: { route: Route }) {
         {store.mode === 'demo' ? <p className="t-secondary mb-4">Example data: changes you try here are not saved.</p> : null}
         {loadError ? (
           <div role="alert" className="measure rounded-md bg-danger-soft p-4 text-danger">
-            <p>Loam could not read the folder: {loadError}</p>
+            <p>Memigo could not read the folder: {loadError}</p>
             {store instanceof FsStore ? (
               <div className="mt-3 flex flex-wrap gap-2 text-ink">
                 <Button

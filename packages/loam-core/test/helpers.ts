@@ -21,7 +21,7 @@ const SAMPLE_SKILLS: Record<string, [string, string]> = {
 };
 
 /**
- * A small valid skill, written straight into the library. By default it looks like one an older Loam added from its starter
+ * A small valid skill, written straight into the library. By default it looks like one an older Memigo added from its starter
  * pack (`source: starter`), which is what folders of people who used that pack still hold; pass `imported` for one that came from outside.
  */
 export async function addSampleSkill(store: MemoryStore, name: string, source: 'starter' | 'imported' = 'starter'): Promise<void> {
@@ -38,7 +38,7 @@ export async function addSampleSkill(store: MemoryStore, name: string, source: '
         origin: source === 'starter' ? 'bundled' : 'paste',
         imported_at: TODAY,
         reviewed: source === 'starter',
-        ...(source === 'starter' ? { review_note: 'Written and reviewed by the Loam team' } : {}),
+        ...(source === 'starter' ? { review_note: 'Written and reviewed by the Memigo team' } : {}),
         scanner: 'pass',
       },
       `# ${name}\n\n${body}\n\nDo not invent facts, names or numbers that are not in the knowledge base or in the user's message.\n`,

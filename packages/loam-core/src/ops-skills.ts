@@ -195,7 +195,7 @@ export interface CreateSkillInput {
 
 /**
  * Creates a skill because the person asked for one. It is stored in the standard Agent Skills layout (`skills/<name>/SKILL.md`),
- * written to be self-contained (no Loam tools or paths in the text), and linked from the process or the steps it covers.
+ * written to be self-contained (no Memigo tools or paths in the text), and linked from the process or the steps it covers.
  */
 export async function planCreateSkill(store: KbStore, input: CreateSkillInput): Promise<{ plan: Plan; name: string; path: string }> {
   const plan = newPlan();
@@ -298,7 +298,7 @@ export async function planSetSkillReview(
 }
 
 /**
- * Rebuilds the Loam-owned part of the agent skill folders (.claude/skills and .agents/skills) from skills/ and
+ * Rebuilds the Memigo-owned part of the agent skill folders (.claude/skills and .agents/skills) from skills/ and
  * processes/. Folders without the memigo- prefix are never touched.
  */
 export async function planSyncAgentSkills(store: KbStore): Promise<Plan> {

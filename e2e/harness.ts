@@ -36,7 +36,7 @@ export const launch = {
  * A folder for the tests: a sub-directory of the browser's private file system (OPFS). It is the same
  * FileSystemDirectoryHandle API as a folder picked by a person, which is all FsStore uses.
  */
-export async function useFakeFolderPicker(context: BrowserContext, name = 'Loam'): Promise<void> {
+export async function useFakeFolderPicker(context: BrowserContext, name = 'Memigo'): Promise<void> {
   await context.addInitScript((folder) => {
     (window as unknown as { showDirectoryPicker: () => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker = async () => {
       const root = await navigator.storage.getDirectory();
@@ -46,7 +46,7 @@ export async function useFakeFolderPicker(context: BrowserContext, name = 'Loam'
 }
 
 /** Reads every file in the fake folder: path → text. */
-export function readFolder(page: Page, name = 'Loam'): Promise<Record<string, string>> {
+export function readFolder(page: Page, name = 'Memigo'): Promise<Record<string, string>> {
   return page.evaluate(async (folder) => {
     const out: Record<string, string> = {};
     const walk = async (dir: FileSystemDirectoryHandle, prefix: string) => {
@@ -62,7 +62,7 @@ export function readFolder(page: Page, name = 'Loam'): Promise<Record<string, st
 }
 
 /** Writes files into the fake folder (as if an agent had written them on disk). */
-export function writeFolder(page: Page, files: Record<string, string>, name = 'Loam'): Promise<void> {
+export function writeFolder(page: Page, files: Record<string, string>, name = 'Memigo'): Promise<void> {
   return page.evaluate(
     async ({ files: fileMap, folder }) => {
       const root = await navigator.storage.getDirectory();

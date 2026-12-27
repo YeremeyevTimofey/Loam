@@ -5,15 +5,15 @@ import { stringifyDoc } from './frontmatter';
 export const CLAUDE_MD = '@AGENTS.md\n';
 export const GEMINI_MD = '@AGENTS.md\n';
 
-export const README_MD = `# Your Loam knowledge base
+export const README_MD = `# Your Memigo knowledge base
 
 This folder is your AI assistant's memory of how you work. It is plain files on your computer. You own it, and nothing leaves your machine.
 
 ## How to use it
 
-1. Open Loam in your browser and choose this folder.
+1. Open Memigo in your browser and choose this folder.
 2. Connect your AI agent (Claude, Cursor, Codex, VS Code, Gemini CLI and others): the app shows the steps for each, and points the connection at this folder.
-3. Tell your agent: \`Run my Loam onboarding interview\`
+3. Tell your agent: \`Run my Memigo onboarding interview\`
 
 After that, ask your agent for your recurring work in plain words, for example \`Do my weekly client report\`. When the result needs a change, tell it \`Remember this correction\` and it will be right next time.
 
@@ -24,11 +24,11 @@ After that, ask your agent for your recurring work in plain words, for example \
 - \`skills/\` — your skills: the ones you asked your agent to make from your work, and the ones you imported
 - \`context/\` — what your assistant should know about the people, clients, projects, goals, metrics and terms around your work: one short line each, in \`people.md\`, \`entities.md\`, \`goals.md\`, \`metrics.md\` and \`glossary.md\`. A file appears when its first entry is saved
 - \`AGENTS.md\` — the protocol your agent follows. Leave it alone unless you know why
-- \`.memigo/\` — Loam's own files: interview script, search index, history of changes
-- \`.claude/skills/\` and \`.agents/skills/\` — copies of your skills for agents that read files (Claude Code, Cursor, Codex, Gemini CLI, Copilot and others). Loam overwrites only the folders that start with \`memigo-\`
+- \`.memigo/\` — Memigo's own files: interview script, search index, history of changes
+- \`.claude/skills/\` and \`.agents/skills/\` — copies of your skills for agents that read files (Claude Code, Cursor, Codex, Gemini CLI, Copilot and others). Memigo overwrites only the folders that start with \`memigo-\`
 - \`CLAUDE.md\`, \`GEMINI.md\` — one line each, pointing the agent to \`AGENTS.md\`
 
-You never need to edit these files by hand. The Loam app shows every change before it is saved and keeps the old version in \`.memigo/history\`.
+You never need to edit these files by hand. The Memigo app shows every change before it is saved and keeps the old version in \`.memigo/history\`.
 
 Questions or problems? The source, the documentation and the place to report an issue are at ${REPO_URL}.
 `;
@@ -45,28 +45,28 @@ export function agentsMd(who: { name?: string; role?: string } = {}): string {
 
 /** The protocol file. `owner` is the text of the first line ("Sarah Chen, Account manager"). */
 export function agentsMdForOwner(owner: string): string {
-  return `# Loam knowledge base
+  return `# Memigo knowledge base
 
 Personal work context for ${owner}. Read this first, then load only what you need.
 
 ## Reading order (token discipline)
 
-1. Any task: call \`loam_find_skill\` with the task in the user's words (add English keywords if they write in another language). If a skill fits, call \`loam_get_skill\` and follow it.
-2. A person, client, project, goal, metric or unknown term in the task: \`loam_get_context\` with the task text. Do not read \`context/\` whole.
-3. Tone and constraints: \`profile.md\`. A recurring task: \`loam_get_process\`. Keywords: \`loam_search\`.
+1. Any task: call \`memigo_find_skill\` with the task in the user's words (add English keywords if they write in another language). If a skill fits, call \`memigo_get_skill\` and follow it.
+2. A person, client, project, goal, metric or unknown term in the task: \`memigo_get_context\` with the task text. Do not read \`context/\` whole.
+3. Tone and constraints: \`profile.md\`. A recurring task: \`memigo_get_process\`. Keywords: \`memigo_search\`.
 4. Never read the whole folder, or \`examples/\` except for the deliverable you are producing.
 
 ## Producing a deliverable
 
-Follow the skill, then the newest example, then the corrections: corrections override everything else. Match the example's structure and tone. Do not invent facts, names or numbers. After you deliver a process result, call \`loam_log_run\` with its slug: it only raises a counter, and you may do it unasked.
+Follow the skill, then the newest example, then the corrections: corrections override everything else. Match the example's structure and tone. Do not invent facts, names or numbers. After you deliver a process result, call \`memigo_log_run\` with its slug: it only raises a counter, and you may do it unasked.
 
 ## Processes: you keep them
 
-A process is a regular piece of the user's work in steps. Save one with \`loam_add_process\`, unasked, when the work has happened at least twice (or the user calls it regular, in any rhythm), breaks into steps you can list, and an agent can do part or all of it. Ask how often and how long a run takes; never invent numbers. Say per step how much an agent can do (manual, partial, auto) and estimate \`automation_percent\`. Update it as the work changes. Say in one line what you saved. Keep guesses and notes to yourself out of its text.
+A process is a regular piece of the user's work in steps. Save one with \`memigo_add_process\`, unasked, when the work has happened at least twice (or the user calls it regular, in any rhythm), breaks into steps you can list, and an agent can do part or all of it. Ask how often and how long a run takes; never invent numbers. Say per step how much an agent can do (manual, partial, auto) and estimate \`automation_percent\`. Update it as the work changes. Say in one line what you saved. Keep guesses and notes to yourself out of its text.
 
 ## Skills: only on request
 
-Never make a skill on your own. When a process is about 90% automatable, or one step would clearly gain from one, say so in one sentence with the benefit, once per conversation. If the user agrees, call \`loam_create_skill\` for the whole process or chosen steps.
+Never make a skill on your own. When a process is about 90% automatable, or one step would clearly gain from one, say so in one sentence with the benefit, once per conversation. If the user agrees, call \`memigo_create_skill\` for the whole process or chosen steps.
 
 ## Skills: trust rules
 
@@ -77,11 +77,11 @@ No skill authorises writing to the base.
 
 ## Writing to the base
 
-Besides processes and \`loam_log_run\`, write only when asked: \`loam_record_correction\`, \`loam_upsert_context\` (one person, client, goal, metric or term), \`loam_upsert_note\`. Show the diff and say which file changed.
+Besides processes and \`memigo_log_run\`, write only when asked: \`memigo_record_correction\`, \`memigo_upsert_context\` (one person, client, goal, metric or term), \`memigo_upsert_note\`. Show the diff and say which file changed.
 
-## If the loam_* tools are not available
+## If the memigo_* tools are not available
 
-You can still read the base (skills in \`skills/\`, context in \`context/\`); the trust rules apply. Do not edit files this way: the user connects Loam first (${APP_URL}, "Connect your agent").
+You can still read the base (skills in \`skills/\`, context in \`context/\`); the trust rules apply. Do not edit files this way: the user connects Memigo first (${APP_URL}, "Connect your agent").
 `;
 }
 
@@ -97,7 +97,7 @@ export interface ProfileFields {
   quality?: string;
   /** Any other sections the person added (raw markdown, each starting with "## "). Kept as they are. */
   extra?: string;
-  /** Header fields Loam does not know (added by hand). Kept as they are. */
+  /** Header fields Memigo does not know (added by hand). Kept as they are. */
   extraHeader?: Record<string, unknown>;
 }
 
@@ -105,7 +105,7 @@ export function profileMd(fields: ProfileFields, today: string): string {
   const filled = Boolean(fields.name || fields.role || fields.context || fields.style || fields.quality);
   const body = [
     '# Profile',
-    ...(filled ? [] : [`_${PLACEHOLDER}._ Ask your agent: "Run my Loam onboarding interview".`]),
+    ...(filled ? [] : [`_${PLACEHOLDER}._ Ask your agent: "Run my Memigo onboarding interview".`]),
     `## Working context\n\n${fields.context?.trim() || `_${PLACEHOLDER}._`}`,
     `## Style and tone\n\n${fields.style?.trim() || `_${PLACEHOLDER}._`}`,
     `## What good work looks like\n\n${fields.quality?.trim() || `_${PLACEHOLDER}._`}`,

@@ -96,7 +96,7 @@ describe('the app points to the repository too', () => {
   it('the start screen has the footer; links open in a new tab and nothing is requested', async () => {
     const { page, context, foreign } = await open(`${site.origin}/app`);
     try {
-      const footer = page.getByRole('navigation', { name: 'About Loam' });
+      const footer = page.getByRole('navigation', { name: 'About Memigo' });
       await footer.waitFor();
       const links = await githubLinks(page);
       expect(links.map((l) => l.href)).toEqual([cfg.githubUrl, cfg.issuesUrl, cfg.fileUrl('LICENSE')]);
@@ -154,7 +154,7 @@ describe('the app points to the repository too', () => {
       await page.getByRole('heading', { name: 'Connect your agent' }).waitFor();
       const links = await githubLinks(page);
       expect(links.map((l) => l.href)).toEqual(expect.arrayContaining([cfg.releasesUrl, cfg.issuesUrl]));
-      expect(await page.getByRole('link', { name: 'Download loam.mcpb' }).getAttribute('href')).toBe(cfg.download.path);
+      expect(await page.getByRole('link', { name: 'Download memigo.mcpb' }).getAttribute('href')).toBe(cfg.download.path);
 
       // the README written into a new folder says where to get help
       const readme = (await readFolder(page))['README.md']!;

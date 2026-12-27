@@ -150,7 +150,7 @@ describe('privacy and offline (acceptance 28, 33, 38)', () => {
     await page.goto(demo('&screen=skills'), { waitUntil: 'networkidle' });
     await page.evaluate(() => navigator.serviceWorker.ready);
     // first load installs the worker; the cache is full once it is active
-    await page.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('loam-app-')), undefined, { timeout: 15_000 });
+    await page.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('memigo-app-')), undefined, { timeout: 15_000 });
     await page.reload({ waitUntil: 'networkidle' });
     await context.setOffline(true);
     await page.goto(demo('&screen=skills'), { waitUntil: 'load' });
@@ -168,7 +168,7 @@ describe('privacy and offline (acceptance 28, 33, 38)', () => {
     const page = await context.newPage();
     await page.goto(demo(), { waitUntil: 'networkidle' });
     await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('loam-app-')), undefined, { timeout: 15_000 });
+    await page.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('memigo-app-')), undefined, { timeout: 15_000 });
     const redirected = await page.evaluate(async () => {
       const found: string[] = [];
       for (const name of await caches.keys()) {

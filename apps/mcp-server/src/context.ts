@@ -31,7 +31,7 @@ export function createContext(folder: string | undefined, options: { forceBasicS
   if (!folder || folder.trim() === '') {
     return {
       problem:
-        'No knowledge base folder is configured. Give the server the folder you set up in the Loam app: in Claude Desktop that is the Loam extension\'s folder setting, in other agents the --folder path of the MCP configuration (Loam app → Connect your agent).',
+        'No knowledge base folder is configured. Give the server the folder you set up in the Memigo app: in Claude Desktop that is the Memigo extension\'s folder setting, in other agents the --folder path of the MCP configuration (Memigo app → Connect your agent).',
       ready: null,
       lock,
     };

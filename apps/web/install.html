@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Connect Loam to your AI agent — install guide</title>
-    <meta name="description" content="Connect your Loam knowledge base to Claude Desktop in three steps, or to Claude Code, Cursor, Codex, VS Code, Gemini CLI, Windsurf and any MCP-capable agent with one command." />
+    <title>Connect Memigo to your AI agent — install guide</title>
+    <meta name="description" content="Connect your Memigo knowledge base to Claude Desktop in three steps, or to Claude Code, Cursor, Codex, VS Code, Gemini CLI, Windsurf and any MCP-capable agent with one command." />
     <meta name="theme-color" content="#fafaf9" />
     <link rel="canonical" href="{{siteUrl}}/install" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -12,8 +12,8 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/geist-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Loam" />
-    <meta property="og:title" content="Connect Loam to your AI agent" />
+    <meta property="og:site_name" content="Memigo" />
+    <meta property="og:title" content="Connect Memigo to your AI agent" />
     <meta property="og:description" content="One click for Claude Desktop. One command for Claude Code, Cursor, Codex, VS Code, Gemini CLI and more." />
     <meta property="og:url" content="{{siteUrl}}/install" />
     <meta property="og:image" content="{{siteUrl}}/og.png" />
@@ -23,16 +23,16 @@
   </head>
   <body>
     <header class="wide gutter flex h-16 items-center">
-      <a href="/" class="brand inline-flex h-11 items-center gap-2.5 text-xl font-semibold tracking-[-0.025em] text-ink no-underline hover:no-underline" aria-label="Loam, home">
+      <a href="/" class="brand inline-flex h-11 items-center gap-2.5 text-xl font-semibold tracking-[-0.025em] text-ink no-underline hover:no-underline" aria-label="Memigo, home">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="mark"><rect class="mark-top fill-accent" x="2" y="4" width="20" height="4" rx="2" /><rect class="mark-mid fill-soil" x="2" y="10" width="20" height="4" rx="2" /><rect class="mark-low fill-ink" x="2" y="16" width="20" height="4" rx="2" /></svg>
-        Loam
+        Memigo
       </a>
     </header>
 
     <main class="gutter pb-14 pt-8 md:pb-24 md:pt-14">
       <div class="column">
-        <h1 class="t-h1">Connect Loam to your AI agent</h1>
-        <p class="mt-5">Loam works with any AI agent that can run a local MCP server. You only do this once, and it takes a few minutes. You do not need anything else first: your agent sets up the folder for you.</p>
+        <h1 class="t-h1">Connect Memigo to your AI agent</h1>
+        <p class="mt-5">Memigo works with any AI agent that can run a local MCP server. You only do this once, and it takes a few minutes. You do not need anything else first: your agent sets up the folder for you.</p>
         <p class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[15px]" aria-label="Jump to your agent">
           <a href="#claude-desktop" class="inline-flex min-h-11 items-center">Claude Desktop</a>
           <a href="#other-agents" class="inline-flex min-h-11 items-center">Claude Code, Cursor, Codex, VS Code, Gemini CLI, Windsurf, others</a>
@@ -44,40 +44,40 @@
           <ol class="mt-8 space-y-14">
             <li>
               <h3 class="t-h3 mb-3">1. Download the extension</h3>
-              <p class="mb-4">It is one small file called <code>loam.mcpb</code>. It is the part that lets Claude read your folder.</p>
+              <p class="mb-4">It is one small file called <code>memigo.mcpb</code>. It is the part that lets Claude read your folder.</p>
               <p class="mb-5">
-                <a id="download" href="{{downloadPath}}" class="plausible-event-name=Download+Extension inline-flex h-11 items-center justify-center rounded-md bg-accent px-5 font-medium leading-none text-on-accent no-underline transition-[background-color,translate] duration-150 ease-calm hover:bg-accent-hover hover:no-underline active:translate-y-px">Download loam.mcpb</a>
+                <a id="download" href="{{downloadPath}}" class="plausible-event-name=Download+Extension inline-flex h-11 items-center justify-center rounded-md bg-accent px-5 font-medium leading-none text-on-accent no-underline transition-[background-color,translate] duration-150 ease-calm hover:bg-accent-hover hover:no-underline active:translate-y-px">Download memigo.mcpb</a>
               </p>
               <p class="t-secondary mb-5">Every version, with its checksum, is on the <a href="{{releasesUrl}}">releases page</a>.</p>
-              <img src="/shots/install-1-download.png" width="1200" height="800" alt="Illustration: the download button and the saved loam.mcpb file in the Downloads folder" class="h-auto w-full rounded-lg border border-line" loading="lazy" decoding="async" />
+              <img src="/shots/install-1-download.png" width="1200" height="800" alt="Illustration: the download button and the saved memigo.mcpb file in the Downloads folder" class="h-auto w-full rounded-lg border border-line" loading="lazy" decoding="async" />
             </li>
             <li>
               <h3 class="t-h3 mb-3">2. Open it with Claude Desktop</h3>
-              <p class="mb-4">Double-click the file, or open Claude Desktop, go to Settings, then Extensions, and drag the <code>loam.mcpb</code> file into that window. When Claude asks whether to install it, choose Install.</p>
-              <p class="t-secondary mb-5">Claude shows a warning that the developer is not verified. It does that for every extension installed from a file. Loam only touches the folder you choose, makes no network requests, and its code is <a href="{{githubUrl}}">open to read</a>.</p>
-              <img src="/shots/install-2-drag.png" width="1200" height="800" alt="Illustration: dragging loam.mcpb into the Extensions page of Claude Desktop" class="h-auto w-full rounded-lg border border-line" loading="lazy" decoding="async" />
+              <p class="mb-4">Double-click the file, or open Claude Desktop, go to Settings, then Extensions, and drag the <code>memigo.mcpb</code> file into that window. When Claude asks whether to install it, choose Install.</p>
+              <p class="t-secondary mb-5">Claude shows a warning that the developer is not verified. It does that for every extension installed from a file. Memigo only touches the folder you choose, makes no network requests, and its code is <a href="{{githubUrl}}">open to read</a>.</p>
+              <img src="/shots/install-2-drag.png" width="1200" height="800" alt="Illustration: dragging memigo.mcpb into the Extensions page of Claude Desktop" class="h-auto w-full rounded-lg border border-line" loading="lazy" decoding="async" />
             </li>
             <li>
               <h3 class="t-h3 mb-3">3. Choose a folder</h3>
-              <p class="mb-5">Claude asks which folder Loam may use. Create or choose an empty folder, for example one called <code>Loam</code> in your Documents. Then turn the extension on. Claude sets the folder up for you when you start.</p>
-              <img src="/shots/install-3-folder.png" width="1200" height="800" alt="Illustration: choosing the knowledge base folder in the Loam extension settings" class="h-auto w-full rounded-lg border border-line" loading="lazy" decoding="async" />
+              <p class="mb-5">Claude asks which folder Memigo may use. Create or choose an empty folder, for example one called <code>Memigo</code> in your Documents. Then turn the extension on. Claude sets the folder up for you when you start.</p>
+              <img src="/shots/install-3-folder.png" width="1200" height="800" alt="Illustration: choosing the knowledge base folder in the Memigo extension settings" class="h-auto w-full rounded-lg border border-line" loading="lazy" decoding="async" />
             </li>
           </ol>
         </section>
 
         <section id="other-agents" class="mt-16" aria-labelledby="oa-h">
           <h2 id="oa-h" class="t-h2">Claude Code, Cursor, Codex, VS Code, Gemini CLI, Windsurf and others</h2>
-          <p class="mt-3">Your agent can set Loam up for you. Open it and send it this message:</p>
+          <p class="mt-3">Your agent can set Memigo up for you. Open it and send it this message:</p>
           <div class="relative mt-4"><pre class="m-0 overflow-auto whitespace-pre-wrap break-words rounded-md border border-line bg-bg p-3 text-[15px] leading-6" tabindex="0" aria-label="Message for your agent" data-copy>{{agentSetupMessage}}</pre></div>
-          <p class="mt-4 t-secondary">Your agent follows <a href="{{llmsInstallUrl}}">these instructions</a>: it finds your Loam folder (or suggests a new one), adds Loam to its settings and checks that it works. It asks before it changes anything, so you only say yes. Loam runs on Node, a small free program; if it is missing, your agent offers to install it.</p>
+          <p class="mt-4 t-secondary">Your agent follows <a href="{{llmsInstallUrl}}">these instructions</a>: it finds your Memigo folder (or suggests a new one), adds Memigo to its settings and checks that it works. It asks before it changes anything, so you only say yes. Memigo runs on Node, a small free program; if it is missing, your agent offers to install it.</p>
           <details class="mt-8 rounded-lg border border-line p-4">
             <summary class="min-h-11 cursor-pointer py-2 text-lg font-semibold">I would rather set it up myself <span class="t-secondary ml-2 font-normal">for technical users</span></summary>
             <div class="pt-2">
-              <p class="t-secondary">You need <a href="https://nodejs.org">Node</a> version 22 or newer: run <code>node --version</code> in a terminal to check. The first start downloads the Loam server (about 15 MB) and can take up to a minute. Open your agent:</p>
+              <p class="t-secondary">You need <a href="https://nodejs.org">Node</a> version 22 or newer: run <code>node --version</code> in a terminal to check. The first start downloads the Memigo server (about 15 MB) and can take up to a minute. Open your agent:</p>
               <div class="mt-4">
                 {{installAgents}}
               </div>
-              <p class="mt-6 t-secondary">Any other agent that can run a local (stdio) MCP server works the same way. A chat on a website or in an app (ChatGPT, the Gemini app or claude.ai) cannot run a local server, so it cannot save to Loam. You can still give it a process or a skill: open it in <a href="/app">the Loam app</a> and press <strong>Copy for any chat</strong>, then paste the text into the chat. Any agent that opens your folder can also read it by following <code>AGENTS.md</code>.</p>
+              <p class="mt-6 t-secondary">Any other agent that can run a local (stdio) MCP server works the same way. A chat on a website or in an app (ChatGPT, the Gemini app or claude.ai) cannot run a local server, so it cannot save to Memigo. You can still give it a process or a skill: open it in <a href="/app">the Memigo app</a> and press <strong>Copy for any chat</strong>, then paste the text into the chat. Any agent that opens your folder can also read it by following <code>AGENTS.md</code>.</p>
             </div>
           </details>
         </section>
@@ -85,8 +85,8 @@
         <section class="mt-14 rounded-lg border border-line bg-surface p-4 md:p-6" aria-labelledby="done-h">
           <h2 id="done-h" class="t-h3 mb-2">Check that it works</h2>
           <p class="mb-3">Start a new chat in your agent and type:</p>
-          <p class="mb-3"><code class="inline-block rounded-md border border-line bg-bg px-3 py-2">Run my Loam onboarding interview</code></p>
-          <p class="t-secondary">Your agent should start asking short questions about your role and your work. If it doesn’t, check that Loam is switched on in the agent’s MCP settings and that the folder is the right one. Terminal users can run <code>npx -y {{npmPackage}} --check --folder &lt;your folder&gt;</code>, which says what is wrong in plain words. Still stuck? <a href="{{issuesUrl}}">Tell us on GitHub</a> which agent and which computer you use.</p>
+          <p class="mb-3"><code class="inline-block rounded-md border border-line bg-bg px-3 py-2">Run my Memigo onboarding interview</code></p>
+          <p class="t-secondary">Your agent should start asking short questions about your role and your work. If it doesn’t, check that Memigo is switched on in the agent’s MCP settings and that the folder is the right one. Terminal users can run <code>npx -y {{npmPackage}} --check --folder &lt;your folder&gt;</code>, which says what is wrong in plain words. Still stuck? <a href="{{issuesUrl}}">Tell us on GitHub</a> which agent and which computer you use.</p>
         </section>
 
         <section class="mt-10" aria-labelledby="privacy-h">
@@ -94,7 +94,7 @@
           <p>It only reads and writes inside the folder you chose. It makes no network requests, and the code is <a href="{{githubUrl}}">open on GitHub</a> (the part that runs on your computer is in <a href="{{dir:apps/mcp-server}}">apps/mcp-server</a>). Your agent only changes your files when you ask it to, and it shows you what changed.</p>
         </section>
 
-        <p class="mt-10"><a href="/app">Back to the Loam app</a></p>
+        <p class="mt-10"><a href="/app">Back to the Memigo app</a></p>
       </div>
     </main>
   </body>

@@ -3,23 +3,28 @@ import { parseCli, resolveFolderInput, usage } from '../src/cli';
 
 describe('command line of the server (how every agent except Claude Desktop starts it)', () => {
   it('reads --folder in all the forms agents and people write it', () => {
-    expect(parseCli(['--folder', '/Users/sarah/Loam'])).toEqual({ kind: 'run', folder: '/Users/sarah/Loam' });
-    expect(parseCli(['--folder=/Users/sarah/Loam'])).toEqual({ kind: 'run', folder: '/Users/sarah/Loam' });
-    expect(parseCli(['-f', 'C:\\Users\\Sarah\\Loam'])).toEqual({ kind: 'run', folder: 'C:\\Users\\Sarah\\Loam' });
-    expect(parseCli(['/Users/sarah/My Loam'])).toEqual({ kind: 'run', folder: '/Users/sarah/My Loam' });
+    expect(parseCli(['--folder', '/Users/sarah/Memigo'])).toEqual({ kind: 'run', folder: '/Users/sarah/Memigo' });
+    expect(parseCli(['--folder=/Users/sarah/Memigo'])).toEqual({ kind: 'run', folder: '/Users/sarah/Memigo' });
+    expect(parseCli(['-f', 'C:\\Users\\Sarah\\Memigo'])).toEqual({ kind: 'run', folder: 'C:\\Users\\Sarah\\Memigo' });
+    expect(parseCli(['/Users/sarah/My Memigo'])).toEqual({ kind: 'run', folder: '/Users/sarah/My Memigo' });
   });
-  it('falls back to LOAM_FOLDER, and the argument wins over it', () => {
-    expect(parseCli([], { LOAM_FOLDER: '/from/env' })).toEqual({ kind: 'run', folder: '/from/env' });
-    expect(parseCli(['--folder', '/from/arg'], { LOAM_FOLDER: '/from/env' })).toEqual({ kind: 'run', folder: '/from/arg' });
+  it('still accepts the old LOAM_FOLDER, and the new name wins over it', () => {
+    expect(parseCli([], { LOAM_FOLDER: '/old' })).toEqual({ kind: 'run', folder: '/old' });
+    expect(parseCli([], { LOAM_FOLDER: '/old', MEMIGO_FOLDER: '/new' })).toEqual({ kind: 'run', folder: '/new' });
+  });
+
+  it('falls back to MEMIGO_FOLDER, and the argument wins over it', () => {
+    expect(parseCli([], { MEMIGO_FOLDER: '/from/env' })).toEqual({ kind: 'run', folder: '/from/env' });
+    expect(parseCli(['--folder', '/from/arg'], { MEMIGO_FOLDER: '/from/env' })).toEqual({ kind: 'run', folder: '/from/arg' });
     expect(parseCli([], {})).toEqual({ kind: 'run', folder: undefined });
-    expect(parseCli([], { LOAM_FOLDER: '   ' })).toEqual({ kind: 'run', folder: undefined });
+    expect(parseCli([], { MEMIGO_FOLDER: '   ' })).toEqual({ kind: 'run', folder: undefined });
   });
   it('expands ~ and strips quotes some launchers leave in', () => {
-    expect(resolveFolderInput('~/Loam', '/Users/sarah')).toBe('/Users/sarah/Loam');
+    expect(resolveFolderInput('~/Memigo', '/Users/sarah')).toBe('/Users/sarah/Memigo');
     expect(resolveFolderInput('~', '/Users/sarah')).toBe('/Users/sarah');
-    expect(resolveFolderInput('~\\Loam', 'C:\\Users\\Sarah')).toBe('C:\\Users\\Sarah\\Loam');
-    expect(resolveFolderInput('"/Users/sarah/My Loam"')).toBe('/Users/sarah/My Loam');
-    expect(resolveFolderInput("'/Users/sarah/Loam'")).toBe('/Users/sarah/Loam');
+    expect(resolveFolderInput('~\\Memigo', 'C:\\Users\\Sarah')).toBe('C:\\Users\\Sarah\\Memigo');
+    expect(resolveFolderInput('"/Users/sarah/My Memigo"')).toBe('/Users/sarah/My Memigo');
+    expect(resolveFolderInput("'/Users/sarah/Memigo'")).toBe('/Users/sarah/Memigo');
     expect(resolveFolderInput('~user/x', '/h')).toBe('~user/x');
   });
   it('understands --check, --help and --version', () => {

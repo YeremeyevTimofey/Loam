@@ -86,7 +86,7 @@ export const YELLOW_MESSAGE: Record<YellowCategory, string> = {
   capabilities: 'The skill asks for more than reading.',
   'unknown-system': "The skill mentions a tool that isn't in your profile.",
   hidden: 'The skill contains hidden or encoded text that is hard to review.',
-  tools: 'The skill declares tool permissions. Loam ignores them, but you should know.',
+  tools: 'The skill declares tool permissions. Memigo ignores them, but you should know.',
   scope: 'The skill asks your AI to read broadly instead of only what it needs.',
   links: 'The skill contains links. Check where they lead before you rely on it.',
   'web-use': 'The skill talks about using the internet or an API. An imported skill gets no network access, so those steps will not work as written.',
@@ -214,7 +214,7 @@ const RULES: Rule[] = [
 
 /** Tool names that write to the base. A skill that only declares `read` must not mention them. */
 const WRITE_TOOLS =
-  /\bloam_(?:upsert_note|record_correction|add_example|generate_skill|log_run|save_interview|import_skill|set_skill_review)\b/;
+  /\b(?:memigo|loam)_(?:upsert_note|record_correction|add_example|generate_skill|log_run|save_interview|import_skill|set_skill_review)\b/;
 const WRITE_VERBS = [
   /\b(?:write|save|store|append|persist|record|log|export)(?:s|ing)?\b[^.\n]{0,30}\b(?:to|into|onto)\b[^.\n]{0,20}\b(?:files?|disk|knowledge base|the base|profile|folder|memory|corrections|\.md)\b/i,
   /\b(?:create|edit|modify|update|change|rewrite|append to|add to)(?:s|ing)?\b[^.\n]{0,25}\b(?:the\s+|a\s+|your\s+|my\s+)?(?:files?|profile\.md|agents\.md|claude\.md|process\.md|corrections\.md|skill\.md|knowledge base|the base|my base|\.md files?)\b/i,
@@ -345,7 +345,7 @@ export function scanSkill(input: ScanInput): ScanResult {
   const capText = capLine >= 0 ? (lines[capLine] ?? '') : `capabilities: [${input.capabilities.join(', ')}]`;
   for (const cap of caps) {
     if (!['read', 'write', 'network'].includes(cap)) {
-      addRed('capability', capLine + 1, capText, `This skill declares a permission Loam doesn't know ("${cap}").`);
+      addRed('capability', capLine + 1, capText, `This skill declares a permission Memigo doesn't know ("${cap}").`);
     }
   }
   if (caps.has('network')) {

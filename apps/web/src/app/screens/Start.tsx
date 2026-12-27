@@ -70,7 +70,7 @@ export function StartScreen({ onOpen }: { onOpen: (store: KbStore) => void }) {
   const continueWith = async () => {
     if (!remembered) return;
     if (remembered.access !== 'granted' && !(await requestFolderAccess(remembered.handle))) {
-      setError('Loam needs permission to use that folder. Press the button again and choose Allow, or pick the folder again.');
+      setError('Memigo needs permission to use that folder. Press the button again and choose Allow, or pick the folder again.');
       return;
     }
     await open(remembered.handle);
@@ -83,7 +83,7 @@ export function StartScreen({ onOpen }: { onOpen: (store: KbStore) => void }) {
         <div className="measure appear flex-1">
           <h1 className="t-h1 mb-4">Choose a folder for your knowledge base</h1>
           <p className="mb-3">
-            Loam keeps what your AI assistant needs to know about your work in a folder on your computer. Pick an empty folder, or the one you used before, and Loam sets it up.
+            Memigo keeps what your AI assistant needs to know about your work in a folder on your computer. Pick an empty folder, or the one you used before, and Memigo sets it up.
           </p>
           <p className="mb-3">Nothing is uploaded. This page has no server and no account; it only reads and writes the folder you choose.</p>
           <p className="mb-8">Then you connect the folder to your agent, and it asks you a few short questions about your work.</p>
@@ -122,13 +122,13 @@ export function StartScreen({ onOpen }: { onOpen: (store: KbStore) => void }) {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>This folder already has files</DialogTitle>
-              <DialogDescription>It is not a Loam knowledge base yet.</DialogDescription>
+              <DialogDescription>It is not a Memigo knowledge base yet.</DialogDescription>
             </DialogHeader>
             <DialogBody>
               <p className="mb-3">
-                Loam will add its own files here (README.md, AGENTS.md, profile.md and the folders processes, skills and context). It will not change or delete anything that is already in the folder.
+                Memigo will add its own files here (README.md, AGENTS.md, profile.md and the folders processes, skills and context). It will not change or delete anything that is already in the folder.
               </p>
-              <p className="t-secondary">If you would rather keep things separate, cancel and create a new folder, for example one called “Loam”.</p>
+              <p className="t-secondary">If you would rather keep things separate, cancel and create a new folder, for example one called “Memigo”.</p>
             </DialogBody>
             <DialogFooter>
               <Button variant="secondary" onClick={() => setConfirm(null)}>
@@ -150,7 +150,7 @@ export function StartScreen({ onOpen }: { onOpen: (store: KbStore) => void }) {
                   }
                 }}
               >
-                Set up Loam here
+                Set up Memigo here
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -160,13 +160,13 @@ export function StartScreen({ onOpen }: { onOpen: (store: KbStore) => void }) {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Update this folder?</DialogTitle>
-              <DialogDescription>An older version of Loam made it.</DialogDescription>
+              <DialogDescription>An older version, called Loam, made it.</DialogDescription>
             </DialogHeader>
             <DialogBody>
               <p className="mb-3">
-                Loam now keeps its own files in {DIR.service} instead of {LEGACY.dir}. It will copy them there, with the history of your changes. Your profile, processes and skills stay as they are.
+                Loam is now called Memigo and keeps its own files in {DIR.service} instead of {LEGACY.dir}. It will copy them there, with the history of your changes. It also updates the instructions for your agent (AGENTS.md). Your profile, processes and skills stay.
               </p>
-              <p className="t-secondary">The old {LEGACY.dir} folder is not deleted. Update the Loam extension in your agent too: an older one does not see changes to the new folder.</p>
+              <p className="t-secondary">The old {LEGACY.dir} folder is not deleted. Replace the Loam extension in your agent with Memigo too: the old one does not see changes to the new folder.</p>
             </DialogBody>
             <DialogFooter>
               <Button variant="secondary" disabled={busy} onClick={() => setOlder(null)}>

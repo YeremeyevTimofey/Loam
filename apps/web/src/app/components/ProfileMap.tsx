@@ -107,7 +107,7 @@ function EntryDialog({ state, onClose }: { state: { entry: ContextEntry | null; 
           aliases: form.aliases.split(',').map((a) => a.trim()).filter(Boolean),
           remove,
         },
-        remove ? 'Removed in the Loam app' : 'Changed in the Loam app',
+        remove ? 'Removed in the Memigo app' : 'Changed in the Memigo app',
       );
       if (result.action === 'unchanged' || result.action === 'missing') {
         setError(result.action === 'unchanged' ? 'Nothing changed.' : 'That entry is no longer there. Refresh and try again.');

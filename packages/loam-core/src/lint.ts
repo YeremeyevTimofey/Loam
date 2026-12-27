@@ -102,7 +102,7 @@ const BUDGET_HINT: Partial<Record<Kind, string>> = {
   skill: 'Cut repeated rules and long examples. Move reference text into context/ and point to it.',
   context: `Keep one short line per entry (up to ${MAX_ENTRY_WORDS} words) and remove entries that no longer matter.`,
   'generated-skill': 'Delete older corrections that no longer apply, then rebuild the skill.',
-  agents: 'AGENTS.md is written by Loam. Restore it from the app instead of editing it by hand.',
+  agents: 'AGENTS.md is written by Memigo. Restore it from the app instead of editing it by hand.',
 };
 
 const n = (x: number) => x.toLocaleString('en-US');
@@ -292,7 +292,7 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
       title: `${f.path} is ${n(f.words)} words — the limit is ${n(limit)}`,
       detail:
         kind === 'context'
-          ? `This file costs ${n(f.tokens)} tokens whenever it is read in full, which is what an agent without Loam does. ${BUDGET_HINT[kind] ?? ''}`.trim()
+          ? `This file costs ${n(f.tokens)} tokens whenever it is read in full, which is what an agent without Memigo does. ${BUDGET_HINT[kind] ?? ''}`.trim()
           : `Your AI reads this file in full, so it costs ${n(f.tokens)} tokens each time and buries what matters. ${BUDGET_HINT[kind] ?? ''}`.trim(),
       files: [f.path],
       goto: kind === 'process' ? { screen: 'process', slug: f.path.split('/')[1], label: 'Open process' } : undefined,
@@ -439,7 +439,7 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
       rule: 'layout',
       severity: 'medium',
       title: `Your agent's copy of the skills is out of date (${drift.length} file${drift.length === 1 ? '' : 's'})`,
-      detail: 'Agents that read files (Claude Code, Cursor, Codex, Gemini CLI, Copilot) use the copies in .claude/skills and .agents/skills, and they no longer match your skills. Loam rewrites them whenever a skill is added, changed or deleted.',
+      detail: 'Agents that read files (Claude Code, Cursor, Codex, Gemini CLI, Copilot) use the copies in .claude/skills and .agents/skills, and they no longer match your skills. Memigo rewrites them whenever a skill is added, changed or deleted.',
       files: drift,
       fix: { kind: 'sync', label: 'Rewrite the agent copies' },
       goto: { screen: 'skills', label: 'Go to skills' },
@@ -452,7 +452,7 @@ export async function runLint(store: KbStore, options: LintOptions): Promise<Lin
       rule: 'layout',
       severity: 'medium',
       title: 'The instructions for your agents are out of date',
-      detail: `${protocol.map((p) => p.path).join(' and ')} ${protocol.length === 1 ? 'does' : 'do'} not match this version of Loam. Agents like Cursor, Codex and Gemini CLI read these files first, so they may not use your base the way it is meant to be used. They are written when the folder is set up, so a folder made by an older Loam keeps the older text.`,
+      detail: `${protocol.map((p) => p.path).join(' and ')} ${protocol.length === 1 ? 'does' : 'do'} not match this version of Memigo. Agents like Cursor, Codex and Gemini CLI read these files first, so they may not use your base the way it is meant to be used. They are written when the folder is set up, so a folder made by an older Memigo keeps the older text.`,
       files: protocol.map((p) => p.path),
       fix: { kind: 'protocol', label: 'Update the instructions' },
     });

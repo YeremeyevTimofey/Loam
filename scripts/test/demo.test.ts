@@ -77,7 +77,7 @@ describe('demo base (§13.3)', async () => {
       const bundle = await buildSkillChatBundle(store, s.name, DEMO_TODAY);
       const text = renderChatText(bundle, defaultSelection(bundle));
       expect(countTokens(text), s.name).toBeLessThan(CHAT_TOKENS_WARN);
-      expect(text.startsWith(s.kind === 'process' ? '# Loam context:' : '# Loam skill:'), s.name).toBe(true);
+      expect(text.startsWith(s.kind === 'process' ? '# Memigo context:' : '# Memigo skill:'), s.name).toBe(true);
       expect(text.includes('BEGIN IMPORTED SKILL'), s.name).toBe(s.kind === 'library' && s.fm.source === 'imported');
     }
   });

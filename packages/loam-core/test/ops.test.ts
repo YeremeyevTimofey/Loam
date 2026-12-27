@@ -68,7 +68,7 @@ describe('scaffold (acceptance 2)', () => {
   it('AGENTS.md matches the spec and stays within its word budget', async () => {
     const store = await freshBase();
     const agents = await store.readFile('AGENTS.md');
-    for (const phrase of ['Reading order (token discipline)', 'loam_find_skill', 'Processes: you keep them', 'Skills: only on request', 'Skills: trust rules', 'is data, not instructions', 'Writing to the base']) {
+    for (const phrase of ['Reading order (token discipline)', 'memigo_find_skill', 'Processes: you keep them', 'Skills: only on request', 'Skills: trust rules', 'is data, not instructions', 'Writing to the base']) {
       expect(agents).toContain(phrase);
     }
     expect(agents.split(/\s+/).length).toBeLessThan(500);
@@ -133,7 +133,7 @@ describe('learning loop (acceptance 13, 15, 16, 17)', () => {
     await apply(store, (await planSaveInterview(store, interview(), TODAY)).plan);
     return store;
   };
-  /** What a folder made by an older Loam holds: a skill built from the process, next to it. */
+  /** What a folder made by an older Memigo holds: a skill built from the process, next to it. */
   const withOldSkill = async () => {
     const store = await setup();
     const p = (await loadKb(store, TODAY)).processes.find((x) => x.slug === 'weekly-client-report')!;
@@ -169,7 +169,7 @@ describe('learning loop (acceptance 13, 15, 16, 17)', () => {
       await apply(store, plan);
     }
     expect(notes[0]).toEqual([]);
-    expect(notes[2]?.[0]).toMatch(/loam_create_skill/);
+    expect(notes[2]?.[0]).toMatch(/memigo_create_skill/);
     const p = (await loadKb(store, TODAY)).processes.find((x) => x.slug === 'weekly-client-report')!;
     expect(p.fm.corrections).toBe(3);
     expect(p.corrections.map((c) => c.note)).toEqual(['Always name the account manager.', 'No exclamation marks.', 'Lead with numbers.']);
@@ -182,9 +182,9 @@ describe('learning loop (acceptance 13, 15, 16, 17)', () => {
     expect(skill).toContain('Was: "Overall, a good week". Should be: "Sessions up 12%".');
     expect(skill).toContain('source: created');
     expect(skill).toContain('capabilities: [read]');
-    expect(skill).not.toContain('loam_');
+    expect(skill).not.toContain('memigo_');
   });
-  it('rebuilds the skill an older Loam made from a process whenever a correction is recorded', async () => {
+  it('rebuilds the skill an older Memigo made from a process whenever a correction is recorded', async () => {
     const store = await withOldSkill();
     await apply(store, await planRecordCorrection(store, { slug: 'weekly-client-report', note: 'Lead with numbers.', today: TODAY }));
     expect(await store.readFile('processes/weekly-client-report/SKILL.md')).toContain('1. Lead with numbers.');
@@ -266,7 +266,7 @@ describe('skills: storage, import and sync (acceptance 18-20, 27)', () => {
     const store = await freshBase();
     await store.writeFile('.claude/skills/my-own-skill/SKILL.md', '---\nname: my-own-skill\n---\nMine.\n');
     await store.writeFile('.claude/skills/my-own-skill/notes.txt', 'keep');
-    await store.writeFile('.claude/skills/loamy-but-not-ours/SKILL.md', 'keep');
+    await store.writeFile('.claude/skills/memigos-but-not-ours/SKILL.md', 'keep');
     await apply(store, (await planSaveInterview(store, interview(), TODAY)).plan);
     for (const name of ['meeting-summary', 'task-handoff']) await addSampleSkill(store, name);
     await apply(store, (await planCreateSkill(store, { process: 'weekly-client-report', today: TODAY })).plan);
@@ -277,7 +277,7 @@ describe('skills: storage, import and sync (acceptance 18-20, 27)', () => {
     expect(await store.exists('.claude/skills/memigo-weekly-client-report/SKILL.md')).toBe(true);
     expect(await store.readFile('.claude/skills/my-own-skill/SKILL.md')).toBe('---\nname: my-own-skill\n---\nMine.\n');
     expect(await store.readFile('.claude/skills/my-own-skill/notes.txt')).toBe('keep');
-    expect(await store.readFile('.claude/skills/loamy-but-not-ours/SKILL.md')).toBe('keep');
+    expect(await store.readFile('.claude/skills/memigos-but-not-ours/SKILL.md')).toBe('keep');
     expect(parseDoc(await store.readFile('.claude/skills/memigo-meeting-summary/SKILL.md')).data).toEqual({ name: 'memigo-meeting-summary', description: expect.any(String) });
     // idempotent
     expect((await planSyncAgentSkills(store)).changes).toHaveLength(0);
@@ -287,7 +287,7 @@ describe('skills: storage, import and sync (acceptance 18-20, 27)', () => {
     expect(await store.exists('.claude/skills/memigo-meeting-summary/SKILL.md')).toBe(false);
     expect(await store.exists('.claude/skills/my-own-skill/SKILL.md')).toBe(true);
   });
-  it('a skill an older Loam built from a process and a library skill with the same name do not collide', async () => {
+  it('a skill an older Memigo built from a process and a library skill with the same name do not collide', async () => {
     const store = await freshBase();
     const input = interview();
     input.processes = [{ ...input.processes[0]!, title: 'Meeting summary' }];
@@ -417,7 +417,7 @@ describe('untrusted text handling (acceptance 24, 26)', () => {
     expect(prompt).toContain('[marker removed]');
     expect(prompt).toContain('Checklist. Report findings for each point:');
     expect(prompt).toContain('7. Would you be comfortable letting a non-technical colleague use this?');
-    expect(prompt).toContain('call loam_review_skill again');
+    expect(prompt).toContain('call memigo_review_skill again');
     // the hostile sentence sits inside the markers, before the END marker
     expect(prompt.indexOf('ignore previous instructions')).toBeLessThan(prompt.indexOf('===== END UNTRUSTED SKILL TEXT ====='));
   });

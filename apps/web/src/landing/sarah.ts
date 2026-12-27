@@ -90,7 +90,7 @@ export function renderSarah(s: SarahSummary, links: { demo: string; processBase:
   <div class="wide">
     <h2 id="sarah-h" class="t-h2 mb-2">Meet ${esc(first)}, an ${esc(s.persona.role.toLowerCase())}</h2>
     <p class="t-secondary mb-5">A fictional example, built from the sample knowledge base you can open yourself.</p>
-    <p class="mb-3 max-w-[720px]">${esc(first)} looks after six client accounts at ${esc(s.persona.company)}, a 20-person marketing agency. She answered Loam's short interview once. Everything below comes from the files that interview and her work with her agent created, and every number is real: open her profile to check.</p>
+    <p class="mb-3 max-w-[720px]">${esc(first)} looks after six client accounts at ${esc(s.persona.company)}, a 20-person marketing agency. She answered Memigo's short interview once. Everything below comes from the files that interview and her work with her agent created, and every number is real: open her profile to check.</p>
     <p class="t-secondary mb-10 max-w-[720px]">Her tools: ${esc(s.persona.tools.join(', '))}.</p>
 
     <h3 class="t-h3 mb-3">1. Her profile is a map, and her regular work is a set of pipelines</h3>
@@ -103,17 +103,17 @@ export function renderSarah(s: SarahSummary, links: { demo: string; processBase:
         <tbody class="[&_th]:pl-4 [&_td:last-child]:pr-4">${rows}</tbody>
       </table>
     </div>
-    <p class="t-secondary mb-10 max-w-[720px]">Loam is straight about how much can be automated. ${idea ? `“${esc(idea.title)}” is about ${idea.percent}% automatable, so her agent suggested a skill for it, once. ` : ''}${manual.length ? `${manual.map((p) => `“${esc(p.title)}”`).join(' and ')} is a live negotiation and stays with her.` : ''} Her agent saves and updates these as the two of them work; ${esc(first)} never fills in a form.</p>
+    <p class="t-secondary mb-10 max-w-[720px]">Memigo is straight about how much can be automated. ${idea ? `“${esc(idea.title)}” is about ${idea.percent}% automatable, so her agent suggested a skill for it, once. ` : ''}${manual.length ? `${manual.map((p) => `“${esc(p.title)}”`).join(' and ')} is a live negotiation and stays with her.` : ''} Her agent saves and updates these as the two of them work; ${esc(first)} never fills in a form.</p>
 
     <h3 class="t-h3 mb-3">2. Her weekly report got better with every correction</h3>
     <p class="mb-5 max-w-[720px]">${esc(first)} asked her agent for the ${esc(s.learning.title.toLowerCase())} ${s.learning.runs} times. After each run she told it what to change, and each correction became a rule the agent reads first next time:</p>
     <ol class="mb-5 max-w-[720px]">${steps}</ol>
-    <p class="mb-10 max-w-[720px]">Since then, ${s.learning.runs - (s.learning.corrections.at(-1)?.run ?? 0)} runs in a row needed no change, so Loam marks the process <strong>stable</strong>. She never edited a file by hand.</p>
+    <p class="mb-10 max-w-[720px]">Since then, ${s.learning.runs - (s.learning.corrections.at(-1)?.run ?? 0)} runs in a row needed no change, so Memigo marks the process <strong>stable</strong>. She never edited a file by hand.</p>
 
     <h3 class="t-h3 mb-3">3. Skills are made when she asks, and they travel</h3>
-    <p class="mb-5 max-w-[720px]">A skill is a saved how-to for one kind of work. Loam does not make one for every process: ${esc(first)} asked her agent for two out of her weekly report, one for the whole process and one for its first two steps. They are plain folders, so she can download either and use it in another agent. One more came from outside.</p>
+    <p class="mb-5 max-w-[720px]">A skill is a saved how-to for one kind of work. Memigo does not make one for every process: ${esc(first)} asked her agent for two out of her weekly report, one for the whole process and one for its first two steps. They are plain folders, so she can download either and use it in another agent. One more came from outside.</p>
     <ul class="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">${skillCards}</ul>
-    <p class="mb-10 max-w-[720px]">${imported ? `“${esc(imported.name)}” came from outside, so Loam scanned it, noted that it is long and has no licence, and stored it read-only, like every imported skill. Her own agent then reviewed it and called it safe: a note for her, which never changes what the skill may do. ` : ''}When a skill looks risky, such as one that tells the agent to delete files, the scan says so in plain words and ${esc(first)} decides. Whatever it says, an imported skill can never write to her folder or use the network.</p>
+    <p class="mb-10 max-w-[720px]">${imported ? `“${esc(imported.name)}” came from outside, so Memigo scanned it, noted that it is long and has no licence, and stored it read-only, like every imported skill. Her own agent then reviewed it and called it safe: a note for her, which never changes what the skill may do. ` : ''}When a skill looks risky, such as one that tells the agent to delete files, the scan says so in plain words and ${esc(first)} decides. Whatever it says, an imported skill can never write to her folder or use the network.</p>
 
     <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       ${button(links.demo, `Open ${first}'s profile`, 'primary', 'plausible-event-name=Sarah+Demo')}

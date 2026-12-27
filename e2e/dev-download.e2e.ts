@@ -9,15 +9,15 @@ const { site: cfg } = (await import('../scripts/lib/site-node.mjs')) as { site: 
 
 /** A dev server (`npm run dev`) with the extension taken from `mcpb`, as the plugin reads it when the config loads. */
 async function devServer(mcpb: string): Promise<{ origin: string; server: ViteDevServer }> {
-  const before = process.env.LOAM_DEV_MCPB;
-  process.env.LOAM_DEV_MCPB = mcpb;
+  const before = process.env.MEMIGO_DEV_MCPB;
+  process.env.MEMIGO_DEV_MCPB = mcpb;
   try {
     const server = await createServer({ root: WEB, configFile: path.join(WEB, 'vite.config.ts'), logLevel: 'error', server: { port: 0, host: '127.0.0.1', hmr: false } });
     await server.listen();
     return { origin: server.resolvedUrls!.local[0]!.replace(/\/$/, ''), server };
   } finally {
-    if (before === undefined) delete process.env.LOAM_DEV_MCPB;
-    else process.env.LOAM_DEV_MCPB = before;
+    if (before === undefined) delete process.env.MEMIGO_DEV_MCPB;
+    else process.env.MEMIGO_DEV_MCPB = before;
   }
 }
 
@@ -29,10 +29,10 @@ afterAll(async () => {
 });
 
 describe('the download address on a local dev server (before any release exists)', () => {
-  it('hands out the extension built on this computer, as a download named loam.mcpb', async () => {
-    const dir = mkdtempSync(path.join(tmpdir(), 'loam-dev-'));
+  it('hands out the extension built on this computer, as a download named memigo.mcpb', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'memigo-dev-'));
     dirs.push(dir);
-    const file = path.join(dir, 'loam.mcpb');
+    const file = path.join(dir, 'memigo.mcpb');
     const bytes = Buffer.from('PK-pretend-extension-bytes');
     writeFileSync(file, bytes);
     const { origin, server } = await devServer(file);
@@ -49,7 +49,7 @@ describe('the download address on a local dev server (before any release exists)
   });
 
   it('says how to build it when there is none, instead of sending the visitor to a GitHub 404', async () => {
-    const { origin, server } = await devServer(path.join(tmpdir(), 'loam-no-such-extension', 'loam.mcpb'));
+    const { origin, server } = await devServer(path.join(tmpdir(), 'memigo-no-such-extension', 'memigo.mcpb'));
     servers.push(server);
     const res = await fetch(`${origin}${cfg.download.path}`, { redirect: 'manual' });
     expect(res.status).toBe(404);

@@ -14,6 +14,6 @@ export function LogoMark({ size = 24, className }: { size?: number; className?: 
 export const Wordmark = ({ className }: { className?: string }) => (
   <span className={cn('inline-flex items-center gap-2.5 text-xl font-semibold tracking-[-0.025em] text-ink', className)}>
     <LogoMark />
-    Loam
+    Memigo
   </span>
 );

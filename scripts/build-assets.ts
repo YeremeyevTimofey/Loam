@@ -42,14 +42,14 @@ writeFileSync(path.join(PUBLIC, 'favicon.ico'), Buffer.concat([ico, fav]));
 await tile(180, 112, 'apple-touch-icon.png');
 await tile(512, 320, 'icon-512.png');
 
-// Open Graph image: mark 64px, "Loam" 56px, tagline 28px in the muted colour with the lime highlight. No screenshots, no people.
+// Open Graph image: mark 64px, "Memigo" 56px, tagline 28px in the muted colour with the lime highlight. No screenshots, no people.
 await page.setViewportSize({ width: 1200, height: 630 });
 await page.setContent(`<style>${fontFace}
   body{margin:0;width:1200px;height:630px;background:${COLORS.bg};display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Geist';-webkit-font-smoothing:antialiased;color:${COLORS.text}}
   .name{font-size:56px;font-weight:600;letter-spacing:-0.03em;margin-top:24px;line-height:1.1}
   .tag{font-size:28px;font-weight:400;color:${COLORS.muted};margin-top:12px}
   .hl{color:${COLORS.text};background:linear-gradient(${COLORS.accent},${COLORS.accent}) no-repeat 0 92%/100% 0.38em}
-</style><body>${bars(64)}<div class="name">Loam</div><div class="tag">Work context for <span class="hl">AI agents</span></div></body>`);
+</style><body>${bars(64)}<div class="name">Memigo</div><div class="tag">Work context for <span class="hl">AI agents</span></div></body>`);
 await page.evaluate(() => document.fonts.ready);
 writeFileSync(path.join(PUBLIC, 'og.png'), await page.screenshot({ type: 'png' }));
 await browser.close();

@@ -7,7 +7,7 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, Dia
 
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-/** Copies for agents and Loam's own bookkeeping are not what the person changed; they follow along. */
+/** Copies for agents and Memigo's own bookkeeping are not what the person changed; they follow along. */
 const hidden = isManagedPath;
 
 /** A path as a person would say it. */
@@ -94,7 +94,7 @@ export function HistoryDialog({ open, onOpenChange }: { open: boolean; onOpenCha
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Change history</DialogTitle>
-          <DialogDescription>Before Loam changes a file, it keeps a copy of the old version. Pick a change to go back to how things were before it.</DialogDescription>
+          <DialogDescription>Before Memigo changes a file, it keeps a copy of the old version. Pick a change to go back to how things were before it.</DialogDescription>
         </DialogHeader>
         <DialogBody>
           {changes === null ? (

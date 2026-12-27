@@ -5,7 +5,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: ['apps/web/**', 'packages/loam-core/**', 'package.json', 'package-lock.json']
+    paths: ['apps/web/**', 'packages/loam-core/**', 'site.config.json', 'package.json', 'package-lock.json']
   workflow_dispatch:
 
 concurrency:
@@ -33,4 +33,4 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy apps/web/dist --project-name=loam-ai --branch=main
+          command: pages deploy apps/web/dist --project-name=memigo --branch=main

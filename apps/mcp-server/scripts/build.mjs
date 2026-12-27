@@ -18,12 +18,12 @@ await build({
   // The native module is shipped next to the bundle (see pack.mjs) and loaded lazily.
   external: ['better-sqlite3'],
   // Some bundled CommonJS packages call require() for Node built-ins.
-  // The first line makes the file runnable as a command (npx loam-mcp). The second gives bundled CommonJS code require().
+  // The first line makes the file runnable as a command (npx memigo-mcp). The second gives bundled CommonJS code require().
   banner: { js: "#!/usr/bin/env node\nimport { createRequire as __loamRequire } from 'node:module'; const require = __loamRequire(import.meta.url);" },
   // The version and the repository address are fixed at build time (the address comes from site.config.json).
-  define: { 'process.env.LOAM_VERSION': JSON.stringify(version), 'process.env.LOAM_REPO': JSON.stringify(site.githubUrl) },
+  define: { 'process.env.MEMIGO_VERSION': JSON.stringify(version), 'process.env.MEMIGO_REPO': JSON.stringify(site.githubUrl) },
   legalComments: 'none',
-  // gray-matter contains an eval-based JavaScript front-matter engine. Loam replaces every engine
+  // gray-matter contains an eval-based JavaScript front-matter engine. Memigo replaces every engine
   // except YAML at runtime (packages/loam-core/src/frontmatter.ts), so it is dead code.
   logOverride: { 'direct-eval': 'silent' },
   logLevel: 'info',

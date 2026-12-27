@@ -2,7 +2,7 @@
  * The design system's single source of values (§12C, see DESIGN.md). Components use these through
  * Tailwind (see theme.css) and never write a colour themselves.
  *
- * Neutral paper and ink, plus one bright accent: lime, the sprout that grows out of loam. Lime is a
+ * Neutral paper and ink, plus one bright accent: lime, the colour of a fresh sprout. Lime is a
  * fill (the logo's top layer, the primary action, highlights, selection) with ink on it. It is never
  * text on a light ground: text, borders and focus rings in the accent's hue use --accent-ink.
  */
