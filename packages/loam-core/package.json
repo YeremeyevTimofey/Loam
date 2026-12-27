@@ -11,7 +11,7 @@
   },
   "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json" },
   "dependencies": {
-    "diff": "^9.0.0",
+    "diff": "^10.0.1",
     "gpt-tokenizer": "^4.1.2",
     "gray-matter": "^4.0.3",
     "zod": "^4.6.7"
