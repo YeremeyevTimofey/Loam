@@ -382,4 +382,8 @@ describe('the rule against made-up names, dates, numbers and promises', () => {
     expect(DEFAULT_INTERVIEW.rules.join('\n')).toMatch(/Guess what is missing/);
     expect(SOURCE_RULE_AGENT).toMatch(/^In drafts and reports, use only names/);
   });
+
+  it("lets the agent work numbers out: read literally, the rule made Codex leave the cost per lead out of a report", () => {
+    expect(SOURCE_RULE_AGENT).toMatch(/plus numbers calculated from them/);
+  });
 });
