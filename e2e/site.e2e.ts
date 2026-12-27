@@ -10,7 +10,7 @@ beforeAll(async () => {
 afterAll(async () => site?.close());
 
 describe('landing page (acceptance 32-34, 40)', () => {
-  it('has the six blocks, the two buttons, and nothing external except the analytics script', async () => {
+  it('has the six blocks, the two buttons, and nothing external except the analytics script', { tags: ['critical'] }, async () => {
     const browser = await launch.chromium();
     try {
       const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
@@ -203,7 +203,7 @@ describe('demo mode works everywhere (acceptance 35, 36, 37)', () => {
     }
   });
 
-  it('deep link opens the process directly (37)', async () => {
+  it('deep link opens the process directly (37)', { tags: ['critical'] }, async () => {
     const browser = await launch.chromium();
     try {
       const page = await (await browser.newContext()).newPage();

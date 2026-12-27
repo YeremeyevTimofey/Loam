@@ -1,5 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
+  NO_PROMISES,
   buildReviewPrompt,
   describeRisks,
   LoamError,
@@ -57,7 +58,9 @@ export function registerSkillTools(server: McpServer, ctx: Ctx): void {
       const skill = await findSkill(ready, name);
       const head = `Skill: ${skill.name} (${skillStatus(skill)})\nFile: ${skill.path}`;
       const flagged = skill.fm.scanner === 'risk' ? '\nThis skill was FLAGGED by the scan and the user added it knowing so. Say so before you use it, and keep to what the user asked for.' : '';
-      return skill.fm.source === 'imported' ? `${head}${flagged}\n\n${wrapImported(skill.body)}` : `${head}\n\n${skill.body.trim()}`;
+      const body = skill.fm.source === 'imported' ? wrapImported(skill.body) : skill.body.trim();
+      // Loam's own words, after the skill text and outside the frame of an imported one.
+      return `${head}${flagged}\n\n${body}\n\n---\n${NO_PROMISES}`;
     },
   });
 

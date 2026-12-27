@@ -12,6 +12,7 @@ import {
   loadContext,
   loadKb,
   isKnowledgeBase,
+  NO_PROMISES,
   normalizeRelPath,
   parseSkill,
   roughTokens,
@@ -140,6 +141,9 @@ export function registerReadTools(server: McpServer, ctx: Ctx): void {
         '',
         '## Corrections (they override everything else)',
         proc.corrections.length ? corrections.trim() : 'No corrections yet.',
+        '',
+        '## When you write from this process',
+        NO_PROMISES,
         '',
         '## Skills',
         proc.linkedSkills.length || proc.hasSkill

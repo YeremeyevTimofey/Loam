@@ -81,7 +81,7 @@ describe('the loam-mcp npm package', () => {
     expect(good.out).toMatch(/Node 22\.|Node 2[3-9]\./);
   }, 240_000);
 
-  it('works as an MCP server over stdio: the folder in --folder, spaces in the path, SQLite search', async () => {
+  it('works as an MCP server over stdio: the folder in --folder, spaces in the path, SQLite search', { tags: ['critical'] }, async () => {
     const transport = new StdioClientTransport({ command: 'npx', args: ['-y', '--package', tarball, 'loam-mcp', '--folder', folder], stderr: 'pipe' });
     let stderr = '';
     transport.stderr?.on('data', (d: Buffer) => (stderr += d.toString()));
@@ -101,7 +101,7 @@ describe('the loam-mcp npm package', () => {
     }
   }, 240_000);
 
-  it('first run in a new, empty folder, as a person would meet it: the agent is told to ask, sets it up, and the short interview starts', async () => {
+  it('first run in a new, empty folder, as a person would meet it: the agent is told to ask, sets it up, and the short interview starts', { tags: ['critical'] }, async () => {
     const empty = mkdtempSync(path.join(tmpdir(), 'loam first run-'));
     cleanup.push(empty);
     const transport = new StdioClientTransport({ command: 'npx', args: ['-y', '--package', tarball, 'loam-mcp', '--folder', empty], stderr: 'pipe' });

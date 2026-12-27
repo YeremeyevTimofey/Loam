@@ -35,7 +35,7 @@ export const InterviewProcessInput = z.object({
   inputs: z.array(z.string()).default([]),
   output: z.string().default('document'),
   what: z.string().default('').describe('What we do: two or three sentences'),
-  steps: z.array(StepInput).default([]).describe('The pipeline: the steps in order'),
+  steps: z.array(StepInput).default([]).describe('The pipeline: the steps in order. A step you made up (the user neither said nor did it) ends with " (guess)"'),
   automation_percent: z.number().min(0).max(100).optional().describe('Your estimate of how much of the whole process an agent can do, 0-100'),
   good: z.string().default('').describe('What a good result looks like'),
   constraints: z.string().default(''),
@@ -91,7 +91,8 @@ function mergeList(existing: string | null, template: string, items: string[], k
 /** The folder name of a process: the one asked for if it is valid, otherwise made from the title. */
 export const processSlug = (item: { title: string; slug?: string }): string => (item.slug && isSlug(item.slug) ? item.slug : slugify(item.title) || 'process');
 
-const norm = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim();
+// a step is the same step after the person confirms it and the " (guess)" mark is dropped
+const norm = (t: string) => t.toLowerCase().replace(/\s*\(guess\)\s*$/, '').replace(/\s+/g, ' ').trim();
 
 /** The steps the agent sent, with what is already known about steps of the same name (skill links, ideas, levels) kept. */
 export function mergeSteps(old: PipelineStep[], incoming: StepInput[]): PipelineStep[] {

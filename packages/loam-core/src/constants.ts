@@ -23,6 +23,13 @@ export const STEP_AUTOS = ['manual', 'partial', 'auto'] as const;
 /** From this share of a process that can be automated, the agent offers (once, never on its own) to make a skill. */
 export const SKILL_OFFER_PERCENT = 90;
 
+/**
+ * Said next to the process or skill an agent is about to write from. Testing a real agent showed it turning the person's own
+ * deadline ("sent on Friday by 17:00") into a promise to the client ("you will get the next report on Friday").
+ */
+export const NO_PROMISES =
+  'If you write a message or report for the user: deadlines and checks here are their own working rules, not news for the reader. Do not promise or announce anything for them that they did not say. If a next step is needed and they gave none, suggest one below the draft, not inside it.';
+
 /** A process is `stable` after more than this many runs ... */
 export const STABLE_MIN_RUNS = 5;
 /** ... when none of its last this-many runs needed a correction. */
@@ -93,6 +100,16 @@ export const PLACEHOLDER = 'Not filled in yet';
 /** The sentence every generated skill ends with. Ignored by the duplicate check. */
 export const NO_INVENTING =
   'Do not invent facts, names or numbers that are not in the knowledge base or in the user\'s message.';
+
+/**
+ * The one rule that keeps a draft to what the person gave: no invented people, dates, numbers or promises. Found by testing real
+ * agents (they gave a colleague work nobody had given them, and wrote "I'll check" for the user). Said once for a pasted chat text
+ * (first person) and once for the MCP server's instructions (an agent). The agent's rule names drafts and reports, because the same
+ * agent runs the interview, where it is asked to guess how often and how long and let the person correct it. It allows calculated
+ * numbers: without that, Codex left the cost per lead out of a report. Short on purpose: it is read on every request.
+ */
+export const SOURCE_RULE_CHAT = 'Use only names, dates, numbers and promises that are in my task or this text; otherwise leave them out. Never promise or assign work for me.';
+export const SOURCE_RULE_AGENT = "In drafts and reports, use only names, dates, numbers and promises from the user's task or the files you read, plus numbers calculated from them; otherwise leave them out. Never promise or assign work for the user.";
 
 /** Where people open the app. Used in messages for people and agents. */
 export const APP_URL = 'https://loam-ai.pages.dev/app';

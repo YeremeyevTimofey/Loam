@@ -44,10 +44,40 @@ async function pickAgent(page: Page, name: string): Promise<void> {
   if (name !== 'Claude Desktop') await openManual(page);
 }
 const setSystem = (page: Page, label: string) => page.getByLabel('System', { exact: true }).selectOption({ label });
+/**
+ * The app saves the typed path to IndexedDB in the background, so a reload straight after typing can beat the last write
+ * and bring back the previous text. Ask for the saved text until it is the typed text, then reload. (`waitForFunction` does
+ * not do this: when its function returns a promise, it takes the first answer, even a wrong one.)
+ */
+const waitForSavedPath = (page: Page, text: string) =>
+  expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            new Promise<unknown>((resolve) => {
+              const open = indexedDB.open('keyval-store');
+              open.onerror = () => resolve(null);
+              open.onsuccess = () => {
+                const db = open.result;
+                const done = (value: unknown) => {
+                  db.close();
+                  resolve(value);
+                };
+                if (!db.objectStoreNames.contains('keyval')) return done(null);
+                const read = db.transaction('keyval').objectStore('keyval').get('loam:folder-path');
+                read.onsuccess = () => done(read.result);
+                read.onerror = () => done(null);
+              };
+            }),
+        ),
+      { timeout: 10_000 },
+    )
+    .toBe(text);
 const codeBlocks = (page: Page) => page.locator('pre[aria-label]').allInnerTexts();
 
 describe('Connect your agent works for more than Claude (the new positioning)', () => {
-  it('offers every agent, starting with Claude Desktop and its one-click download', async () => {
+  it('offers every agent, starting with Claude Desktop and its one-click download', { tags: ['critical'] }, async () => {
     const { context, page } = await freshApp();
     try {
       const names = await page.getByRole('radio').allInnerTexts();
@@ -165,6 +195,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
       await page.getByRole('alert').filter({ hasText: 'Windows-style' }).waitFor();
       await input.fill('/Users/sarah/Loam');
       expect(await page.getByRole('alert').count()).toBe(0);
+      await waitForSavedPath(page, '/Users/sarah/Loam');
       await page.reload({ waitUntil: 'networkidle' });
       await page.getByRole('button', { name: /Continue with Loam/ }).click();
       await page.getByRole('heading', { name: 'Connect your agent' }).waitFor();
@@ -227,7 +258,7 @@ describe('Connect your agent works for more than Claude (the new positioning)', 
 });
 
 describe('the download link goes straight to the file, not to a GitHub page', () => {
-  it('our address answers with a redirect to the newest release file, and _redirects says the same', async () => {
+  it('our address answers with a redirect to the newest release file, and _redirects says the same', { tags: ['critical'] }, async () => {
     const res = await fetch(`${site.origin}${cfg.download.path}`, { redirect: 'manual' });
     expect(res.status).toBe(302);
     expect(res.headers.get('location')).toBe(cfg.releaseDownloadUrl);
@@ -406,7 +437,7 @@ describe('agents other than Claude read the folder', () => {
 });
 
 describe('the instructions an agent follows to set Loam up', () => {
-  it('are served by the site as plain text, whole, with the real addresses, and are the same text as on GitHub', async () => {
+  it('are served by the site as plain text, whole, with the real addresses, and are the same text as on GitHub', { tags: ['critical'] }, async () => {
     const res = await fetch(cfg.llmsInstallUrl.replace(cfg.siteUrl, site.origin));
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toMatch(/^text\/(plain|markdown)/);

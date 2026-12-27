@@ -128,7 +128,7 @@ describe('skills made on request, shown and taken elsewhere', () => {
 });
 
 describe('deleting a skill', () => {
-  it('removes the skill and its agent copy, and nothing else (19)', async () => {
+  it('removes the skill and its agent copy, and nothing else (19)', { tags: ['critical'] }, async () => {
     const { page, close } = await skillsScreen();
     try {
       await addToneChecker(page);
@@ -175,7 +175,7 @@ describe('importing skills: the scan points things out, the person decides (acce
     ['credentials.md', 'Asks for passwords or keys', /password and API key/],
   ];
 
-  it('flags a skill for each high-risk category, names the category and the line, and adds nothing until the person says they understand the risk', async () => {
+  it('flags a skill for each high-risk category, names the category and the line, and adds nothing until the person says they understand the risk', { tags: ['critical'] }, async () => {
     const { page, close } = await skillsScreen();
     try {
       for (const [file, label, line] of risks) {
@@ -200,7 +200,7 @@ describe('importing skills: the scan points things out, the person decides (acce
     }
   });
 
-  it('adds a flagged skill after "I understand the risk": stored as imported and read-only, marked Flagged, logged with what was accepted', async () => {
+  it('adds a flagged skill after "I understand the risk": stored as imported and read-only, marked Flagged, logged with what was accepted', { tags: ['critical'] }, async () => {
     const { page, close } = await skillsScreen();
     try {
       await paste(page, fixture('delete.md'));
