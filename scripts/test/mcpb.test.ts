@@ -76,7 +76,9 @@ describe.skipIf(!existsSync(mcpb))('packed memigo.mcpb (acceptance 7)', () => {
     expect(r.text).toMatch(/not a Memigo knowledge base yet/);
   });
 
-  it('works on a real base, with the native SQLite index loaded from prebuilds', async () => {
+  // The extension carries SQLite for macOS and Windows only (the platforms Claude Desktop runs on); on Linux the server
+  // rightly falls back to its basic search. The macOS check (.github/workflows/macos.yml) runs this.
+  it.skipIf(process.platform === 'linux')('works on a real base, with the native SQLite index loaded from prebuilds', async () => {
     // Initialise the folder the way the app does, using the same core.
     const { applyPlan, planScaffold } = await import('@loam/core');
     const { NodeStore } = await import('../../apps/mcp-server/src/node-store');

@@ -8,5 +8,7 @@ export default defineConfig({
     testTimeout: 60_000,
     hookTimeout: 120_000,
     fileParallelism: false,
+    // `critical` marks what runs on every pull request. Everything runs on main and on a manual run.
+    tags: [{ name: 'critical', description: 'Flows and guarantees that must never break' }],
   },
 });

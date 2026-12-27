@@ -1,0 +1,36 @@
+name: macOS check
+
+# What only a Mac can check: the packed extension with its native SQLite index, and folder paths typed with other capital
+# letters. CI itself runs on Linux, where the first is skipped and the second passes without checking anything.
+#
+# It is a workflow of its own because GitHub is often short of macOS machines: when none is free within 15 minutes, the run
+# ends with "The job was not acquired by Runner", without having started a step. That says nothing about the code. Rerun it,
+# or run the two commands below on a Mac. A release needs one of the two on the commit you tag (docs/PUBLISHING.md, section 5).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths: ['.github/workflows/macos.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # In this order: the tests of the packed extension are skipped when there is no packed extension.
+      - run: npm run pack:mcpb
+      - run: npm test

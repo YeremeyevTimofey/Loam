@@ -52,7 +52,7 @@ const wordsOf = (script: typeof DEFAULT_INTERVIEW) =>
     .split(/\s+/)
     .filter(Boolean).length;
 
-describe('the onboarding interview (version 5)', () => {
+describe('the onboarding interview (version 7)', () => {
   const stages = DEFAULT_INTERVIEW.stages;
   const questions = stages.flatMap((s) => s.questions);
 
@@ -113,7 +113,7 @@ describe('the onboarding interview (version 5)', () => {
   it('tells the agent to guess and let the person correct, and to ask for numbers once', () => {
     const rules = DEFAULT_INTERVIEW.rules.join('\n');
     expect(rules).toMatch(/Guess what is missing/);
-    expect(rules).toMatch(/Mark guesses when you say them, never when you save/);
+    expect(rules).toMatch(/Mark guesses/);
     expect(stages[1]!.instructions.join(' ')).toMatch(/Ask once, in one message, for missing frequency or minutes/);
     expect(rules).toMatch(/one at a time/);
     expect(stages.at(-1)!.instructions.join(' ')).toMatch(/in one reply/);
@@ -173,9 +173,9 @@ describe('the onboarding interview (version 5)', () => {
     expect(summary).toMatch(/explain skills as the save result says/);
   });
 
-  it('keeps guesses out of what is saved, and saves names as the person says them, with a Latin alias', () => {
+  it('saves a guessed step marked as a guess, and names as the person says them, with a Latin alias', () => {
     const rules = DEFAULT_INTERVIEW.rules.join('\n');
-    expect(rules).toMatch(/never when you save/);
+    expect(rules).toMatch(/a step they did not describe is saved ending " \(guess\)"/);
     expect(rules).toMatch(/Save names as the person says them, with a Latin alias/);
   });
 
@@ -200,8 +200,8 @@ describe('folders created before version 5', () => {
     expect(text).toContain('Which documents do you write for clients?');
   });
 
-  it('a version 2, 3 or 4 script still loads, and "Update interview script" brings it to version 5', async () => {
-    for (const version of [2, 3, 4]) {
+  it('a version 2 to 6 script still loads, and "Update interview script" brings it to version 7', async () => {
+    for (const version of [2, 3, 4, 5, 6]) {
       const script = { ...VERSION_2_SCRIPT, version };
       const old = parseInterview(JSON.stringify(script));
       expect(old.version).toBe(version);
