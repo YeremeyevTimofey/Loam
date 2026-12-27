@@ -1,4 +1,4 @@
-import { FILE, MAX_SKILL_RULES, PLACEHOLDER } from './constants';
+import { FILE, MAX_SKILL_RULES, PLACEHOLDER, SOURCE_RULE_CHAT } from './constants';
 import { type ContextEntry, type ContextKind, isMentioned, parseContextFile, roughTokens } from './context';
 import { parseDoc } from './frontmatter';
 import { loadProcess, loadProfile } from './kb';
@@ -147,7 +147,7 @@ async function namesParts(store: KbStore, searchIn: string): Promise<ChatPart[]>
 
 const FRAME_RULES = [
   'You cannot open files, run tools or save anything to my notes. If the text mentions a file such as profile.md, or a tool whose name starts with loam_, use the matching section below and skip that step.',
-  'Do not invent facts, names or numbers that are not in this text or in my messages.',
+  SOURCE_RULE_CHAT,
 ];
 
 const outro = (inputs: string[]) =>
