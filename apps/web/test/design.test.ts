@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { logoSvg, MARK } from '../../../scripts/assets/brand';
 
 const WEB = path.resolve(import.meta.dirname, '..');
 const files = (dir: string): string[] =>
@@ -46,5 +47,13 @@ describe('the design system (DESIGN.md)', () => {
     const outside = landing.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}\n/, '');
     expect(outside).not.toMatch(/animation\s*:/);
     expect(landing).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+  });
+
+  it('draws one logo everywhere: the generated file, the app and both static pages', () => {
+    expect(readFileSync(path.join(WEB, 'public/logo.svg'), 'utf8')).toBe(logoSvg());
+    for (const file of ['src/app/components/Logo.tsx', 'index.html', 'install.html']) {
+      const source = readFileSync(path.join(WEB, file), 'utf8');
+      for (const shape of Object.values(MARK)) expect(source, file).toContain(shape);
+    }
   });
 });

@@ -1,17 +1,17 @@
 ---
 name: Memigo
-description: Work context for AI agents: a quiet paper-and-ink surface with one lime sprout.
+description: Work context for AI agents: a quiet paper-and-ink surface with one lime bookmark.
 colors:
   paper: "#fafaf9"
   surface: "#ffffff"
   ink: "#18181b"
   ink-muted: "#61616a"
   hairline: "#e4e4e7"
-  soil: "#a4a4a5"
-  sprout-lime: "#b4e41c"
-  sprout-lime-pressed: "#9fc918"
-  sprout-wash: "#f1fad2"
-  sprout-ink: "#46720b"
+  hairline-strong: "#a4a4a5"
+  lime: "#b4e41c"
+  lime-pressed: "#9fc918"
+  lime-wash: "#f1fad2"
+  lime-ink: "#46720b"
   warning: "#b45309"
   warning-ink: "#a14a08"
   danger: "#b91c1c"
@@ -78,13 +78,13 @@ spacing:
   wide: "1120px"
 components:
   button-primary:
-    backgroundColor: "{colors.sprout-lime}"
+    backgroundColor: "{colors.lime}"
     textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     height: "44px"
     padding: "0 20px"
   button-primary-hover:
-    backgroundColor: "{colors.sprout-lime-pressed}"
+    backgroundColor: "{colors.lime-pressed}"
     textColor: "{colors.ink}"
   button-secondary:
     backgroundColor: "{colors.surface}"
@@ -93,19 +93,19 @@ components:
     height: "44px"
     padding: "0 20px"
   button-ghost:
-    textColor: "{colors.sprout-ink}"
+    textColor: "{colors.lime-ink}"
     height: "44px"
     padding: "0 8px"
   badge-neutral:
-    backgroundColor: "{colors.sprout-wash}"
-    textColor: "{colors.sprout-ink}"
+    backgroundColor: "{colors.lime-wash}"
+    textColor: "{colors.lime-ink}"
     typography: "{typography.label}"
     rounded: "{rounded.sm}"
     height: "22px"
     padding: "0 8px"
   nav-item-current:
-    backgroundColor: "{colors.sprout-wash}"
-    textColor: "{colors.sprout-ink}"
+    backgroundColor: "{colors.lime-wash}"
+    textColor: "{colors.lime-ink}"
     rounded: "{rounded.md}"
     height: "44px"
     padding: "0 12px"
@@ -129,9 +129,9 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Sprout in the Soil"**
+**Creative North Star: "The Friend Who Remembers"**
 
-Memigo prepares the ground, a clear record of how a person works, and their agent brings in the harvest. The surface is therefore quiet paper and ink, plain enough that a non-technical person reads it like a well-set document, with one living colour on top: a lime sprout. Lime marks only what is alive on a screen: the logo's top layer, the one action to take, the phrase that carries the promise, the current place in the app, and the text the visitor selects.
+Memigo is memory + amigo: a friend who remembers how a person works, so their agent does not have to ask twice. The friend is a bookmark: it keeps the place in the person's own notes and stays out of the text. The surface is therefore quiet paper and ink, plain enough that a non-technical person reads it like a well-set document, with one lime bookmark in it. Lime marks only the place to look: the logo, the one action to take, the phrase that carries the promise, the current place in the app, and the text the visitor selects.
 
 Density is calm. Long text sits in a column of about 70 characters on the same left edge as the logo; pictures and tables are allowed the full width. Nothing is decorative: no gradients, no glass, no glow. Motion is quick feedback plus one short moment on the landing page.
 
@@ -146,26 +146,26 @@ The system is light only (a dark theme was considered and declined) and lives in
 
 ## Colors
 
-Neutral paper and near-black ink with a single high-energy yellow-green, chosen because it is the colour of a fresh sprout and because it stands apart from the blue of most software.
+Neutral paper and near-black ink with a single high-energy yellow-green, chosen because it reads as a highlighter or a bookmark on a printed page and because it stands apart from the blue of most software.
 
 ### Primary
-- **Sprout Lime** (#b4e41c): the logo's top layer, primary buttons, the highlighter, text selection, the timeline dots in the example. Always a fill, always with Ink on it (11.9:1).
+- **Lime** (#b4e41c): the logo's bookmark, primary buttons, the highlighter, text selection, the timeline dots in the example. Always a fill, always with Ink on it (11.9:1).
 - **Pressed Lime** (#9fc918): hover state of lime fills (ink on it 9.1:1).
-- **Sprout Wash** (#f1fad2): the quiet form of the accent: current navigation item, neutral badges, selected options, added lines in a diff.
-- **Sprout Ink** (#46720b): the accent's text shade. Links, ghost buttons, text on Sprout Wash, borders of selected options, focus rings (5.3–5.7:1 on every light surface).
+- **Lime Wash** (#f1fad2): the quiet form of the accent: current navigation item, neutral badges, selected options, added lines in a diff.
+- **Lime Ink** (#46720b): the accent's text shade. Links, ghost buttons, text on Lime Wash, borders of selected options, focus rings (5.3–5.7:1 on every light surface).
 
 ### Neutral
 - **Paper** (#fafaf9): the page.
 - **Surface** (#ffffff): cards, tables, inputs, secondary buttons.
-- **Ink** (#18181b): text, the logo's deepest layer, and the closing panel on the landing page.
+- **Ink** (#18181b): text, the face in the logo, and the closing panel on the landing page.
 - **Muted Ink** (#61616a): secondary text, metadata, the lead paragraph (5.9:1 on Paper).
 - **Hairline** (#e4e4e7): every border and divider.
-- **Soil** (#a4a4a5): Ink at 38% over Paper (`--soil`). The logo's middle layer and the hover border of secondary buttons and cards.
+- **Strong Hairline** (#a4a4a5): Ink at 38% over Paper (`--border-strong`). The hover border of secondary buttons and cards.
 
 Status colours (warning #b45309, danger #b91c1c, success #15803d, with their -ink text shades on 8% tints) carry meaning in words as well as colour and are not part of the brand.
 
 ### Named Rules
-**The Sprout Rule.** Lime is never text, a border or a focus ring on a light surface (1.3:1). Those jobs belong to Sprout Ink. `apps/web/test/design.test.ts` fails the build if `text-accent`, `border-accent`, `ring-accent` or `outline-accent` appear.
+**The Lime Rule.** Lime is never text, a border or a focus ring on a light surface (1.3:1). Those jobs belong to Lime Ink. `apps/web/test/design.test.ts` fails the build if `text-accent`, `border-accent`, `ring-accent` or `outline-accent` appear.
 
 **The One Lime Rule.** Lime is the only saturated colour in the brand. A second accent, a gradient or a lime tint of a whole region is a different product.
 
@@ -208,35 +208,35 @@ Flat by default. Depth comes from Paper versus white Surface and a 1px Hairline,
 
 ## Shapes
 
-Gently rounded and consistent: 6px for small parts (badges), 10px for controls (buttons, inputs, navigation items, code blocks), 14px for containers (cards, screenshots, dialogs, the closing panel). Dots are full circles. The logo is three 4px bars with fully rounded ends, a slice of soil: lime on top, Soil in the middle, Ink at the bottom; on the ink app-icon tile the lower layers turn light so all three read at 16px.
+Gently rounded and consistent: 6px for small parts (badges), 10px for controls (buttons, inputs, navigation items, code blocks), 14px for containers (cards, screenshots, dialogs, the closing panel). Dots are full circles. The logo is a lime bookmark with rounded corners, two round Ink eyes and a smile, drawn on a 24px grid. It is the same on Paper and on the ink app-icon tile. At 16px it is redrawn on whole pixels with the eyes only, because the smile blurs. Nothing is added to it: no dots, badges, outlines or other expressions.
 
 ## Components
 
 ### Buttons
 - **Shape:** gently rounded (10px), 44px high.
-- **Primary:** Sprout Lime with Ink text, 20px side padding on the site, 16px in the app. One primary action per view.
-- **Hover / Focus / Press:** lime deepens to Pressed Lime; a 2px Sprout Ink focus ring 2px out (lime on the ink panel); pressing sinks the button by 1px. 150ms with a calm deceleration (`cubic-bezier(0.16, 1, 0.3, 1)`).
-- **Secondary:** white Surface, Ink text, Hairline border that darkens to Soil on hover.
-- **Ghost:** Sprout Ink text, underline on hover (app toolbar actions).
+- **Primary:** Lime with Ink text, 20px side padding on the site, 16px in the app. One primary action per view.
+- **Hover / Focus / Press:** lime deepens to Pressed Lime; a 2px Lime Ink focus ring 2px out (lime on the ink panel); pressing sinks the button by 1px. 150ms with a calm deceleration (`cubic-bezier(0.16, 1, 0.3, 1)`).
+- **Secondary:** white Surface, Ink text, Hairline border that darkens to Strong Hairline on hover.
+- **Ghost:** Lime Ink text, underline on hover (app toolbar actions).
 
 ### Chips
-- **Style:** badges 22px high, 13px medium text, 6px corners. Neutral: Sprout Wash with Sprout Ink. Status: the 8% status tint with its ink shade. Muted: Hairline border with Muted Ink.
+- **Style:** badges 22px high, 13px medium text, 6px corners. Neutral: Lime Wash with Lime Ink. Status: the 8% status tint with its ink shade. Muted: Hairline border with Muted Ink.
 - **State:** a badge always says its meaning in words.
 
 ### Cards / Containers
 - **Corner Style:** 14px.
 - **Background:** white Surface on Paper.
 - **Shadow Strategy:** none at rest (see Elevation).
-- **Border:** 1px Hairline; clickable cards darken it to Soil on hover.
+- **Border:** 1px Hairline; clickable cards darken it to Strong Hairline on hover.
 - **Internal Padding:** 16px, 24px from 768px.
 
 ### Inputs / Fields
-- **Style:** white Surface, 1px Hairline, 10px corners, 44px high, caret in Sprout Ink.
-- **Focus:** border turns Sprout Ink plus the 2px focus ring.
+- **Style:** white Surface, 1px Hairline, 10px corners, 44px high, caret in Lime Ink.
+- **Focus:** border turns Lime Ink plus the 2px focus ring.
 - **Error / Disabled:** error text in danger red with words; disabled at half opacity.
 
 ### Navigation
-- **Style:** 16px medium labels in 44px targets. The current screen sits on Sprout Wash in Sprout Ink; the others are Muted Ink and turn Ink on hover. On phones the tabs wrap onto their own row under the logo.
+- **Style:** 16px medium labels in 44px targets. The current screen sits on Lime Wash in Lime Ink; the others are Muted Ink and turn Ink on hover. On phones the tabs wrap onto their own row under the logo.
 
 ### The Highlighter
 A lime band under the lower 38% of a phrase, ink text on top (`.hl`). It marks the single most important phrase of a page (on the landing page: "how you work"). On load it sweeps in once from the left.
@@ -245,12 +245,12 @@ A lime band under the lower 38% of a phrase, ink text on top (`.hl`). It marks t
 The landing page ends on an ink panel with Paper text, secondary text at 75% Paper, and the lime primary action: the darkest, calmest surface on the page, used once.
 
 ### Motion
-The landing page has one authored moment, played once on load and under a second: the logo's lower layers settle, the lime layer sprouts from the left, and the highlighter sweeps under the hero phrase. Pointing at the logo lets the lime layer grow again. Everything else is 150ms state feedback; app content fades in with a 4px rise in 200ms. With `prefers-reduced-motion` none of it plays and every element is shown in its final state.
+The landing page has one authored moment, played once on load, about a second long: the logo's bookmark drops into place and blinks, and the highlighter sweeps under the hero phrase. Pointing at the logo makes it blink again. Everything else is 150ms state feedback; app content fades in with a 4px rise in 200ms. With `prefers-reduced-motion` none of it plays and every element is shown in its final state.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put Ink on lime and Sprout Ink wherever the accent's hue must be read as text, a border or a focus ring.
+- **Do** put Ink on lime and Lime Ink wherever the accent's hue must be read as text, a border or a focus ring.
 - **Do** keep one primary (lime) action per view; everything else is secondary or ghost.
 - **Do** hold prose to the 680px measure on the logo's left edge, and let tables, grids and screenshots use the wide container.
 - **Do** take every colour from `tokens.css` through Tailwind's utilities; regenerate brand files with `npm run assets` and pictures with `npm run screenshots` after a token changes.

@@ -28,7 +28,7 @@ export function ProcessRow({ p }: { p: ProcessInfo }) {
         e.preventDefault();
         go(route);
       }}
-      className="appear flex flex-wrap items-center gap-x-6 gap-y-2 rounded-md border border-line bg-surface px-4 py-3 text-ink no-underline transition-colors duration-150 hover:border-soil hover:no-underline"
+      className="appear flex flex-wrap items-center gap-x-6 gap-y-2 rounded-md border border-line bg-surface px-4 py-3 text-ink no-underline transition-colors duration-150 hover:border-line-strong hover:no-underline"
     >
       <span className="min-w-0 flex-1 basis-56">
         <span className="block break-words font-medium">{p.fm.title}</span>
